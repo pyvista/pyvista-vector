@@ -1,0 +1,181 @@
+name: C++ Core
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags:
+      - "*"
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SHELLOPTS: "errexit:pipefail"
+
+jobs:
+  cmake:
+    name: CMake + parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S cpp -B cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPVVEC_BUILD_SHARED=ON \
+            -DPVVEC_BUILD_TOOLS=ON \
+            -DPVVEC_BUILD_TESTS=ON
+
+      - name: Build
+        shell: bash
+        run: cmake --build cpp/build --config Release --parallel
+
+      - name: Run C++ unit tests
+        shell: bash
+        run: ctest --test-dir cpp/build --build-config Release --output-on-failure --no-tests=error
+
+      - name: Locate the build artefacts
+        shell: bash
+        run: |
+          find_one() {
+            found=$(find cpp/build -name "$1" -type f | head -n 1)
+            if [ -z "$found" ]; then
+              echo "::error::did not find $1 in the build tree"
+              exit 1
+            fi
+            echo "$found"
+          }
+          case "${{ runner.os }}" in
+            Windows) libname=pvvec.dll; suffix=.exe ;;
+            macOS)   libname=libpvvec.dylib; suffix= ;;
+            *)       libname=libpvvec.so; suffix= ;;
+          esac
+          {
+            echo "PVVEC_LIBRARY=$(pwd)/$(find_one "$libname")"
+            echo "PVVEC_CLI=$(pwd)/$(find_one "pvvec_cli$suffix")"
+          } >> "$GITHUB_ENV"
+
+      - name: Install the package as pure Python
+        shell: bash
+        env:
+          PVVEC_BUILD_CORE: "0"
+        run: |
+          python -m pip install --upgrade pip
+          pip install .[tests] vtk
+
+      - name: Confirm the tests will use the CMake build
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pyvista_vector import _capi
+
+          expected = os.environ["PVVEC_LIBRARY"]
+          actual = _capi.library_path()
+          assert actual == expected, f"loaded {actual}, expected {expected}"
+          print(f"ABI {_capi.ABI_VERSION} from {actual}")
+          PY
+
+      - name: Setup headless display
+        uses: pyvista/setup-headless-display-action@v5.1
+
+      - name: Conformance and parity
+        shell: bash
+        run: pytest tests -vv
+
+  sanitizers:
+    name: Sanitizers (ASan + UBSan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure and build with ASan + UBSan
+        run: |
+          cmake -S cpp -B cpp/build-san \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DPVVEC_BUILD_SHARED=OFF \
+            -DPVVEC_BUILD_TOOLS=ON \
+            -DPVVEC_BUILD_TESTS=ON \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build cpp/build-san --parallel
+
+      - name: Run sanitized C++ tests and CLI demo
+        run: |
+          ctest --test-dir cpp/build-san --output-on-failure --no-tests=error
+          ./cpp/build-san/pvvec_cli demo /tmp/san.svg /tmp/san.pdf 2
+
+  wasm:
+    name: WebAssembly (${{ matrix.config }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: threads
+            pvvec_threads: "ON"
+            emcc_thread_flags: -DCMAKE_C_FLAGS=-pthread -DCMAKE_CXX_FLAGS=-pthread
+            emcc_linker_flags: -pthread -sPTHREAD_POOL_SIZE=4 -sALLOW_MEMORY_GROWTH=1 -sNODERAWFS=1 -sEXIT_RUNTIME=1
+            cli_threads: "4"
+          - config: threads-off
+            pvvec_threads: "OFF"
+            emcc_thread_flags: ""
+            emcc_linker_flags: -sALLOW_MEMORY_GROWTH=1 -sNODERAWFS=1 -sEXIT_RUNTIME=1
+            cli_threads: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: mymindstorm/setup-emsdk@v16
+        with:
+          version: 4.0.20
+
+      - name: Build for the host
+        run: |
+          cmake -S cpp -B cpp/build-host \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPVVEC_BUILD_TOOLS=ON
+          cmake --build cpp/build-host --parallel
+
+      - name: Build for WebAssembly
+        run: |
+          emcmake cmake -S cpp -B cpp/build-wasm \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPVVEC_BUILD_SHARED=OFF \
+            -DPVVEC_BUILD_TOOLS=ON \
+            -DPVVEC_THREADS=${{ matrix.pvvec_threads }} \
+            ${{ matrix.emcc_thread_flags }} \
+            -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.emcc_linker_flags }}"
+          cmake --build cpp/build-wasm --parallel
+
+      - name: WASM SVG and PDF output must match the host byte for byte
+        run: |
+          ./cpp/build-host/pvvec_cli demo host.svg host.pdf ${{ matrix.cli_threads }} > host.txt
+          node cpp/build-wasm/pvvec_cli.js demo wasm.svg wasm.pdf ${{ matrix.cli_threads }} > wasm.txt
+          cat host.txt
+          diff host.txt wasm.txt
+          cmp host.svg wasm.svg
+          cmp host.pdf wasm.pdf

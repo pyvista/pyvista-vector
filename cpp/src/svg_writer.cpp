@@ -1,0 +1,367 @@
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "detail.h"
+
+namespace pvvec {
+namespace {
+
+void append_num(std::string *out, double val, int decimals) {
+  if (!std::isfinite(val)) val = 0.0;
+  if (std::abs(val) < 1e-9) val = 0.0;
+  char buf[64];
+  const int dec = std::clamp(decimals, 1, 6);
+  std::snprintf(buf, sizeof(buf), "%.*f", dec, val);
+  // Trim trailing zeros after decimal point for compact SVG files.
+  char *dot = std::strchr(buf, '.');
+  if (dot != nullptr) {
+    char *end = buf + std::strlen(buf) - 1;
+    while (end > dot && *end == '0') *end-- = '\0';
+    if (end == dot) *end = '\0';
+  }
+  if (std::strcmp(buf, "-0") == 0) {
+    out->push_back('0');
+  } else {
+    out->append(buf);
+  }
+}
+
+std::string hex_rgb(const std::array<uint8_t, 4> &c) {
+  char buf[16];
+  std::snprintf(buf, sizeof(buf), "#%02x%02x%02x", c[0], c[1], c[2]);
+  return std::string(buf);
+}
+
+std::string xml_escape(const std::string &s) {
+  std::string out;
+  out.reserve(s.size());
+  for (char ch : s) {
+    switch (ch) {
+      case '&':
+        out.append("&amp;");
+        break;
+      case '<':
+        out.append("&lt;");
+        break;
+      case '>':
+        out.append("&gt;");
+        break;
+      case '"':
+        out.append("&quot;");
+        break;
+      default:
+        out.push_back(ch);
+        break;
+    }
+  }
+  return out;
+}
+
+std::string format_tick(double val, double span) {
+  char buf[64];
+  const double abs_max = std::max(std::abs(val), span);
+  if (abs_max >= 1.0e4 || (abs_max > 0.0 && span < 1.0e-3)) {
+    std::snprintf(buf, sizeof(buf), "%.2e", val);
+  } else if (span < 0.05) {
+    std::snprintf(buf, sizeof(buf), "%.4f", val);
+  } else if (span < 0.5) {
+    std::snprintf(buf, sizeof(buf), "%.3f", val);
+  } else if (span < 10.0) {
+    std::snprintf(buf, sizeof(buf), "%.2f", val);
+  } else {
+    std::snprintf(buf, sizeof(buf), "%.1f", val);
+  }
+  return std::string(buf);
+}
+
+void append_rings_svg_d(std::string *out, const std::vector<Ring2D> &rings, size_t first,
+                        size_t count, double H_pt, int dec) {
+  for (size_t r = first; r < first + count && r < rings.size(); ++r) {
+    const auto &xy = rings[r].xy;
+    if (xy.size() < 6) continue;
+    out->push_back('M');
+    append_num(out, xy[0], dec);
+    out->push_back(' ');
+    append_num(out, H_pt - xy[1], dec);
+    for (size_t i = 2; i < xy.size(); i += 2) {
+      out->push_back('L');
+      append_num(out, xy[i], dec);
+      out->push_back(' ');
+      append_num(out, H_pt - xy[i + 1], dec);
+    }
+    out->push_back('Z');
+  }
+}
+
+void append_polylines_svg_d(std::string *out, const std::vector<Polyline2D> &lines, double H_pt,
+                            int dec) {
+  for (const auto &ln : lines) {
+    const auto &xy = ln.xy;
+    if (xy.size() < 4) continue;
+    out->push_back('M');
+    append_num(out, xy[0], dec);
+    out->push_back(' ');
+    append_num(out, H_pt - xy[1], dec);
+    for (size_t i = 2; i < xy.size(); i += 2) {
+      out->push_back('L');
+      append_num(out, xy[i], dec);
+      out->push_back(' ');
+      append_num(out, H_pt - xy[i + 1], dec);
+    }
+  }
+}
+
+}  // namespace
+
+std::string serialize_svg(const pvvec_result &res) {
+  const double W_pt = res.layout.width_pt;
+  const double H_pt = res.layout.height_pt;
+  const int dec = std::clamp(res.opts.decimals, 1, 6);
+
+  std::string svg;
+  svg.reserve(65536);
+
+  svg.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+  svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"");
+  append_num(&svg, W_pt, 2);
+  svg.append("pt\" height=\"");
+  append_num(&svg, H_pt, 2);
+  svg.append("pt\" viewBox=\"0 0 ");
+  append_num(&svg, W_pt, 2);
+  svg.push_back(' ');
+  append_num(&svg, H_pt, 2);
+  svg.append("\">\n");
+
+  // Optional canvas background.
+  const std::array<uint8_t, 4> bg = {
+      res.opts.background_rgba[0],
+      res.opts.background_rgba[1],
+      res.opts.background_rgba[2],
+      res.opts.background_rgba[3],
+  };
+  if (bg[3] > 0) {
+    svg.append("  <rect x=\"0\" y=\"0\" width=\"");
+    append_num(&svg, W_pt, 2);
+    svg.append("\" height=\"");
+    append_num(&svg, H_pt, 2);
+    svg.append("\" fill=\"");
+    svg.append(hex_rgb(bg));
+    if (bg[3] < 255) {
+      svg.append("\" fill-opacity=\"");
+      append_num(&svg, static_cast<double>(bg[3]) / 255.0, 3);
+    }
+    svg.append("\"/>\n");
+  }
+
+  const bool has_clip = !res.silhouette_rings.empty();
+  if (has_clip) {
+    svg.append("  <defs>\n    <clipPath id=\"pvvec-sil\">\n      <path fill-rule=\"evenodd\" d=\"");
+    append_rings_svg_d(&svg, res.silhouette_rings, 0, res.silhouette_rings.size(), H_pt, dec);
+    svg.append("\"/>\n    </clipPath>\n  </defs>\n");
+  }
+
+  if (has_clip) {
+    svg.append("  <g id=\"pvvec-contours\" clip-path=\"url(#pvvec-sil)\">\n");
+  } else {
+    svg.append("  <g id=\"pvvec-contours\">\n");
+  }
+
+  // Neutral inactive mesh context (when tri_mask had 0-valued triangles).
+  if (!res.inactive_rings.empty()) {
+    const std::array<uint8_t, 4> ic = {
+        res.opts.inactive_fill_rgba[0],
+        res.opts.inactive_fill_rgba[1],
+        res.opts.inactive_fill_rgba[2],
+        res.opts.inactive_fill_rgba[3],
+    };
+    svg.append("    <path fill=\"");
+    svg.append(hex_rgb(ic));
+    svg.append("\" stroke=\"");
+    svg.append(hex_rgb(ic));
+    svg.append("\" stroke-width=\"0.2\" stroke-linejoin=\"round\" fill-rule=\"evenodd\" d=\"");
+    append_rings_svg_d(&svg, res.inactive_rings, 0, res.inactive_rings.size(), H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Discrete contour bands (one compound <path> per non-empty band).
+  for (const auto &b : res.bands) {
+    if (b.ring_count == 0) continue;
+    const std::string col = hex_rgb(b.rgba);
+    svg.append("    <path fill=\"");
+    svg.append(col);
+    svg.append("\" stroke=\"");
+    svg.append(col);
+    svg.append("\" stroke-width=\"0.18\" stroke-linejoin=\"round\" fill-rule=\"evenodd\"");
+    if (b.rgba[3] < 255) {
+      svg.append(" fill-opacity=\"");
+      append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
+      svg.append("\" stroke-opacity=\"");
+      append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
+      svg.push_back('"');
+    }
+    svg.append(" d=\"");
+    append_rings_svg_d(&svg, res.iso_rings, b.first_ring, b.ring_count, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Optional iso-lines inside silhouette clip.
+  const auto &isolines = res.polylines[PVVEC_LINE_ISOLINE];
+  if (res.opts.draw_isolines != 0 && !isolines.empty()) {
+    svg.append("    <path fill=\"none\" stroke=\"#000000\" stroke-width=\"");
+    append_num(&svg, res.opts.isoline_width_pt, 2);
+    svg.append("\" stroke-opacity=\"");
+    append_num(&svg, std::clamp(res.opts.isoline_opacity, 0.0, 1.0), 2);
+    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+    append_polylines_svg_d(&svg, isolines, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  svg.append("  </g>\n");
+
+  // Optional visible mesh wireframe.
+  const auto &wire = res.polylines[PVVEC_LINE_MESH_EDGE];
+  if (res.opts.draw_mesh_edges != 0 && !wire.empty()) {
+    svg.append("  <path id=\"pvvec-wireframe\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
+    append_num(&svg, res.opts.mesh_edge_width_pt, 2);
+    svg.append("\" stroke-opacity=\"");
+    append_num(&svg, std::clamp(res.opts.mesh_edge_opacity, 0.0, 1.0), 2);
+    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+    append_polylines_svg_d(&svg, wire, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Patch border (dashed).
+  const auto &patch_ln = res.polylines[PVVEC_LINE_PATCH_BORDER];
+  if (res.opts.draw_patch_border != 0 && !patch_ln.empty()) {
+    svg.append(
+        "  <path id=\"pvvec-patch-border\" fill=\"none\" stroke=\"#111111\" "
+        "stroke-dasharray=\"2.4,1.8\" stroke-width=\"");
+    append_num(&svg, res.opts.patch_border_width_pt, 2);
+    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+    append_polylines_svg_d(&svg, patch_ln, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Crease / sharp dihedral feature strokes.
+  const auto &creases = res.polylines[PVVEC_LINE_CREASE];
+  if (res.opts.draw_creases != 0 && !creases.empty()) {
+    svg.append("  <path id=\"pvvec-creases\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
+    append_num(&svg, res.opts.crease_width_pt, 2);
+    svg.append(
+        "\" stroke-opacity=\"0.78\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+    append_polylines_svg_d(&svg, creases, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Outer & occlusion silhouette strokes.
+  const auto &sil_ln = res.polylines[PVVEC_LINE_SILHOUETTE];
+  if (res.opts.draw_silhouette != 0 && !sil_ln.empty()) {
+    svg.append("  <path id=\"pvvec-silhouette\" fill=\"none\" stroke=\"#000000\" stroke-width=\"");
+    append_num(&svg, res.opts.silhouette_width_pt, 2);
+    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+    append_polylines_svg_d(&svg, sil_ln, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
+  // Optional scalar bar.
+  if (res.layout.has_cbar && !res.bands.empty()) {
+    const double x0 = res.layout.cbar_x0;
+    const double x1 = res.layout.cbar_x1;
+    const double y0 = res.layout.cbar_y0;
+    const double y1 = res.layout.cbar_y1;
+    const double cw = x1 - x0;
+    const double ch = y1 - y0;
+    const size_t nb = res.bands.size();
+
+    svg.append(
+        "  <g id=\"pvvec-scalar-bar\" font-family=\"DejaVu Sans, Arial, Helvetica, "
+        "sans-serif\">\n");
+    for (size_t b = 0; b < nb; ++b) {
+      const double by0 = y0 + (static_cast<double>(b) / static_cast<double>(nb)) * ch;
+      const double by1 = y0 + (static_cast<double>(b + 1) / static_cast<double>(nb)) * ch;
+      const std::string col = hex_rgb(res.bands[b].rgba);
+      svg.append("    <rect x=\"");
+      append_num(&svg, x0, 2);
+      svg.append("\" y=\"");
+      append_num(&svg, H_pt - by1, 2);
+      svg.append("\" width=\"");
+      append_num(&svg, cw, 2);
+      svg.append("\" height=\"");
+      append_num(&svg, by1 - by0 + 0.15, 2);
+      svg.append("\" fill=\"");
+      svg.append(col);
+      svg.append("\"/>\n");
+    }
+    svg.append("    <rect x=\"");
+    append_num(&svg, x0, 2);
+    svg.append("\" y=\"");
+    append_num(&svg, H_pt - y1, 2);
+    svg.append("\" width=\"");
+    append_num(&svg, cw, 2);
+    svg.append("\" height=\"");
+    append_num(&svg, ch, 2);
+    svg.append("\" fill=\"none\" stroke=\"#000000\" stroke-width=\"0.6\"/>\n");
+
+    const int n_ticks = 5;
+    const double span = std::max(1e-12, res.clim_max - res.clim_min);
+    for (int t = 0; t <= n_ticks; ++t) {
+      const double frac = static_cast<double>(t) / static_cast<double>(n_ticks);
+      const double ty = y0 + frac * ch;
+      const double val = res.clim_min + frac * (res.clim_max - res.clim_min);
+      const double sy = H_pt - ty;
+      svg.append("    <line x1=\"");
+      append_num(&svg, x1, 2);
+      svg.append("\" y1=\"");
+      append_num(&svg, sy, 2);
+      svg.append("\" x2=\"");
+      append_num(&svg, x1 + 3.0, 2);
+      svg.append("\" y2=\"");
+      append_num(&svg, sy, 2);
+      svg.append("\" stroke=\"#000000\" stroke-width=\"0.6\"/>\n");
+
+      svg.append("    <text x=\"");
+      append_num(&svg, x1 + 5.0, 2);
+      svg.append("\" y=\"");
+      append_num(&svg, sy + 2.8, 2);
+      svg.append("\" font-size=\"8\" fill=\"#000000\">");
+      svg.append(xml_escape(format_tick(val, span)));
+      svg.append("</text>\n");
+    }
+
+    if (!res.cbar_title_str.empty()) {
+      svg.append("    <text x=\"");
+      append_num(&svg, x0, 2);
+      svg.append("\" y=\"");
+      append_num(&svg, H_pt - y1 - 6.0, 2);
+      svg.append("\" font-size=\"8.5\" font-weight=\"bold\" fill=\"#000000\">");
+      svg.append(xml_escape(res.cbar_title_str));
+      svg.append("</text>\n");
+    }
+    svg.append("  </g>\n");
+  }
+
+  // Optional title.
+  if (res.layout.has_title && !res.title_str.empty()) {
+    const double tx = 0.5 * (res.layout.plot_x0 + res.layout.plot_x1);
+    const double ty_svg = H_pt - res.layout.plot_y1 - 6.0;
+    svg.append("  <text x=\"");
+    append_num(&svg, tx, 2);
+    svg.append("\" y=\"");
+    append_num(&svg, std::max(13.0, ty_svg), 2);
+    svg.append(
+        "\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, Helvetica, sans-serif\" "
+        "font-size=\"11\" font-weight=\"bold\" fill=\"#000000\">");
+    svg.append(xml_escape(res.title_str));
+    svg.append("</text>\n");
+  }
+
+  svg.append("</svg>\n");
+  return svg;
+}
+
+}  // namespace pvvec

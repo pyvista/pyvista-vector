@@ -1,0 +1,12 @@
+@PACKAGE_INIT@
+
+# pvvec has zero third-party runtime or link dependencies; only C++ standard
+# library and optional Threads::Threads when built static with PVVEC_THREADS=ON.
+include(CMakeFindDependencyMacro)
+if(NOT TARGET Threads::Threads)
+  find_dependency(Threads QUIET)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/pvvecTargets.cmake")
+
+check_required_components(pvvec)

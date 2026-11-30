@@ -1,0 +1,125 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+# cmake drives the C++ core in setup.py; listed so a source build does not need
+# one installed system-wide. The core is the library -- a build that cannot
+# compile it fails rather than producing an importable package.
+requires = ["cmake>=3.16", "setuptools-scm>=8", "setuptools>=64"]
+
+[project]
+authors = [{ name = "The PyVista developers", email = "info@pyvista.org" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Graphics :: 3D Rendering",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+# The C++ core has zero external dependencies. PyVista supplies the active VTK
+# binding; avoiding a direct vtk requirement allows applications using cvista
+# to install pyvista-vector without pulling in the stock vtk wheel.
+dependencies = ["pyvista>=0.45.0"]
+description = "Export 3D PyVista meshes and scalar contours to compact pure-vector SVG and PDF."
+dynamic = ["version"]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "pyvista-vector"
+readme = "README.rst"
+requires-python = ">=3.11"
+
+[project.urls]
+Home = "https://github.com/pyvista/pyvista-vector"
+
+[project.optional-dependencies]
+benchmarks = ["matplotlib>=3.8", "pandas", "tqdm>=4.1.0"]
+docs = [
+  "matplotlib>=3.8",
+  "numpydoc==1.11.0",
+  "sphinx-book-theme==1.2.0",
+  "sphinx-copybutton==0.5.2",
+  "sphinx-gallery==0.22.1",
+  "sphinx-notfound-page==1.1.0",
+  "sphinx==9.1.0",
+]
+matplotlib = ["matplotlib>=3.8"]
+tests = ["matplotlib>=3.8", "pytest-cov==7.1.0", "pytest>=6.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.uv]
+exclude-dependencies = ["vtk"]
+
+[tool.setuptools_scm]
+fallback_version = "0.1.0.dev0"
+git_describe_command = "git describe --dirty --tags --long --match v*"
+tag_regex = "^v(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+(?:[abrc][0-9]+)?(?:\\.post[0-9]+)?(?:\\.dev[0-9]+)?)$"
+version_file = "src/pyvista_vector/_version.py"
+
+[tool.cibuildwheel]
+manylinux-aarch64-image = "manylinux_2_28"
+manylinux-x86_64-image = "manylinux_2_28"
+
+[[tool.cibuildwheel.overrides]]
+manylinux-aarch64-image = "manylinux2014"
+manylinux-x86_64-image = "manylinux2014"
+select = "cp310-*"
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.ruff]
+exclude = [
+  ".git",
+  "__pycache__",
+  "_version.py",
+  "build",
+  "dist",
+  "doc/_build",
+  "doc/auto_examples",
+]
+indent-width = 4
+line-length = 120
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+ignore = ["COM812", "CPY", "D203", "D212", "ISC001", "PLR0913"]
+select = ["ALL"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-single-line = true
+force-sort-within-sections = true
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.per-file-ignores]
+"benchmarks/**" = [
+  "D103",
+  "E501",
+  "FBT003",
+  "INP001",
+  "PLR0915",
+  "S603",
+  "S607",
+  "T201",
+]
+"doc/**" = ["INP001"]
+"examples/**" = ["B018", "D205", "D400", "D415", "E501", "INP001", "T201"]
+"setup.py" = ["S603", "S607", "T201"]
+"tests/**" = ["ANN001", "INP001", "PLR2004", "S101", "S603", "TC003"]
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = true
+
+[tool.coverage.run]
+omit = ["src/pyvista_vector/_version.py"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=pyvista_vector --cov-fail-under=90"
+testpaths = "tests"
