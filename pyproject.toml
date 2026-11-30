@@ -61,7 +61,7 @@ benchmarks = ["matplotlib>=3.8", "pandas", "tqdm>=4.1.0"]
 docs = [
   "matplotlib>=3.8",
   "numpydoc==1.11.0",
-  "sphinx-book-theme==1.2.0",
+  "sphinx-book-theme==1.4.0",
   "sphinx-copybutton==0.5.2",
   "sphinx-gallery==0.22.1",
   "sphinx-notfound-page==1.1.0",
