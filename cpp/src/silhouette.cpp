@@ -11,24 +11,23 @@
 namespace pvvec {
 namespace {
 
-struct EdgeKey {
-  int32_t u = 0;
-  int32_t v = 0;
-  bool operator==(const EdgeKey &o) const noexcept { return u == o.u && v == o.v; }
-  bool operator<(const EdgeKey &o) const noexcept { return (u != o.u) ? (u < o.u) : (v < o.v); }
-};
-
-struct EdgeKeyHash {
-  size_t operator()(const EdgeKey &k) const noexcept {
-    return (static_cast<size_t>(static_cast<uint32_t>(k.u)) << 32) ^
-           static_cast<size_t>(static_cast<uint32_t>(k.v));
+struct U64Hash {
+  size_t operator()(uint64_t x) const noexcept {
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    x *= 0xc4ceb9fe1a85ec53ULL;
+    x ^= x >> 33;
+    return static_cast<size_t>(x ^ (x >> 32));
   }
 };
 
-struct EdgeIncidence {
-  int32_t t0 = -1;
-  int32_t t1 = -1;
-  int count = 0;
+struct EdgeTriRef {
+  uint64_t key = 0;
+  int32_t tri = -1;
+  bool operator<(const EdgeTriRef &o) const noexcept {
+    return (key != o.key) ? (key < o.key) : (tri < o.tri);
+  }
 };
 
 struct Pt2 {
@@ -109,8 +108,8 @@ class QuantizedPolylineChainer {
 
     const uint64_t ka = pack_q(qa_x, qa_y);
     const uint64_t kb = pack_q(qb_x, qb_y);
-    coords_[ka] = a;
-    coords_[kb] = b;
+    coords_.try_emplace(ka, a);
+    coords_.try_emplace(kb, b);
     if (ka < kb) {
       segs_.push_back({ka, kb});
     } else {
@@ -127,7 +126,7 @@ class QuantizedPolylineChainer {
       uint64_t to = 0;
       size_t idx = 0;
     };
-    std::unordered_map<uint64_t, std::vector<Nbr>> adj;
+    std::unordered_map<uint64_t, std::vector<Nbr>, U64Hash> adj;
     adj.reserve(segs_.size() * 2);
     for (size_t i = 0; i < segs_.size(); ++i) {
       adj[segs_[i].first].push_back({segs_[i].second, i});
@@ -185,7 +184,7 @@ class QuantizedPolylineChainer {
   }
 
   std::vector<std::pair<uint64_t, uint64_t>> segs_;
-  std::unordered_map<uint64_t, Pt2> coords_;
+  std::unordered_map<uint64_t, Pt2, U64Hash> coords_;
 };
 
 }  // namespace
@@ -228,9 +227,9 @@ void extract_silhouettes_and_features(
   const bool want_wire = (opts.draw_mesh_edges != 0);
   if (!want_occ_sil && !want_creases && !want_patch && !want_wire) return;
 
-  // Build mesh edge incidence table.
-  std::unordered_map<EdgeKey, EdgeIncidence, EdgeKeyHash> edge_map;
-  edge_map.reserve(static_cast<size_t>(mesh.n_triangles) * 2);
+  // Build deterministic sorted mesh edge incidence table.
+  std::vector<EdgeTriRef> edge_refs;
+  edge_refs.reserve(static_cast<size_t>(mesh.n_triangles) * 3);
 
   for (uint64_t t = 0; t < mesh.n_triangles; ++t) {
     const int32_t i0 = mesh.triangles[3 * t + 0];
@@ -240,16 +239,13 @@ void extract_silhouettes_and_features(
 
     const std::array<std::pair<int32_t, int32_t>, 3> es = {{{i0, i1}, {i1, i2}, {i2, i0}}};
     for (const auto &pr : es) {
-      EdgeKey ek{std::min(pr.first, pr.second), std::max(pr.first, pr.second)};
-      auto &inc = edge_map[ek];
-      if (inc.count == 0) {
-        inc.t0 = static_cast<int32_t>(t);
-      } else if (inc.count == 1) {
-        inc.t1 = static_cast<int32_t>(t);
-      }
-      ++inc.count;
+      const uint32_t lo = static_cast<uint32_t>(std::min(pr.first, pr.second));
+      const uint32_t hi = static_cast<uint32_t>(std::max(pr.first, pr.second));
+      const uint64_t ek = (static_cast<uint64_t>(lo) << 32) | static_cast<uint64_t>(hi);
+      edge_refs.push_back({ek, static_cast<int32_t>(t)});
     }
   }
+  std::sort(edge_refs.begin(), edge_refs.end());
 
   // Estimate depth tolerance from visible Z span and pixel scale.
   float zmin = 1.0e30f;
@@ -340,20 +336,33 @@ void extract_silhouettes_and_features(
     }
   };
 
-  for (const auto &kv : edge_map) {
-    const EdgeKey &ek = kv.first;
-    const EdgeIncidence &inc = kv.second;
+  for (size_t idx = 0; idx < edge_refs.size();) {
+    const uint64_t ek = edge_refs[idx].key;
+    const int32_t ek_u = static_cast<int32_t>(static_cast<uint32_t>(ek >> 32));
+    const int32_t ek_v = static_cast<int32_t>(static_cast<uint32_t>(ek & 0xFFFFFFFFULL));
+    int32_t inc_t0 = -1;
+    int32_t inc_t1 = -1;
+    int inc_count = 0;
+    while (idx < edge_refs.size() && edge_refs[idx].key == ek) {
+      if (inc_count == 0) {
+        inc_t0 = edge_refs[idx].tri;
+      } else if (inc_count == 1) {
+        inc_t1 = edge_refs[idx].tri;
+      }
+      ++inc_count;
+      ++idx;
+    }
 
-    const bool is_boundary = (inc.count == 1);
+    const bool is_boundary = (inc_count == 1);
     bool is_horizon = false;
     bool is_crease = false;
     bool is_patch = false;
 
-    if (inc.count == 2 && inc.t0 >= 0 && inc.t1 >= 0) {
-      const uint8_t f0 = zb.tri_front[static_cast<size_t>(inc.t0)];
-      const uint8_t f1 = zb.tri_front[static_cast<size_t>(inc.t1)];
-      const Vec3 raw_n0 = zb.tri_normals[static_cast<size_t>(inc.t0)];
-      const Vec3 raw_n1 = zb.tri_normals[static_cast<size_t>(inc.t1)];
+    if (inc_count == 2 && inc_t0 >= 0 && inc_t1 >= 0) {
+      const uint8_t f0 = zb.tri_front[static_cast<size_t>(inc_t0)];
+      const uint8_t f1 = zb.tri_front[static_cast<size_t>(inc_t1)];
+      const Vec3 raw_n0 = zb.tri_normals[static_cast<size_t>(inc_t0)];
+      const Vec3 raw_n1 = zb.tri_normals[static_cast<size_t>(inc_t1)];
       const double raw_dot = dot(raw_n0, raw_n1);
 
       // True curvature horizon: consistently wound adjacent faces rolling across viewer plane
@@ -369,26 +378,26 @@ void extract_silhouettes_and_features(
       is_crease = !is_horizon && (dot(n0, n1) < cos_crease);
 
       if (want_patch) {
-        const uint8_t m0 = (mesh.tri_mask[inc.t0] != 0) ? 1u : 0u;
-        const uint8_t m1 = (mesh.tri_mask[inc.t1] != 0) ? 1u : 0u;
+        const uint8_t m0 = (mesh.tri_mask[inc_t0] != 0) ? 1u : 0u;
+        const uint8_t m1 = (mesh.tri_mask[inc_t1] != 0) ? 1u : 0u;
         is_patch = (m0 != m1);
       }
     }
 
     // Internal occlusion silhouettes (e.g., overlapping rotor blades or self-occluding folds):
     if (want_occ_sil && (is_boundary || is_horizon)) {
-      clip_and_emit(ek.u, ek.v, inc.t0, inc.t1, &occ_sil_chainer, 96);
+      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &occ_sil_chainer, 96);
     }
-    const bool any_front = (inc.t0 >= 0 && zb.tri_front[static_cast<size_t>(inc.t0)] != 0) ||
-                           (inc.t1 >= 0 && zb.tri_front[static_cast<size_t>(inc.t1)] != 0);
+    const bool any_front = (inc_t0 >= 0 && zb.tri_front[static_cast<size_t>(inc_t0)] != 0) ||
+                           (inc_t1 >= 0 && zb.tri_front[static_cast<size_t>(inc_t1)] != 0);
     if (want_creases && is_crease && (opts.cull_backfaces == 0 || any_front)) {
-      clip_and_emit(ek.u, ek.v, inc.t0, inc.t1, &crease_chainer, 96);
+      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &crease_chainer, 96);
     }
     if (want_patch && is_patch) {
-      clip_and_emit(ek.u, ek.v, inc.t0, inc.t1, &patch_chainer, 64);
+      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &patch_chainer, 64);
     }
     if (want_wire) {
-      clip_and_emit(ek.u, ek.v, inc.t0, inc.t1, &wire_chainer, 24);
+      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &wire_chainer, 24);
     }
   }
 

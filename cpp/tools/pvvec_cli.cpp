@@ -60,10 +60,11 @@ void build_demo_torus(std::vector<double> *pts, std::vector<int32_t> *tris,
       const double y = (R + r * std::cos(v)) * std::sin(u);
       const double z = r * std::sin(v) + 0.25 * std::sin(2.0 * u);
       const size_t idx = static_cast<size_t>(iu * nv + iv);
-      (*pts)[3 * idx + 0] = x;
-      (*pts)[3 * idx + 1] = y;
-      (*pts)[3 * idx + 2] = z;
-      (*scalars)[idx] = std::cos(2.0 * u) * std::sin(v) + 0.65 * z;
+      (*pts)[3 * idx + 0] = static_cast<double>(static_cast<float>(x));
+      (*pts)[3 * idx + 1] = static_cast<double>(static_cast<float>(y));
+      (*pts)[3 * idx + 2] = static_cast<double>(static_cast<float>(z));
+      (*scalars)[idx] =
+          static_cast<double>(static_cast<float>(std::cos(2.0 * u) * std::sin(v) + 0.65 * z));
     }
   }
 

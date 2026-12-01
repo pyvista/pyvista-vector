@@ -145,7 +145,7 @@ third-party dependencies** and exposes a pure C89 header,
     cmake --build build -j
 
 The Python wheel bundles ``libpvvec`` as an interpreter-independent
-``py3-none-<platform>`` wheel loaded through :mod:`ctypes`, matching the
+``py3-none-<platform>`` wheel loaded through ``ctypes``, matching the
 architecture of `pyvista-zstd <https://github.com/pyvista/pyvista-zstd>`_:
 
 +---------+---------------------------+

@@ -32,11 +32,25 @@ struct ClipVert {
   uint32_t orig_mv = UINT32_MAX;
 };
 
+struct U64Hash {
+  size_t operator()(uint64_t x) const noexcept {
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    x *= 0xc4ceb9fe1a85ec53ULL;
+    x ^= x >> 33;
+    return static_cast<size_t>(x ^ (x >> 32));
+  }
+};
+
 struct PairHash {
   size_t operator()(const std::pair<uint64_t, uint64_t> &p) const noexcept {
     uint64_t h = p.first * 0x9E3779B97F4A7C15ULL;
     h ^= p.second + 0x9E3779B97F4A7C15ULL + (h << 6) + (h >> 2);
-    return static_cast<size_t>(h);
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    return static_cast<size_t>(h ^ (h >> 32));
   }
 };
 
@@ -278,8 +292,8 @@ class DirectedEdgeStitcher {
       const ClipVert &a = poly[i].cv;
       const ClipVert &b = poly[(i + 1) % n].cv;
       if (a.key == b.key) continue;
-      coords_[a.key] = {a.x, a.y};
-      coords_[b.key] = {b.x, b.y};
+      coords_.try_emplace(a.key, Pt2{a.x, a.y});
+      coords_.try_emplace(b.key, Pt2{b.x, b.y});
 
       const auto rev = std::make_pair(b.key, a.key);
       auto it = edges_.find(rev);
@@ -298,7 +312,7 @@ class DirectedEdgeStitcher {
       uint64_t to = 0;
       bool used = false;
     };
-    std::unordered_map<uint64_t, std::vector<OutEdge>> adj;
+    std::unordered_map<uint64_t, std::vector<OutEdge>, U64Hash> adj;
     adj.reserve(edges_.size());
     std::vector<uint64_t> starts;
     starts.reserve(edges_.size());
@@ -378,7 +392,7 @@ class DirectedEdgeStitcher {
 
  private:
   std::unordered_map<std::pair<uint64_t, uint64_t>, int, PairHash> edges_;
-  std::unordered_map<uint64_t, Pt2> coords_;
+  std::unordered_map<uint64_t, Pt2, U64Hash> coords_;
 };
 
 class UndirectedSegmentChain {
@@ -389,8 +403,8 @@ class UndirectedSegmentChain {
       std::swap(ka, kb);
       std::swap(pa, pb);
     }
-    coords_[ka] = pa;
-    coords_[kb] = pb;
+    coords_.try_emplace(ka, pa);
+    coords_.try_emplace(kb, pb);
     segs_.push_back({ka, kb});
   }
 
@@ -403,7 +417,7 @@ class UndirectedSegmentChain {
       uint64_t nbr = 0;
       size_t seg_idx = 0;
     };
-    std::unordered_map<uint64_t, std::vector<AdjRef>> adj;
+    std::unordered_map<uint64_t, std::vector<AdjRef>, U64Hash> adj;
     adj.reserve(segs_.size() * 2);
     for (size_t i = 0; i < segs_.size(); ++i) {
       adj[segs_[i].first].push_back({segs_[i].second, i});
@@ -463,7 +477,7 @@ class UndirectedSegmentChain {
 
  private:
   std::vector<std::pair<uint64_t, uint64_t>> segs_;
-  std::unordered_map<uint64_t, Pt2> coords_;
+  std::unordered_map<uint64_t, Pt2, U64Hash> coords_;
 };
 
 // Perturb value away from exact level hits so all crossings lie strictly inside triangle edges.
