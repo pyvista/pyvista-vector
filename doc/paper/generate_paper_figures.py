@@ -102,12 +102,19 @@ def main() -> None:
     blade.point_data["Modal Deflection"] /= float(blade.point_data["Modal Deflection"].max())
 
     pump = examples.download_pump_bracket()
-    pump.point_data["Mode 4"] = pump.point_data["disp_3"]
+    disp3 = np.asarray(pump.point_data["disp_3"], dtype=float)
+    pump.point_data["Mode 4"] = disp3 / float(np.max(np.abs(disp3)))
 
     notch = examples.download_notch_stress()
+    notch_active = notch.active_scalars_name
+    if notch_active is None:
+        msg = "Expected active scalars on notch stress dataset"
+        raise RuntimeError(msg)
+    notch.point_data["Stress (MPa)"] = np.asarray(notch[notch_active], dtype=float) * 1e-6
+
     st_helens = examples.download_st_helens().warp_by_scalar()
     dragon = examples.download_dragon()
-    dragon.point_data["Elevation"] = dragon.points[:, 1] + 0.35 * dragon.points[:, 2]
+    dragon.point_data["Elevation (mm)"] = (dragon.points[:, 1] + 0.35 * dragon.points[:, 2]) * 1e3
     hills = examples.load_random_hills()
     hexbeam = examples.load_hexbeam()
     wavelet = examples.load_uniform()
@@ -115,7 +122,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Figure 1: Four-stage vector decomposition on the 199k-tri turbine blade
     # ------------------------------------------------------------------
-    fig1, axes1 = plt.subplots(1, 4, figsize=(7.2, 2.35))
+    fig1, axes1 = plt.subplots(1, 4, figsize=(7.2, 2.25))
     blade_neutral = blade.copy(deep=False)
     all_masked = np.zeros(blade_neutral.n_cells, dtype=bool)
     pvvec.add_to_axes(
@@ -176,8 +183,8 @@ def main() -> None:
         grid_size=(640, 520),
     )
     axes1[3].set_title("(d) + Studio Glazes", fontsize=8.4, fontweight="bold", pad=4)
-    fig1.subplots_adjust(left=0.01, right=0.90, top=0.87, bottom=0.02, wspace=0.04)
-    cax1 = fig1.add_axes((0.915, 0.10, 0.016, 0.74))
+    fig1.subplots_adjust(left=0.01, right=0.895, top=0.87, bottom=0.02, wspace=0.04)
+    cax1 = fig1.add_axes((0.912, 0.10, 0.016, 0.74))
     cb1 = fig1.colorbar(m1, cax=cax1)
     cb1.ax.tick_params(labelsize=7.0)
     cb1.set_label(r"$u / u_{\max}$", fontsize=8.0)
@@ -190,7 +197,7 @@ def main() -> None:
     rotor_demo, obs_mask = _build_demo_rotor(blade)
     cpos_rot = [(0.35, -0.45, 1.85), (0.0, 0.0, 0.0), (0.0, 1.0, 0.22)]
 
-    fig4, axes4 = plt.subplots(2, 2, figsize=(7.1, 5.2))
+    fig4, axes4 = plt.subplots(2, 2, figsize=(7.1, 4.85))
     specs4 = [
         (
             axes4[0, 0],
@@ -203,8 +210,28 @@ def main() -> None:
             "(a) Aerospace Bracket FEA (117k 3D Cells)",
             "MPa",
         ),
-        (axes4[0, 1], pump, "Mode 4", None, "viridis", "iso", True, "(b) Pump Bracket Mode 4 (250k Nodes)", "Norm. u"),
-        (axes4[1, 0], notch, None, None, "coolwarm", "xy", False, "(c) Plate Notch Stress Concentration", "Pa"),
+        (
+            axes4[0, 1],
+            pump,
+            "Mode 4",
+            None,
+            "viridis",
+            "iso",
+            True,
+            "(b) Pump Bracket Mode 4 (250k Nodes)",
+            r"$u / u_{\max}$",
+        ),
+        (
+            axes4[1, 0],
+            notch,
+            "Stress (MPa)",
+            None,
+            "coolwarm",
+            "xy",
+            False,
+            "(c) Plate Notch Stress Concentration",
+            "MPa",
+        ),
         (
             axes4[1, 1],
             rotor_demo,
@@ -214,7 +241,7 @@ def main() -> None:
             cpos_rot,
             True,
             "(d) 20-Blade Rotor w/ Optical Shadow Mask",
-            "u / u_0",
+            r"$u / u_0$",
         ),
     ]
     for ax, ds, scal, msk, cmap_n, cam, shd, ttl, unit_l in specs4:
@@ -230,10 +257,10 @@ def main() -> None:
             grid_size=(680, 520),
         )
         ax.set_title(ttl, fontsize=8.6, fontweight="bold", pad=5)
-        cb = fig4.colorbar(m, ax=ax, fraction=0.040, pad=0.02)
+        cb = fig4.colorbar(m, ax=ax, fraction=0.040, pad=0.025)
         cb.ax.tick_params(labelsize=7.0)
-        cb.set_label(unit_l, fontsize=7.6)
-    fig4.tight_layout(pad=0.6)
+        cb.set_label(unit_l, fontsize=7.8)
+    fig4.tight_layout(pad=0.6, h_pad=1.0, w_pad=0.9)
     fig4.savefig(FIG_DIR / "fig4_structural_fea_gallery.pdf")
     plt.close(fig4)
 
@@ -243,12 +270,12 @@ def main() -> None:
     bench_cases = [
         ("Hex Beam", hexbeam, None, "coolwarm", "iso"),
         ("Wavelet Grid", wavelet, None, "turbo", "iso"),
-        ("Notch Stress", notch, None, "jet", "xy"),
+        ("Notch Stress", notch, "Stress (MPa)", "jet", "xy"),
         ("Random Hills", hills, None, "viridis", "iso"),
         ("Aero Bracket", aero, "Stress (MPa)", "turbo", "iso"),
         ("Turbine Blade", blade, "Modal Deflection", "jet", "iso"),
         ("Mt. St. Helens", st_helens, "Elevation", "turbo", (1.2, -1.4, 1.1)),
-        ("Stanford Dragon", dragon, "Elevation", "plasma", "xy"),
+        ("Stanford Dragon", dragon, "Elevation (mm)", "plasma", "xy"),
     ]
 
     rows: list[dict[str, object]] = []
@@ -297,10 +324,10 @@ def main() -> None:
     rows.sort(key=lambda r: int(r["triangles"]))  # type: ignore[arg-type]
     (PAPER_DIR / "metrics.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
 
-    fig5 = plt.figure(figsize=(7.2, 2.40))
-    ax5a = fig5.add_axes((0.01, 0.14, 0.255, 0.72))
-    ax5b = fig5.add_axes((0.335, 0.14, 0.255, 0.72))
-    ax5c = fig5.add_axes((0.705, 0.25, 0.285, 0.61))
+    fig5 = plt.figure(figsize=(7.2, 2.35))
+    ax5a = fig5.add_axes((0.008, 0.14, 0.242, 0.72))
+    ax5b = fig5.add_axes((0.338, 0.14, 0.242, 0.72))
+    ax5c = fig5.add_axes((0.715, 0.26, 0.275, 0.60))
 
     m5a = pvvec.add_to_axes(
         ax5a,
@@ -315,11 +342,12 @@ def main() -> None:
     ax5a.set_title("(a) Mt. St. Helens (304k Tris)", fontsize=8.3, fontweight="bold", pad=4)
     cb5a = fig5.colorbar(m5a, ax=ax5a, fraction=0.045, pad=0.02)
     cb5a.ax.tick_params(labelsize=6.6)
+    cb5a.set_label("m", fontsize=7.4)
 
     m5b = pvvec.add_to_axes(
         ax5b,
         dragon,
-        scalars="Elevation",
+        scalars="Elevation (mm)",
         cmap="plasma",
         n_bands=12,
         camera_position="xy",
@@ -329,6 +357,7 @@ def main() -> None:
     ax5b.set_title("(b) Stanford Dragon (871k Tris)", fontsize=8.3, fontweight="bold", pad=4)
     cb5b = fig5.colorbar(m5b, ax=ax5b, fraction=0.045, pad=0.02)
     cb5b.ax.tick_params(labelsize=6.6)
+    cb5b.set_label("mm", fontsize=7.4)
 
     names = [str(r["name"]) for r in rows]
     x = np.arange(len(names))
@@ -340,7 +369,7 @@ def main() -> None:
     ax5c.axhline(1141.4, color="#7570b3", ls="--", lw=1.0, label="VTK GL2PS bitmap")
     ax5c.set_yscale("log")
     ax5c.set_xticks(x)
-    ax5c.set_xticklabels(names, rotation=36, ha="right", fontsize=6.8)
+    ax5c.set_xticklabels(names, rotation=36, ha="right", fontsize=6.7)
     ax5c.tick_params(axis="y", labelsize=7.0)
     ax5c.set_ylabel("PDF Size (KB)", fontsize=7.8)
     ax5c.set_title("(c) Vector PDF Size Scaling", fontsize=8.3, fontweight="bold", pad=4)
@@ -361,11 +390,11 @@ def main() -> None:
         cmap="jet",
         n_bands=12,
         camera_position="iso",
-        width_pt=360.0,
-        height_pt=260.0,
+        width_pt=340.0,
+        height_pt=235.0,
         grid_size=(840, 620),
-        title="Standalone C++17 PDF 1.4 Stream (Zero External Dependencies)",
-        scalar_bar_title="MPa",
+        title=None,
+        scalar_bar_title="Stress (MPa)",
     )
 
     # Verify EVERY generated PDF in doc/paper/figures has zero embedded raster images!

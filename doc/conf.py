@@ -6,8 +6,20 @@ import datetime as dt
 from pathlib import Path
 
 import pyvista
+from pyvista.plotting.utilities.sphinx_gallery import DynamicScraper
 
 import pyvista_vector
+
+DOC_DIR = Path(__file__).resolve().parent
+ROOT_DIR = DOC_DIR.parent
+
+# Rewrite repo-root ``doc/images/...`` figure paths from README.rst so Sphinx
+# resolves them relative to ``doc/`` and copies every asset into ``_build/html/_images/``.
+_readme_src = (ROOT_DIR / "README.rst").read_text(encoding="utf-8")
+(DOC_DIR / "_readme_sphinx.rst").write_text(
+    _readme_src.replace(".. figure:: doc/images/", ".. figure:: images/"),
+    encoding="utf-8",
+)
 
 pyvista.set_error_output_file("errors.txt")
 pyvista.OFF_SCREEN = True
@@ -44,7 +56,7 @@ templates_path = ["_templates"]
 source_suffix = ".rst"
 master_doc = "index"
 language = "en"
-exclude_patterns = []
+exclude_patterns = ["_build", "_readme_sphinx.rst", "paper", "paper/**"]
 pygments_style = "sphinx"
 
 copybutton_prompt_text = r">>> ?|\.\.\. "
@@ -67,10 +79,17 @@ html_theme_options = {
     },
 }
 
+
+def _reset_pyvista(_gallery_conf: object, _fname: str) -> None:
+    pyvista.close_all()
+
+
 sphinx_gallery_conf = {
     "examples_dirs": "../examples",
     "gallery_dirs": "auto_examples",
     "filename_pattern": r"/\d+.*\.py$",
+    "image_scrapers": (DynamicScraper(), "matplotlib"),
+    "reset_modules": ("matplotlib", _reset_pyvista),
 }
 
 intersphinx_mapping = {
@@ -78,4 +97,4 @@ intersphinx_mapping = {
     "pyvista": ("https://docs.pyvista.org", None),
 }
 
-notfound_no_urls_prefix = True
+notfound_urls_prefix = "/pyvista-vector/"

@@ -15,6 +15,8 @@ src/pyvista_vector/_version.py
 src/pyvista_vector/lib/
 cpp/build*/
 doc/_build/
+doc/_readme_sphinx.rst
+doc/sg_execution_times.rst
 doc/auto_examples/
 doc/_autosummary/
 doc/errors.txt

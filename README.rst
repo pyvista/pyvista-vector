@@ -23,10 +23,10 @@ compact, publication-grade **pure-vector SVG and PDF** files — or preview them
 **Technical Whitepaper (100% Pure-Vector LaTeX PDF):**
 `Download pyvista-vector-paper.pdf (3.6 MB) <https://github.com/pyvista/pyvista-vector/raw/main/doc/paper/pyvista-vector-paper.pdf>`_
 — covers the mathematical formulation, shared-arrangement Taubin curve fairing,
-scalar-preserving vector studio glazes, and $1.83 \times 10^6$-node
-turbomachinery rotor benchmarks. Every figure inside the PDF is stored as pure
-mathematical vector paths with zero raster bitmaps (zoom to ``3200%+`` in any
-PDF viewer to inspect).
+scalar-preserving vector studio glazes, and 1.83-million-node turbomachinery
+rotor benchmarks. Every figure inside the PDF is stored as pure mathematical
+vector paths with zero raster bitmaps (zoom to ``3200%+`` in any PDF viewer to
+inspect).
 
 .. figure:: doc/images/gallery_showcase.png
    :alt: Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes
@@ -56,7 +56,7 @@ fundamental fronts:
    ``vtkPolyDataMapper`` actors into an embedded ``/Image`` bitmap inside the
    PDF/SVG container, blurring thin airfoil trailing edges, hub fillets, and
    contour boundaries when zoomed in a manuscript.
-2. **$O(N_{\text{triangles}})$ polygon-soup bloat & conflation seams:** Legacy
+2. **``O(n_triangles)`` polygon-soup bloat & conflation seams:** Legacy
    vector exporters and Matplotlib ``Poly3DCollection`` emit one 2D polygon per
    visible 3D mesh face. On a 1.83M-node bladed disk, a single view balloons to
    **50–80+ MB** (hundreds of megabytes across a 10-rotor comparison figure),

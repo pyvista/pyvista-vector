@@ -16,5 +16,5 @@ help:
 
 clean:
 	rm -rf $(BUILDDIR)/*
-	rm -rf auto_examples/
+	rm -rf auto_examples/ _readme_sphinx.rst sg_execution_times.rst
 	find . -type d -name "_autosummary" -exec rm -rf {} +
