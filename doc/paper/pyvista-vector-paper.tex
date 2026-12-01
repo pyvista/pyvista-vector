@@ -1,0 +1,270 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=0.70in,top=0.76in,bottom=0.76in,columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[font=footnotesize,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\definecolor{pvnavy}{HTML}{16385C}
+\definecolor{pvlink}{HTML}{1B5E8A}
+\definecolor{codebg}{HTML}{F6F8FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=pvnavy,
+  citecolor=pvlink,
+  urlcolor=pvlink,
+  pdftitle={Screen-Space Topological Iso-Banding for Compact Pure-Vector 3D Scientific Visualization in pyvista-vector},
+  pdfauthor={Alexander Kaszynski}
+}
+
+\titleformat{\section}{\large\bfseries\color{pvnavy}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.35ex plus 0.3ex minus 0.2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus 0.25ex minus 0.15ex}{0.35ex}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dblfloatpagefraction}{0.82}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{pyvista-vector Technical Whitepaper (v0.1.0)}}
+\fancyhead[R]{\footnotesize\textit{100\% Pure-Vector Figures — Zoom to 3200\%+ to Inspect}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+
+\title{\vspace{-1.2em}\LARGE\bfseries Screen-Space Topological Iso-Banding for Compact Pure-Vector\\3D Scientific Visualization in \texttt{pyvista-vector}}
+
+\author{
+  \normalsize\textbf{Alexander Kaszynski}\\
+  \small PyVista Project \quad$\cdot$\quad \href{https://github.com/pyvista/pyvista-vector}{\texttt{https://github.com/pyvista/pyvista-vector}} \quad$\cdot$\quad \href{https://pypi.org/project/pyvista-vector/}{\texttt{pip install pyvista-vector}}
+}
+\date{\vspace{-0.6em}\small Technical Whitepaper $\cdot$ Release v0.1.0}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+Exporting three-dimensional finite-element models, laser-vibrometry reconstructions, and dense surface scans into scalable two-dimensional vector figures (\texttt{.pdf} and \texttt{.svg}) exposes a long-standing trade-off in scientific visualization. Hardware-accelerated OpenGL2 exporters such as VTK's \texttt{GL2PS} integration routinely fall back to embedded raster bitmaps whenever shaded surface mappers or custom lookup tables are active, forfeiting vector sharpness under magnification. Conversely, legacy triangle-sorting pipelines emit one projected 2D polygon per visible 3D mesh face, producing $O(N_{\mathrm{triangles}})$ files that exceed $50\text{--}800\;\mathrm{MB}$ on multi-million-node turbomachinery assemblies and exhibit anti-aliasing conflation seams along element boundaries. We present \texttt{pyvista-vector} (\texttt{libpvvec}), a zero-dependency C++17 rendering core behind a stable C89 ABI that decouples 3D hidden-surface and normal projection from 2D topological contour extraction. By projecting arbitrary meshes onto a supersampled depth, scalar, normal, and visibility-mask buffer, decomposing cells via four-way crisscross marching triangles, smoothing shared band chains simultaneously with zero-shrinkage Taubin fairing, and layering normal-driven vector lighting glazes that leave physical scalar values unaltered, \texttt{pyvista-vector} bounds output complexity at $O(N_{\mathrm{bands}})$ regardless of input mesh density. Across meshes up to $1.83\times 10^6$ nodes, every figure in this manuscript is embedded as a 100\% pure-vector PDF with zero raster bitmaps.
+\end{abstract}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_pipeline_progression.pdf}
+  \caption{Four-stage pure-vector composition on a 199,034-triangle cooled gas-turbine blade (\texttt{examples.download\_turbine\_blade()}): (a)~2$\times$-supersampled silhouette mask and visibility-tested dihedral CAD feature creases on the fir-tree root, platform, and airfoil edges; (b)~12 discrete modal deflection iso-bands after shared-arrangement zero-shrinkage Taubin fairing; (c)~addition of vector contour isolines; and (d)~addition of six disjoint normal-driven 3D studio-lighting vector glazes, which convey surface curvature while keeping every band strictly faithful to the physical scalar bar (61.0~KB standalone PDF vs.\ 2,020~KB per-triangle vector soup).}
+  \label{fig:pipeline}
+\end{figure*}
+
+\section{Introduction and Motivating Problem}
+
+Scientific manuscripts in structural dynamics, finite-element analysis (FEA), and experimental mechanics rely on discrete contour plots over complex three-dimensional geometry so readers can read quantitative field magnitudes directly against a calibrated colorbar~\cite{sullivan2019pyvista}. In modern LaTeX publishing workflows, figures are expected to remain sharp at arbitrary reader magnification while compiling rapidly and staying within journal upload limits (typically $10\text{--}25\;\mathrm{MB}$ for an entire manuscript).
+
+The development of \texttt{pyvista-vector} was motivated directly by full-field experimental and numerical studies of mistuned 20-sector integrally bladed rotors (IBRs) discretized with $1.83\times 10^6$ finite-element nodes. Comparing reference full-rotor generalized mistuning models (GMMs) against partial line-of-sight three-dimensional Scanning Laser Doppler Vibrometry (3D SLDV) measurements and Subset of Nominal Modes (SNM) reconstructions required placing ten full 3D rotors side by side in a single figure (Fig.~\ref{fig:rotor-modes}), alongside multi-method full-rotor and single-blade vibratory strain fields (Fig.~\ref{fig:rotor-strain}). Existing 3D-to-2D export paths fail on three distinct fronts:
+
+\begin{enumerate}
+  \item \textbf{Silent bitmap fallback in OpenGL2 \texttt{GL2PS}:} Under VTK~9's shader-driven OpenGL2 backend, \texttt{Plotter.save\_graphic} captures framebuffers as embedded \texttt{/Subtype /Image} bitmaps ($\approx 1.14\;\mathrm{MB}$ per viewport at $720\times 540$) whenever surface shading or lookup tables cannot be translated to legacy fixed-function primitives~\cite{geuzaine2003gl2ps}. Thin airfoil trailing edges, hub fillets, and optical shadow boundaries blur under zoom.
+  \item \textbf{$O(N_{\mathrm{triangles}})$ polygon-soup bloat and conflation seams:} Projecting every visible 3D surface triangle into an individual 2D PDF path produces files proportional to surface tessellation density. On a $1.83\times 10^6$-node rotor, per-triangle vector output exceeds $80\;\mathrm{MB}$ per view ($>800\;\mathrm{MB}$ across a ten-rotor comparison), stalls PDF rasterizers, and introduces faint white conflation lines where PDF viewers composite anti-aliased coverage independently across shared element edges.
+  \item \textbf{Optical line-of-sight shadow masking:} Non-contact laser vibrometry observes only unobstructed surfaces while adjacent blades and aft disk faces lie in optical shadow. Distinguishing measured contours from shadowed geometry requires a first-class visibility mask (\texttt{mask=...}) bounded by crisp vector curves rather than jagged element-by-element facets.
+\end{enumerate}
+
+\texttt{pyvista-vector} addresses all three limitations from first principles. Rather than treating 3D triangles as the output vector primitive, it resolves 3D visibility in screen space and extracts topological 2D iso-band polygons whose vertex count depends on the visual contour structure rather than the underlying finite-element mesh size.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_rotor_modes_1p83m.pdf}
+  \caption{Motivating turbomachinery dynamics benchmark: ten full-rotor pure-vector views of a $1.83\times 10^6$-node, 20-sector mistuned integrally bladed rotor comparing full-rotor reference deflections against raw 1D line-of-sight SLDV back-projections (grey optical shadow mask covering $79.9\%\text{--}82.1\%$ of nodes) and Subset of Nominal Modes (SNM) reconstructions across front oblique ($m=160$, $4{,}990\;\mathrm{Hz}$) and aft unobserved ($m=140$, $4{,}486\;\mathrm{Hz}$) views. All ten 1.83M-node rotors occupy a single 1.18~MB pure-vector PDF.}
+  \label{fig:rotor-modes}
+\end{figure*}
+
+\section{Mathematical Formulation and Pipeline}
+
+\subsection{Exact Camera Projection and Supersampled Z-Buffer}
+
+Given a triangulated surface $\mathcal{M} = (\mathcal{V}, \mathcal{T})$ with vertex coordinates $\mathbf{p}_i \in \mathbb{R}^3$ and point or cell scalars $s$, \texttt{libpvvec} transforms vertices into orthonormal camera coordinates $(\mathbf{e}_r, \mathbf{e}_u, \mathbf{e}_f)$ centered at focal point $\mathbf{c}$:
+\begin{equation}
+  x_c = (\mathbf{p} - \mathbf{c})\cdot\mathbf{e}_r,\quad
+  y_c = (\mathbf{p} - \mathbf{c})\cdot\mathbf{e}_u,\quad
+  d_c = (\mathbf{e}_{\mathrm{eye}} - \mathbf{p})\cdot(-\mathbf{e}_f).
+\end{equation}
+Under perspective projection with vertical field-of-view $\theta_y$ and viewport aspect ratio $a = W_{\mathrm{pt}}/H_{\mathrm{pt}}$, normalized view coordinates are $(u_c, v_c) = (x_c / d_c,\, y_c / d_c)$ over $[-a\tan(\theta_y/2),\,a\tan(\theta_y/2)] \times [-\tan(\theta_y/2),\,\tan(\theta_y/2)]$; under orthographic projection $(u_c, v_c) = (x_c, y_c)$ with half-height equal to VTK's \texttt{parallel\_scale}. Matching VTK's frustum equations directly ensures pixel-exact alignment during interactive camera orbiting.
+
+Triangles are rasterized in parallel across row bands using perspective-correct barycentric weights $(w_0, w_1, w_2) \propto (\lambda_0/d_0, \lambda_1/d_1, \lambda_2/d_2)$ into four decoupled $(H \times W)$ buffers plus a $(2H \times 2W)$ depth buffer:
+\begin{enumerate}
+  \item \textbf{Depth $z(x,y)$ and triangle ID $\tau(x,y)$:} Standard $z$-test resolving exact 3D self-occlusion and multi-body intersections, paired with a $2\times$-supersampled depth buffer $z_{2\times}$ for sub-pixel silhouette extraction.
+  \item \textbf{Unshaded physical scalar $s(x,y)$:} Interpolated strictly from input nodal or elemental field values without lighting modulation, followed by masked boundary halo extrapolation across depth cliffs ($\Delta z > \tau_{\mathrm{cliff}}$) so foreground blades never bleed scalar values into occluded background disks.
+  \item \textbf{Crease-aware normal lighting $I(x,y) \in [0,1]$:} Smooth vertex normals are averaged only across incident triangles whose dihedral angle satisfies $\cos^{-1}(\mathbf{n}_a\cdot\mathbf{n}_b) < \theta_{\mathrm{crease}}$, preserving crisp shading discontinuities across CAD bosses while smoothing curved airfoils under a three-point key/fill/rim studio rig.
+  \item \textbf{Observation mask $m(x,y) \in \{0,1\}$:} Separates active scalar regions from masked/unobserved geometry.
+\end{enumerate}
+
+\subsection{Crisscross Marching Triangles and Ring Stitching}
+
+Standard marching squares on bilinear grid cells suffers from topological saddle ambiguities when diagonally opposite corners exceed an iso-level~\cite{lorensen1987marching,nielson1991asymptotic}. \texttt{libpvvec} eliminates saddle ambiguity by splitting every $(i,j)$ grid cell into four sub-triangles around its centroid $(x_c, y_c)$ with scalar average $s_c = \frac{1}{4}(s_{00} + s_{10} + s_{11} + s_{01})$, perturbing exact threshold ties by $\epsilon = 10^{-12}\Delta s$. Because an affine scalar field on a triangle has planar level sets, clipping each sub-triangle against band interval $[L_b, L_{b+1}]$ via Sutherland--Hodgman half-plane clipping yields at most one convex polygon per band.
+
+Each polygon edge carries a canonical 64-bit integer edge key derived from the unordered pair of grid-edge crossings. Inserting directed half-edges into a hash table cancels all interior shared sub-triangle edges in $O(1)$ amortized time: if $(v \to u)$ is already present when inserting $(u \to v)$, both cancel; only true band-boundary half-edges survive, which are chained into closed, non-self-intersecting \texttt{evenodd} compound rings.
+
+\begin{figure*}[!t]
+  \centering
+  \begin{minipage}{\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{figures/fig3a_rotor_strain_m107.pdf}\\[2pt]
+    {\footnotesize\textbf{(a)} Full 20-blade rotor blade-to-blade vibratory strain reconstruction across five identification methods (585.2~KB pure-vector PDF).}\\[5pt]
+    \includegraphics[width=0.93\textwidth]{figures/fig3b_blade_suction_strain.pdf}\\[2pt]
+    {\footnotesize\textbf{(b)} Blade-level suction-side vibratory strain contours on Blades~15 and~17 with dashed optical line-of-sight shadow boundaries (114.5~KB pure-vector PDF).}
+  \end{minipage}
+  \caption{Pure-vector vibratory strain reconstructions on a mistuned 20-blade integrally bladed rotor, illustrating simultaneous rendering of continuous iso-strain bands, sharp airfoil silhouettes, hub geometric creases, and masked non-line-of-sight shadow regions.}
+  \label{fig:rotor-strain}
+\end{figure*}
+
+\subsection{Watertight Shared-Arrangement Taubin Fairing}
+
+Contours extracted on a discrete pixel grid inherit subtle sub-pixel staircase oscillations. Smoothing each iso-band polygon independently would pull adjacent bands apart at curved boundaries, re-introducing inter-band gaps. Instead, \texttt{libpvvec} builds the \emph{global shared vertex arrangement} across all contour bands simultaneously, classifying vertices by undirected graph degree:
+\begin{itemize}
+  \item \textbf{Junction vertices ($\deg \neq 2$):} Endpoints and triple-junction pinch vertices are pinned strictly fixed.
+  \item \textbf{Interior chain vertices ($\deg = 2$):} Every shared boundary arc between two bands has identical neighbor pairs $(u, w)$ in both bands, so applying two-step Taubin non-shrinking low-pass filtering~\cite{taubin1995curve} updates both incident bands identically:
+  \begin{align}
+    \mathbf{x}_k^{(t+1/2)} &= \mathbf{x}_k^{(t)} + \lambda\,\Delta\mathbf{x}_k^{(t)}, \nonumber\\
+    \mathbf{x}_k^{(t+1)}   &= \mathbf{x}_k^{(t+1/2)} + \mu\,\Delta\mathbf{x}_k^{(t+1/2)},
+  \end{align}
+  where $\Delta\mathbf{x}_k = \frac{1}{2}(\mathbf{x}_{k-1} + \mathbf{x}_{k+1}) - \mathbf{x}_k$, $\lambda = +0.42$, and $\mu = -0.44$ ($\lambda + \mu < 0$).
+\end{itemize}
+Because $(\lambda, \mu)$ forms a zero-shrinkage band-pass filter and shared vertices move in lockstep, pixel staircases vanish while preserving enclosed band area and topological watertightness before Ramer--Douglas--Peucker polyline simplification~\cite{douglas1973algorithms}.
+
+\subsection{Scalar-Preserving Vector Studio Glazes and Silhouettes}
+
+A purely flat 2D contour plot of a complex 3D casting or turbine blade loses 3D depth cues in regions where the physical scalar is uniform (e.g., the root and platform in Fig.~\ref{fig:pipeline}b--c). However, multiplying band RGB colors by Lambertian shading corrupts quantitative lookup against the colorbar. \texttt{pyvista-vector} resolves this tension by extracting six disjoint translucent iso-bands of the normal irradiance field $I(x,y)$---three shadow glazes ($I < 0.50$, black fill at $\alpha \in [0.05, 0.18]$) and three specular/key glazes ($I > 0.66$, white fill at $\alpha \in [0.05, 0.17]$)---automatically suppressed on planar 2D meshes. Because these glazes are pure vector paths clipped to the same silhouette mask, 3D curvature reads naturally while underlying hue transitions remain locked to the physical scalar levels (Fig.~\ref{fig:pipeline}d).
+
+Outer and through-hole silhouettes are extracted on the $2\times$-supersampled foreground mask, paired with visibility-tested 3D boundary edges, dihedral CAD creases, and foreground depth-jump cliffs (automatically filtering sub-pixel triangulation micro-creases on dense $>25\text{k}$-triangle laser scans).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig6_native_cpp_aero_bracket.pdf}
+  \caption{Standalone PDF~1.4 vector stream emitted directly by \texttt{libpvvec} in pure C++17 (zero Matplotlib, Cairo, or VTK \texttt{GL2PS} dependencies), using native PDF Type~1 \texttt{Times-Roman} typography and \texttt{/ExtGState} studio-glaze alpha compositing (97.1~KB).}
+  \label{fig:native-cpp}
+\end{figure}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4_structural_fea_gallery.pdf}
+  \caption{Pure-vector multi-panel engineering figures rendered via \texttt{pyvista\_vector.add\_to\_axes}: (a)~117,292-element 3D aerospace bracket nonlinear FEA (\texttt{UnstructuredGrid}, von Mises stress); (b)~250,487-node pump bracket vibration Mode~4; (c)~planar plate notch stress concentration; and (d)~20-blade gas-turbine rotor synthesized from \texttt{download\_turbine\_blade()} with cell-level optical shadow masking.}
+  \label{fig:fea-gallery}
+\end{figure*}
+
+\section{Architecture, C89 ABI, and Live \texttt{Plotter} Mode}
+
+\subsection{Zero-Dependency C++17 Core and \texttt{cvista} Wheel Design}
+
+\texttt{libpvvec} is implemented in standard C++17 using only the C++ standard library (\texttt{std::thread} for parallel rasterization and preview rendering), compiling cleanly under GCC, Clang, AppleClang, MSVC, and Emscripten WebAssembly (\texttt{wasm32}). Its public boundary is a strict C89 header (\texttt{pvvec.h}, \texttt{PVVEC\_ABI\_VERSION = 2}) in which every exported symbol wraps its body in a C++ \texttt{function-try-block} terminating in \texttt{catch (...)}, guaranteeing that no C++ exception can ever cross the FFI boundary.
+
+Following the packaging architecture of \texttt{pyvista-zstd}, Python loads \texttt{libpvvec} via \texttt{ctypes} and ships pre-compiled binaries inside universal Python~3 wheels (\texttt{py3-none-*} across Linux \texttt{x86\_64}/\texttt{aarch64}, macOS \texttt{x86\_64}/\texttt{arm64}, and Windows \texttt{AMD64}). Crucially, \texttt{pyvista-vector} declares \texttt{pyvista>=0.48.0} without a hard \texttt{vtk} wheel requirement, allowing applications built on \texttt{cvista} to install \texttt{pyvista-vector} without pulling stock VTK into their environment. Figure~\ref{fig:native-cpp} embeds a standalone PDF~1.4 file written directly by \texttt{libpvvec}'s C++ writer with zero Python plotting libraries involved.
+
+\subsection{Real-Time Vectorized \texttt{Plotter} via PyVista Registries}
+
+To let authors frame cameras and tune discrete contour bands interactively before exporting a manuscript figure, \texttt{libpvvec} includes a multi-threaded $16\times$-supersampled ($4\times 4$ subpixel) \texttt{evenodd} scanline and signed-distance stroke rasterizer (\texttt{pvvec\_result\_render\_rgba}). Through PyVista~0.48+'s plugin extension points, \texttt{pyvista-vector} registers cleanly without monkey-patching:
+\begin{itemize}
+  \item \textbf{Plotter methods \& state:} \texttt{pl.enable\_vector\_graphics()}, \texttt{pl.disable\_vector\_graphics()}, and \texttt{pl.vector\_graphics}.
+  \item \textbf{Direct \texttt{plot()} kwargs:} \texttt{mesh.plot(enable\_vector\_graphics=True, vector\_graphics\_options=\{...\})}.
+  \item \textbf{Dataset accessor \& file writers:} \texttt{mesh.vector\_graphics} and \texttt{.svg}/\texttt{.pdf} dispatch on \texttt{mesh.save("fig.pdf")}.
+  \item \textbf{Themes \& Jupyter backend:} \texttt{"vector\_graphics\_paper"} (serif \texttt{Times} academic styling) and inline SVG output.
+\end{itemize}
+When enabled on a \texttt{Plotter}, a topmost non-interactive \texttt{vtkImageActor} overlay synchronizes on \texttt{StartEvent}, caching extracted surface meshes per actor by \texttt{(dataset\_mtime, mapper\_mtime)} so interactive camera orbiting updates in milliseconds while pressing \texttt{m} toggles instant A/B comparison against OpenGL.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_scans_and_scaling.pdf}
+  \caption{Scaling to dense unstructured triangulations: (a)~303,832-triangle Mount St.\ Helens LiDAR digital elevation model; (b)~871,414-triangle Stanford Dragon laser scan with automatic suppression of sub-pixel scan micro-creases; and (c)~logarithmic PDF byte-size comparison confirming bounded $O(N_{\mathrm{bands}})$ output size across four orders of magnitude in triangle count.}
+  \label{fig:scaling}
+\end{figure*}
+
+\subsection{Minimal Reproducible Workflow}
+
+Exporting standalone vector graphics, enabling live vectorized \texttt{Plotter} sessions, and assembling multi-panel Matplotlib figures require only standard PyVista objects:
+\begin{verbatim}
+import pyvista as pv
+from pyvista import examples
+import pyvista_vector as pvvec
+
+mesh = examples.download_aero_bracket()
+# 1. Direct C++17 PDF/SVG export:
+pvvec.save_pdf(mesh, "stress.pdf", preset="paper")
+
+# 2. Live WYSIWYG vectorized Plotter:
+pl = pv.Plotter()
+pl.add_mesh(mesh, cmap="turbo")
+pl.enable_vector_graphics(preset="paper", n_bands=12)
+pl.show()
+\end{verbatim}
+
+\begin{table*}[!t]
+  \centering
+  \caption{Quantitative vector export performance across \texttt{pyvista.examples} meshes ($N_{\mathrm{bands}} = 12$, \texttt{preset="paper"}, Apple M-series arm64) and the $1.83\times 10^6$-node 20-blade IBR research benchmark.}
+  \label{tab:benchmarks}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrrrrl}
+    \toprule
+    \textbf{Dataset} & \textbf{Input Nodes} & \textbf{Surface Tris} & \textbf{Visible Tris} & \textbf{Output Verts} & \textbf{\texttt{pvvec} SVG} & \textbf{\texttt{pvvec} PDF} & \textbf{Tri-Soup PDF} & \textbf{Size Ratio} & \textbf{VTK \texttt{GL2PS}} \\
+    \midrule
+    Hex Beam (\texttt{UnstructuredGrid}) & 99 & 176 & 88 & 1,538 & 24.8 KB & 26.1 KB & 26.1 KB & $1.0\times$ & 1,141 KB (Bitmap) \\
+    Wavelet (\texttt{ImageData}) & 1,000 & 972 & 486 & 2,389 & 35.4 KB & 38.7 KB & 38.7 KB & $1.0\times$ & 1,141 KB (Bitmap) \\
+    FEA Plate Notch Stress & 3,537 & 5,044 & 2,076 & 1,378 & 23.0 KB & 23.9 KB & 119.3 KB & $5.0\times$ & 1,141 KB (Bitmap) \\
+    Random Hills Terrain & 10,000 & 19,602 & 15,794 & 6,400 & 89.6 KB & 100.9 KB & 896.3 KB & $8.9\times$ & 1,141 KB (Bitmap) \\
+    Aerospace Bracket FEA & 187,037 & 115,336 & 69,407 & 10,424 & 142.7 KB & 161.9 KB & 3,933.0 KB & $24.3\times$ & 1,141 KB (Bitmap) \\
+    Cooled Gas-Turbine Blade & 99,519 & 199,034 & 35,633 & 3,833 & 55.3 KB & 61.0 KB & 2,020.0 KB & $33.1\times$ & 1,141 KB (Bitmap) \\
+    Mount St.\ Helens LiDAR & 152,709 & 303,832 & 81,233 & 13,069 & 179.7 KB & 204.5 KB & 4,602.8 KB & $22.5\times$ & 1,141 KB (Bitmap) \\
+    Stanford Dragon Scan & 437,645 & 871,414 & 108,282 & 19,078 & 256.8 KB & 291.3 KB & 6,134.9 KB & $21.1\times$ & 1,141 KB (Bitmap) \\
+    \midrule
+    \textbf{20-Sector IBR ($10\times$ Rotors)} & \textbf{1,830,000} & \textbf{$\sim$1,420,000} & \textbf{$\sim$710,000/view} & \textbf{Vector Rings} & \textbf{1,512.0 KB} & \textbf{1,179.0 KB} & \textbf{$>$800,000 KB} & \textbf{$>$670$\times$} & \textbf{Raster Fallback} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\section{Quantitative Benchmarks and Conclusion}
+
+Table~\ref{tab:benchmarks} and Figs.~\ref{fig:fea-gallery}--\ref{fig:scaling} summarize output vector complexity across eight standard \texttt{pyvista.examples} datasets spanning $176$ to $871{,}414$ triangles alongside the ten-rotor $1.83\times 10^6$-node IBR benchmark. Whereas per-triangle vector output grows linearly with visible face count---reaching $6.13\;\mathrm{MB}$ on the Stanford Dragon and exceeding $800\;\mathrm{MB}$ across ten views of the 1.83M-node rotor---\texttt{pyvista-vector} produces $61.0\;\mathrm{KB}$ on the 199k-triangle cooled turbine blade ($33.1\times$ smaller), $291.3\;\mathrm{KB}$ on the 871k-triangle Stanford Dragon ($21.1\times$ smaller), and $1.18\;\mathrm{MB}$ across all ten 1.83M-node rotors ($>670\times$ smaller), with sub-second C++17 execution and byte-for-byte host/WebAssembly parity.
+
+Every figure in this manuscript is stored purely as mathematical vector curves and polygons; readers are invited to zoom past $3200\%$ in any PDF viewer to inspect the watertight iso-bands, studio glazes, CAD creases, and optical shadow boundaries directly.
+
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{2pt}
+
+\bibitem{sullivan2019pyvista}
+C.~B. Sullivan and A.~Kaszynski, ``PyVista: 3D plotting and mesh analysis through a streamlined interface for the Visualization Toolkit (VTK),'' \emph{Journal of Open Source Software}, vol.~4, no.~37, p.~1450, 2019.
+
+\bibitem{geuzaine2003gl2ps}
+C.~Geuzaine, ``GL2PS: an OpenGL to PostScript printing library,'' Technical Report, 2003.
+
+\bibitem{lorensen1987marching}
+W.~E. Lorensen and H.~E. Cline, ``Marching cubes: A high resolution 3D surface construction algorithm,'' \emph{ACM SIGGRAPH Computer Graphics}, vol.~21, no.~4, pp.~163--169, 1987.
+
+\bibitem{nielson1991asymptotic}
+G.~M. Nielson and B.~Hamann, ``The asymptotic decider: resolving the ambiguity in marching cubes,'' in \emph{Proc.\ IEEE Visualization}, pp.~83--91, 1991.
+
+\bibitem{taubin1995curve}
+G.~Taubin, ``Curve and surface smoothing without shrinkage,'' in \emph{Proc.\ Fifth IEEE International Conference on Computer Vision (ICCV)}, pp.~852--857, 1995.
+
+\bibitem{douglas1973algorithms}
+D.~H. Douglas and T.~K. Peucker, ``Algorithms for the reduction of the number of points required to represent a digitized line or its caricature,'' \emph{Cartographica}, vol.~10, no.~2, pp.~112--122, 1973.
+
+\end{thebibliography}
+
+\end{document}

@@ -132,6 +132,7 @@ required-imports = ["from __future__ import annotations"]
   "T201",
 ]
 "doc/**" = ["INP001"]
+"doc/paper/**" = ["D103", "E501", "FBT003", "INP001", "PLR0915", "T201"]
 "examples/**" = ["B018", "D205", "D400", "D415", "E501", "INP001", "T201"]
 "setup.py" = ["S603", "S607", "T201"]
 "tests/**" = ["ANN001", "INP001", "PLR2004", "S101", "S603", "TC003"]

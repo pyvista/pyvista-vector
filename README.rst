@@ -1,8 +1,10 @@
 pyvista-vector
 ==============
 
-|pypi| |ci| |cpp| |mit|
+|paper| |pypi| |ci| |cpp| |mit|
 
+.. |paper| image:: https://img.shields.io/badge/Technical_Paper-Download_Pure--Vector_PDF-16385C?logo=latex&logoColor=white
+   :target: https://github.com/pyvista/pyvista-vector/raw/main/doc/paper/pyvista-vector-paper.pdf
 .. |pypi| image:: https://img.shields.io/pypi/v/pyvista-vector.svg?logo=python&logoColor=white
    :target: https://pypi.org/project/pyvista-vector/
 .. |ci| image:: https://github.com/pyvista/pyvista-vector/actions/workflows/ci_cd.yml/badge.svg
@@ -17,6 +19,14 @@ Export 3D `PyVista <https://docs.pyvista.org>`_ meshes and scalar contours to
 compact, publication-grade **pure-vector SVG and PDF** files — or preview them
 **interactively in real time** inside ``pyvista.Plotter`` — backed by a
 **zero-dependency C++17 core** exposing a stable **C89 ABI**.
+
+**Technical Whitepaper (100% Pure-Vector LaTeX PDF):**
+`Download pyvista-vector-paper.pdf (3.6 MB) <https://github.com/pyvista/pyvista-vector/raw/main/doc/paper/pyvista-vector-paper.pdf>`_
+— covers the mathematical formulation, shared-arrangement Taubin curve fairing,
+scalar-preserving vector studio glazes, and $1.83 \times 10^6$-node
+turbomachinery rotor benchmarks. Every figure inside the PDF is stored as pure
+mathematical vector paths with zero raster bitmaps (zoom to ``3200%+`` in any
+PDF viewer to inspect).
 
 .. figure:: doc/images/gallery_showcase.png
    :alt: Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes

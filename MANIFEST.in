@@ -4,6 +4,7 @@ include LICENSE
 include README.rst
 recursive-include tests *.py
 prune cpp/build
+prune doc/paper
 prune src/pyvista_vector/lib
 global-exclude *.pyc
 global-exclude __pycache__
