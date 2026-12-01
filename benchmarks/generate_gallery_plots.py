@@ -126,27 +126,27 @@ def main() -> None:
     plt.close(fig)
     print(f"  wrote gallery_showcase.png ({(IMG_DIR / 'gallery_showcase.png').stat().st_size / 1024:.1f} KB)")
 
-    # 2b. Real-Time Live Vectorized Plotter Mode Showcase (pvvec.enable_vector_mode + pl.vector)
-    with pvvec.vector_mode(theme="vector_paper", n_bands=12):
-        pl_live = pv.Plotter(off_screen=True, window_size=(760, 570))
-        pl_live.add_mesh(gears, scalars="Radius", cmap="viridis", scalar_bar_args={"title": "r (mm)"})
-        pl_live.view_isometric()
-        shot_vec_iso = pl_live.screenshot(return_img=True).copy()
+    # 2b. Real-Time Live Vector Graphics Showcase (pl.enable_vector_graphics + pl.vector_graphics)
+    pl_live = pv.Plotter(off_screen=True, window_size=(760, 570))
+    pl_live.add_mesh(gears, scalars="Radius", cmap="viridis", scalar_bar_args={"title": "r (mm)"})
+    pl_live.view_isometric()
+    pl_live.enable_vector_graphics(preset="paper", n_bands=12)
+    shot_vec_iso = pl_live.screenshot(return_img=True).copy()
 
-        pl_live.camera.azimuth = 55.0
-        pl_live.camera.elevation = 15.0
-        pl_live.render()
-        shot_vec_orbit = pl_live.screenshot(return_img=True).copy()
+    pl_live.camera.azimuth = 55.0
+    pl_live.camera.elevation = 15.0
+    pl_live.render()
+    shot_vec_orbit = pl_live.screenshot(return_img=True).copy()
 
-        pl_live.vector.toggle()
-        shot_raw_gl = pl_live.screenshot(return_img=True).copy()
-        pl_live.close()
+    pl_live.disable_vector_graphics()
+    shot_raw_gl = pl_live.screenshot(return_img=True).copy()
+    pl_live.close()
 
     fig_live, axes_live = plt.subplots(1, 3, figsize=(11.6, 3.6), dpi=180)
     for ax_l, img_l, ttl_l in (
-        (axes_live[0], shot_raw_gl, "Standard OpenGL Plotter (toggle off)"),
-        (axes_live[1], shot_vec_iso, "Live Vectorized Mode (Isometric)"),
-        (axes_live[2], shot_vec_orbit, "Live Vectorized Mode (Orbited +55 deg)"),
+        (axes_live[0], shot_raw_gl, "Standard OpenGL Plotter (disabled)"),
+        (axes_live[1], shot_vec_iso, "pl.enable_vector_graphics() (Isometric)"),
+        (axes_live[2], shot_vec_orbit, "pl.enable_vector_graphics() (Orbited +55 deg)"),
     ):
         ax_l.imshow(img_l)
         ax_l.set_title(ttl_l, fontsize=9.8, fontweight="bold", pad=5)
@@ -156,7 +156,7 @@ def main() -> None:
             spine.set_edgecolor("#cccccc")
             spine.set_linewidth(0.8)
     fig_live.suptitle(
-        "Real-Time Interactive Vectorized Mode Inside pyvista.Plotter (pvvec.enable_vector_mode)",
+        "Real-Time Interactive Vector Graphics Inside pyvista.Plotter (pl.enable_vector_graphics)",
         fontsize=11.5,
         fontweight="bold",
         y=0.98,

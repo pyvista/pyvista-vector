@@ -35,24 +35,26 @@ requires-python = ">=3.11"
 Home = "https://github.com/pyvista/pyvista-vector"
 
 [project.entry-points."pyvista.plotter_components"]
-vector = "pyvista_vector._plugin"
+disable_vector_graphics = "pyvista_vector._plugin"
+enable_vector_graphics = "pyvista_vector._plugin"
+vector_graphics = "pyvista_vector._plugin"
 
 [project.entry-points."pyvista.accessors"]
-vector = "pyvista_vector._plugin"
+vector_graphics = "pyvista_vector._plugin"
 
 [project.entry-points."pyvista.interactor_styles"]
-vector_style = "pyvista_vector._plugin:vector_interactor_style"
+vector_graphics_style = "pyvista_vector._plugin:vector_graphics_interactor_style"
 
 [project.entry-points."pyvista.themes"]
-vector = "pyvista_vector._plugin:VectorTheme"
-vector_paper = "pyvista_vector._plugin:VectorPaperTheme"
+vector_graphics = "pyvista_vector._plugin:VectorGraphicsTheme"
+vector_graphics_paper = "pyvista_vector._plugin:VectorGraphicsPaperTheme"
 
 [project.entry-points."pyvista.jupyter_backends"]
-vector = "pyvista_vector._plugin:show_vector_jupyter"
+vector_graphics = "pyvista_vector._plugin:show_vector_graphics_jupyter"
 
 [project.entry-points."pyvista.writers"]
-".pdf" = "pyvista_vector._plugin:write_dataset_vector"
-".svg" = "pyvista_vector._plugin:write_dataset_vector"
+".pdf" = "pyvista_vector._plugin:write_dataset_vector_graphics"
+".svg" = "pyvista_vector._plugin:write_dataset_vector_graphics"
 
 [project.optional-dependencies]
 benchmarks = ["matplotlib>=3.8", "pandas", "tqdm>=4.1.0"]

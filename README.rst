@@ -100,43 +100,43 @@ Quick Start
     st_helens.save("st_helens.svg", scalars="Elevation", cmap="turbo", n_bands=14)
 
 
-Real-Time Vectorized Plotter Mode
----------------------------------
+Real-Time Vector Graphics in ``Plotter`` & ``mesh.plot()``
+----------------------------------------------------------
 
 ``pyvista-vector`` integrates with PyVista 0.48+'s plugin registries
 (``pyvista.plotter_components``, ``pyvista.accessors``,
 ``pyvista.interactor_styles``, ``pyvista.themes``, ``pyvista.jupyter_backends``,
 and ``pyvista.writers``) so you can preview the **exact publication vector
-output in real time** inside any interactive ``pyvista.Plotter`` as you orbit,
-pan, zoom, and tune contour bands:
+output in real time** inside any interactive ``pyvista.Plotter`` or
+``mesh.plot()`` call as you orbit, pan, zoom, and tune contour bands:
 
 .. figure:: doc/images/live_vector_mode_showcase.png
-   :alt: Real-Time Interactive Vectorized Mode Inside pyvista.Plotter
+   :alt: Real-Time Interactive Vector Graphics Inside pyvista.Plotter
 
-   Live WYSIWYG vectorized mode running directly inside ``pyvista.Plotter``,
+   Live WYSIWYG vector graphics running directly inside ``pyvista.Plotter``,
    with instant ``m``-key A/B toggling against standard OpenGL.
 
 .. code-block:: python
 
     import pyvista as pv
     from pyvista import examples
-    import pyvista_vector as pvvec
+    import pyvista_vector  # registers Plotter methods, .vector_graphics accessor, and writers
 
-    # Enable globally across all Plotter() and mesh.plot() calls:
-    pvvec.enable_vector_mode(theme="vector_paper", n_bands=12)
-
+    # 1. Enable/disable on any Plotter (matching pl.enable_ssao(), pl.enable_anti_aliasing(), etc.):
     pl = pv.Plotter()
     pl.add_mesh(examples.download_gears(), cmap="viridis")
-    pl.show()  # Orbit/pan/zoom live in WYSIWYG vector mode!
+    pl.enable_vector_graphics(preset="paper", n_bands=12)
+    pl.show()  # Orbit/pan/zoom live in WYSIWYG vector graphics mode!
 
     # Export the exact framed camera view to publication PDF or SVG:
-    pl.vector.save_pdf("gears_paper_figure.pdf")
+    pl.vector_graphics.save_pdf("gears_paper_figure.pdf")
 
-    # Or enable selectively per Plotter via the registered .vector component:
-    pl2 = pv.Plotter()
-    pl2.add_mesh(examples.download_bunny(), cmap="cividis")
-    pl2.vector.enable(preset="paper", n_bands=11)
-    pl2.show()
+    # 2. Or pass enable_vector_graphics=True directly to mesh.plot():
+    examples.download_bunny().elevation().plot(
+        cmap="cividis",
+        enable_vector_graphics=True,
+        vector_graphics_options={"preset": "paper", "n_bands": 11},
+    )
 
 Interactive hotkeys inside ``pl.show()``:
 

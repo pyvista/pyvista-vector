@@ -20,10 +20,6 @@ in memory.
    pyvista_vector.save_pdf
    pyvista_vector.save_vector
    pyvista_vector.add_to_axes
-   pyvista_vector.enable_vector_mode
-   pyvista_vector.disable_vector_mode
-   pyvista_vector.vector_mode
-   pyvista_vector.is_vector_mode_enabled
    pyvista_vector.register
    pyvista_vector.unregister
    pyvista_vector.library_path
@@ -39,9 +35,11 @@ glazes, silhouette clip rings, feature polylines, and inline Jupyter
    :toctree: _autosummary
 
    pyvista_vector.VectorGraphic
-   pyvista_vector.VectorPlotterComponent
-   pyvista_vector.VectorDataSetAccessor
-   pyvista_vector.VectorTheme
-   pyvista_vector.VectorPaperTheme
+   pyvista_vector.VectorGraphicsPlotterComponent
+   pyvista_vector.EnableVectorGraphicsMethod
+   pyvista_vector.DisableVectorGraphicsMethod
+   pyvista_vector.VectorGraphicsAccessor
+   pyvista_vector.VectorGraphicsTheme
+   pyvista_vector.VectorGraphicsPaperTheme
    pyvista_vector.CoreSummary
    pyvista_vector.BandInfo

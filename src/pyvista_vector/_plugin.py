@@ -1,19 +1,31 @@
 """
-PyVista plugin registrations and real-time live vectorized plotter mode.
+PyVista plugin registrations and real-time vectorized ``Plotter`` rendering.
 
-Integrates ``pyvista-vector`` with every PyVista 0.48+ plugin extension point:
+Integrates ``pyvista-vector`` with PyVista 0.48+ plugin extension points:
 
-- ``pyvista.plotter_components`` (``plotter.vector`` via :func:`pyvista.register_plotter_component`)
-- ``pyvista.accessors`` (``dataset.vector`` via :func:`pyvista.register_dataset_accessor`)
-- ``pyvista.interactor_styles`` (``"vector_style"`` via :func:`pyvista.register_interactor_style`)
-- ``pyvista.themes`` (``"vector"`` and ``"vector_paper"`` :class:`~pyvista.plotting.themes.Theme` subclasses)
-- ``pyvista.jupyter_backends`` (``"vector"`` via :func:`pyvista.register_jupyter_backend`)
+- ``pyvista.plotter_components`` (``plotter.enable_vector_graphics``,
+  ``plotter.disable_vector_graphics``, and ``plotter.vector_graphics`` via
+  :func:`pyvista.register_plotter_component`)
+- ``pyvista.accessors`` (``dataset.vector_graphics`` via
+  :func:`pyvista.register_dataset_accessor`)
+- ``pyvista.interactor_styles`` (``"vector_graphics_style"`` via
+  :func:`pyvista.register_interactor_style`)
+- ``pyvista.themes`` (``"vector_graphics"`` and ``"vector_graphics_paper"``
+  :class:`~pyvista.plotting.themes.Theme` subclasses)
+- ``pyvista.jupyter_backends`` (``"vector_graphics"`` via
+  :func:`pyvista.register_jupyter_backend`)
 - ``pyvista.writers`` (``".svg"`` and ``".pdf"`` via :func:`pyvista.register_writer`)
+- ``mesh.plot(enable_vector_graphics=True, vector_graphics_options={...})`` support
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import contextlib
+from contextvars import ContextVar
+import functools
+import inspect
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import ClassVar
@@ -34,39 +46,43 @@ from pyvista_vector.render import save_svg
 from pyvista_vector.render import save_vector
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
     from pathlib import Path
 
     from matplotlib.axes import Axes
     from matplotlib.cm import ScalarMappable
 
-_GLOBAL_DEFAULTS: dict[str, Any] = {
-    "preset": "paper",
-    "n_bands": 12,
-    "shade_bands": True,
-    "shade_strength": 0.28,
-    "draw_isolines": True,
-    "draw_silhouette": True,
-    "draw_creases": True,
-}
-_VECTOR_MODE_ACTIVE: bool = False
-_SAVED_THEME_STATE: dict[str, Any] | None = None
+_DEFAULT_OPTIONS: Mapping[str, Any] = MappingProxyType(
+    {
+        "preset": "paper",
+        "n_bands": 12,
+        "shade_bands": True,
+        "shade_strength": 0.28,
+        "draw_isolines": True,
+        "draw_silhouette": True,
+        "draw_creases": True,
+    }
+)
+_PENDING_PLOT_OPTIONS: ContextVar[list[dict[str, Any]] | None] = ContextVar(
+    "_pvvec_pending_plot_options",
+    default=None,
+)
 _REGISTERED: bool = False
+_ORIG_PLOT: Any = None
 
 
-class VectorTheme(Theme):
+class VectorGraphicsTheme(Theme):
     """
     Real-time pure-vector plotting theme (sans-serif typography).
 
-    Activates ``"vector_style"`` so every new :class:`pyvista.Plotter` and
-    :meth:`pyvista.DataSet.plot` session automatically renders live vector
-    contour bands, silhouettes, studio lighting, and crisp creases.
+    Pass ``theme="vector_graphics"`` to :class:`pyvista.Plotter` or
+    :meth:`pyvista.DataSet.plot` to render live vector contour bands,
+    silhouettes, studio lighting, and crisp creases on that plotter.
     """
 
-    _default_name: ClassVar[str] = "vector"
+    _default_name: ClassVar[str] = "vector_graphics"
 
     def __init__(self) -> None:
-        """Initialize vector theme defaults."""
+        """Initialize vector graphics theme defaults."""
         super().__init__()
         self.background = "white"
         self.cmap = "viridis"
@@ -74,10 +90,10 @@ class VectorTheme(Theme):
         self.font.family = "arial"
         self.font.color = "black"
         if _REGISTERED and hasattr(self, "interactor_style"):
-            self.interactor_style = "vector_style"
+            self.interactor_style = "vector_graphics_style"
 
 
-class VectorPaperTheme(VectorTheme):
+class VectorGraphicsPaperTheme(VectorGraphicsTheme):
     """
     Journal-publication pure-vector plotting theme (serif ``Times`` typography).
 
@@ -85,21 +101,22 @@ class VectorPaperTheme(VectorTheme):
     iso-bands, 3D studio-lighting glazes, and serif scalar-bar labels.
     """
 
-    _default_name: ClassVar[str] = "vector_paper"
+    _default_name: ClassVar[str] = "vector_graphics_paper"
 
     def __init__(self) -> None:
-        """Initialize publication serif vector theme defaults."""
+        """Initialize publication serif vector graphics theme defaults."""
         super().__init__()
         self.font.family = "times"
 
 
-class VectorPlotterComponent:
+class VectorGraphicsPlotterComponent:
     """
-    Plotter component attached at ``plotter.vector``.
+    Plotter component attached at ``plotter.vector_graphics``.
 
-    Provides real-time WYSIWYG vector visualization directly inside a live
-    :class:`pyvista.Plotter` window (updating interactively on mouse orbit, pan,
-    zoom, and hotkeys) and one-call publication ``.pdf`` / ``.svg`` export.
+    Manages real-time WYSIWYG vector graphics inside a :class:`pyvista.Plotter`
+    window (activated via ``plotter.enable_vector_graphics(...)`` and disabled
+    via ``plotter.disable_vector_graphics()``) and provides one-call publication
+    ``.pdf`` / ``.svg`` export of the active camera view.
     """
 
     def __init__(self, plotter: Any) -> None:  # noqa: ANN401
@@ -111,7 +128,7 @@ class VectorPlotterComponent:
         self._in_sync: bool = False
         self._revision: int = 0
 
-        self._options: dict[str, Any] = dict(_GLOBAL_DEFAULTS)
+        self._options: dict[str, Any] = dict(_DEFAULT_OPTIONS)
         self._actor_cache: dict[int, tuple[tuple[int, int, str | None, str], PreparedSurface]] = {}
         self._last_state_key: tuple[Any, ...] | None = None
         self._last_graphic: VectorGraphic | None = None
@@ -127,17 +144,17 @@ class VectorPlotterComponent:
 
     @property
     def enabled(self) -> bool:
-        """Whether real-time vectorized rendering is active on this plotter."""
+        """Whether real-time vector graphics rendering is active on this plotter."""
         return self._enabled
 
     @property
     def visible(self) -> bool:
-        """Whether the live vector layer is currently shown (toggled via ``'m'``)."""
+        """Whether the live vector graphics layer is currently shown (toggled via ``'m'``)."""
         return self._visible
 
     @property
     def options(self) -> dict[str, Any]:
-        """Copy of the active vector rendering options on this plotter."""
+        """Copy of the active vector graphics options on this plotter."""
         return dict(self._options)
 
     @property
@@ -145,36 +162,20 @@ class VectorPlotterComponent:
         """Most recently computed :class:`VectorGraphic` frame, if any."""
         return self._last_graphic
 
-    def configure(self, **options: Any) -> VectorPlotterComponent:  # noqa: ANN401
-        """Update vector rendering parameters and trigger a live refresh if enabled."""
+    def configure(self, **options: Any) -> VectorGraphicsPlotterComponent:  # noqa: ANN401
+        """Update vector graphics parameters and trigger a live refresh if enabled."""
         self._options.update(options)
         self._revision += 1
         if self._enabled:
             self.refresh()
         return self
 
-    def enable(self, **options: Any) -> VectorPlotterComponent:  # noqa: ANN401
-        """
-        Enable real-time WYSIWYG vectorized rendering inside this ``Plotter``.
-
-        Parameters
-        ----------
-        **options
-            Optional overrides such as ``preset="paper"``, ``n_bands=12``,
-            ``shade_bands=True``, ``font_family="serif"``, ``cmap="turbo"``,
-            ``draw_isolines=True``, or ``draw_creases=True``.
-
-        Returns
-        -------
-        VectorPlotterComponent
-
-        """
+    def _enable(self, **options: Any) -> None:  # noqa: ANN401
+        """Activate real-time WYSIWYG vector graphics inside this ``Plotter``."""
         if options:
             self._options.update(options)
-        elif not self._enabled and _VECTOR_MODE_ACTIVE:
-            self._options = dict(_GLOBAL_DEFAULTS)
 
-        # Inherit serif font when plotter uses the paper theme unless explicitly set.
+        # Inherit serif font when plotter uses a serif theme unless explicitly set.
         theme = getattr(self._plotter, "theme", None)
         if (
             "font_family" not in options
@@ -192,10 +193,9 @@ class VectorPlotterComponent:
 
         if getattr(self._plotter, "_rendered", False):
             self.refresh()
-        return self
 
-    def disable(self) -> VectorPlotterComponent:
-        """Disable live vectorized rendering and restore the standard OpenGL view."""
+    def _disable(self) -> None:
+        """Disable live vector graphics rendering and restore the standard OpenGL view."""
         self._enabled = False
         self._last_state_key = None
         if self._overlay_ren is not None:
@@ -203,12 +203,11 @@ class VectorPlotterComponent:
         self._detach_observers()
         if getattr(self._plotter, "_rendered", False) and self._plotter.render_window is not None:
             self._plotter.render()
-        return self
 
     def toggle(self) -> bool:
-        """Toggle visibility of the live vector overlay (for instant A/B inspection)."""
+        """Toggle visibility of the live vector graphics overlay for instant A/B inspection."""
         if not self._enabled:
-            self.enable()
+            self._enable()
             return True
         self._visible = not self._visible
         self._revision += 1
@@ -221,7 +220,7 @@ class VectorPlotterComponent:
         return self._visible
 
     def refresh(self) -> None:
-        """Force an immediate re-render of the live vector overlay."""
+        """Force an immediate re-render of the live vector graphics overlay."""
         self._last_state_key = None
         ren_win = getattr(self._plotter, "render_window", None)
         if ren_win is not None and not getattr(self._plotter, "_first_time", True):
@@ -427,7 +426,7 @@ class VectorPlotterComponent:
             height_pt = float(opts.pop("height_pt", 405.0))
             width_pt = float(opts.pop("width_pt", round(height_pt * aspect, 2)))
 
-            # Progressive level-of-detail: fast grid while dragging, crisp grid at rest.
+            # Progressive grid resolution: responsive while dragging, full fidelity at rest.
             if "grid_size" in opts:
                 grid_size = tuple(opts.pop("grid_size"))
             elif self._interacting:
@@ -501,8 +500,53 @@ class VectorPlotterComponent:
         self._last_state_key = None
 
 
-class VectorDataSetAccessor:
-    """Dataset accessor attached at ``dataset.vector`` on every PyVista data object."""
+class EnableVectorGraphicsMethod:
+    """
+    Callable plotter component attached at ``plotter.enable_vector_graphics``.
+
+    Matches PyVista's ``plotter.enable_ssao()``, ``plotter.enable_anti_aliasing()``,
+    and ``plotter.enable_eye_dome_lighting()`` conventions through
+    :func:`pyvista.register_plotter_component`.
+    """
+
+    def __init__(self, plotter: Any) -> None:  # noqa: ANN401
+        """Bind method wrapper to *plotter*."""
+        self._plotter = plotter
+
+    def __call__(self, **options: Any) -> None:  # noqa: ANN401
+        """
+        Enable real-time WYSIWYG vector graphics inside this ``Plotter``.
+
+        Parameters
+        ----------
+        **options
+            Optional overrides such as ``preset="paper"``, ``n_bands=12``,
+            ``shade_bands=True``, ``font_family="serif"``, ``cmap="turbo"``,
+            ``draw_isolines=True``, or ``draw_creases=True``.
+
+        """
+        self._plotter.vector_graphics._enable(**options)  # noqa: SLF001
+
+
+class DisableVectorGraphicsMethod:
+    """
+    Callable plotter component attached at ``plotter.disable_vector_graphics``.
+
+    Matches PyVista's ``plotter.disable_ssao()`` and ``plotter.disable_anti_aliasing()``
+    conventions through :func:`pyvista.register_plotter_component`.
+    """
+
+    def __init__(self, plotter: Any) -> None:  # noqa: ANN401
+        """Bind method wrapper to *plotter*."""
+        self._plotter = plotter
+
+    def __call__(self) -> None:
+        """Disable live vector graphics rendering and restore the standard OpenGL view."""
+        self._plotter.vector_graphics._disable()  # noqa: SLF001
+
+
+class VectorGraphicsAccessor:
+    """Dataset accessor attached at ``dataset.vector_graphics`` on every PyVista data object."""
 
     def __init__(self, dataset: Any) -> None:  # noqa: ANN401
         """Bind accessor to *dataset*."""
@@ -531,33 +575,28 @@ class VectorDataSetAccessor:
     def plot(
         self,
         *,
-        off_screen: bool | None = None,
-        window_size: tuple[int, int] | None = None,
-        vector_options: dict[str, Any] | None = None,
-        show_kwargs: dict[str, Any] | None = None,
-        **add_mesh_kwargs: Any,  # noqa: ANN401
+        vector_graphics_options: Mapping[str, Any] | None = None,
+        **plot_kwargs: Any,  # noqa: ANN401
     ) -> Any:  # noqa: ANN401
-        """Open a live vectorized :class:`pyvista.Plotter` for this dataset and call ``show()``."""
+        """Plot this dataset with ``enable_vector_graphics=True`` via :func:`pyvista.plot`."""
         register()
-        pl = pv.Plotter(off_screen=off_screen, window_size=list(window_size) if window_size else None)
-        pl.add_mesh(self._dataset, **add_mesh_kwargs)
-        v_opts = dict(_GLOBAL_DEFAULTS)
-        if vector_options:
-            v_opts.update(vector_options)
-        pl.vector.enable(**v_opts)
-        return pl.show(**(show_kwargs or {}))
+        return pv.plot(
+            self._dataset,
+            enable_vector_graphics=True,
+            vector_graphics_options=vector_graphics_options,
+            **plot_kwargs,
+        )
 
 
-def vector_interactor_style(interactor: Any) -> Any:  # noqa: ANN401
+def vector_graphics_interactor_style(interactor: Any) -> Any:  # noqa: ANN401
     """
-    Build the ``"vector_style"`` interactor style and activate ``plotter.vector``.
+    Build the ``"vector_graphics_style"`` interactor style and enable live vector graphics.
 
     Installs standard trackball camera interaction while automatically enabling
-    the live ``plotter.vector`` WYSIWYG overlay on the owning ``Plotter``.
+    the live ``plotter.vector_graphics`` WYSIWYG overlay on the owning ``Plotter``.
     """
     from pyvista.plotting.interactor_style_registry import _BUILTIN_INTERACTOR_STYLE_METHODS  # noqa: PLC0415
 
-    # Activate standard trackball camera style without recursing into enable_interactor_style.
     method_name = _BUILTIN_INTERACTOR_STYLE_METHODS["trackball_style"]
     getattr(interactor, method_name)()
     style = interactor.style
@@ -565,19 +604,105 @@ def vector_interactor_style(interactor: Any) -> Any:  # noqa: ANN401
     plotter = getattr(interactor, "_plotter", None)
     if plotter is not None:
         register()
-        plotter.vector.enable(**_GLOBAL_DEFAULTS)
+        pending_box = _PENDING_PLOT_OPTIONS.get()
+        opts = pending_box.pop(0) if pending_box else {}
+        plotter.enable_vector_graphics(**opts)
     return style
 
 
-def show_vector_jupyter(plotter: Any, **kwargs: Any) -> VectorGraphic:  # noqa: ANN401
-    """Render *plotter* to an inline scalable SVG for the ``"vector"`` Jupyter backend."""
-    merged = {**_GLOBAL_DEFAULTS, **kwargs}
+def show_vector_graphics_jupyter(plotter: Any, **kwargs: Any) -> VectorGraphic:  # noqa: ANN401
+    """Render *plotter* to an inline scalable SVG for the ``"vector_graphics"`` Jupyter backend."""
+    merged = {**_DEFAULT_OPTIONS, **kwargs}
     return render(plotter, **merged)
 
 
-def write_dataset_vector(dataset: Any, path: str, /, **kwargs: Any) -> None:  # noqa: ANN401
+def write_dataset_vector_graphics(dataset: Any, path: str, /, **kwargs: Any) -> None:  # noqa: ANN401
     """Write *dataset* to ``.svg`` or ``.pdf`` via PyVista's writer registry."""
     save_vector(dataset, path, **kwargs)
+
+
+def _build_wrapped_plot(orig_plot: Any) -> Any:  # noqa: ANN401
+    """Wrap :func:`pyvista.plot` with ``enable_vector_graphics`` and ``vector_graphics_options``."""
+
+    @functools.wraps(orig_plot)
+    def _plot_with_vector_graphics(
+        var_item: Any,  # noqa: ANN401
+        *args: Any,  # noqa: ANN401
+        enable_vector_graphics: bool = False,
+        vector_graphics_options: Mapping[str, Any] | None = None,
+        **kwargs: Any,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        if vector_graphics_options is not None and not isinstance(vector_graphics_options, Mapping):
+            msg = f"vector_graphics_options must be a mapping, got {type(vector_graphics_options).__name__}"
+            raise TypeError(msg)
+
+        if not enable_vector_graphics:
+            return orig_plot(var_item, *args, **kwargs)
+
+        from pyvista.plotting.theme_registry import _resolve_theme_like  # noqa: PLC0415
+
+        user_theme = kwargs.get("theme")
+        base_theme = pv.global_theme if user_theme is None else _resolve_theme_like(user_theme)
+        local_theme = Theme._from_theme(base_theme)  # noqa: SLF001
+        local_theme.interactor_style = "vector_graphics_style"
+        kwargs["theme"] = local_theme
+
+        token = _PENDING_PLOT_OPTIONS.set([dict(vector_graphics_options or {})])
+        try:
+            return orig_plot(var_item, *args, **kwargs)
+        finally:
+            _PENDING_PLOT_OPTIONS.reset(token)
+
+    with contextlib.suppress(ValueError, TypeError):
+        sig = inspect.signature(orig_plot)
+        params = list(sig.parameters.values())
+        extra = [
+            inspect.Parameter(
+                "enable_vector_graphics",
+                inspect.Parameter.KEYWORD_ONLY,
+                default=False,
+                annotation="bool",
+            ),
+            inspect.Parameter(
+                "vector_graphics_options",
+                inspect.Parameter.KEYWORD_ONLY,
+                default=None,
+                annotation="Mapping[str, Any] | None",
+            ),
+        ]
+        if params and params[-1].kind is inspect.Parameter.VAR_KEYWORD:
+            params = [*params[:-1], *extra, params[-1]]
+        else:
+            params.extend(extra)
+        _plot_with_vector_graphics.__signature__ = sig.replace(parameters=params)  # type: ignore[attr-defined]
+
+    return _plot_with_vector_graphics
+
+
+def _install_plot_wrapper() -> None:
+    """Attach ``enable_vector_graphics`` / ``vector_graphics_options`` to ``mesh.plot`` & ``pv.plot``."""
+    global _ORIG_PLOT  # noqa: PLW0603
+    if _ORIG_PLOT is None:
+        _ORIG_PLOT = pv._plot.plot  # noqa: SLF001
+    wrapped = _build_wrapped_plot(_ORIG_PLOT)
+    pv._plot.plot = wrapped  # noqa: SLF001
+    pv.plot = wrapped
+    for cls_name in ("DataSet", "MultiBlock", "PartitionedDataSet"):
+        cls = getattr(pv, cls_name, None)
+        if cls is not None:
+            cls.plot = wrapped
+
+
+def _uninstall_plot_wrapper() -> None:
+    """Restore original :func:`pyvista.plot` bindings."""
+    if _ORIG_PLOT is None:
+        return
+    pv._plot.plot = _ORIG_PLOT  # noqa: SLF001
+    pv.plot = _ORIG_PLOT
+    for cls_name in ("DataSet", "MultiBlock", "PartitionedDataSet"):
+        cls = getattr(pv, cls_name, None)
+        if cls is not None:
+            cls.plot = _ORIG_PLOT
 
 
 def register(*, override: bool = True) -> None:
@@ -586,11 +711,14 @@ def register(*, override: bool = True) -> None:
 
     Registers:
 
-    - ``plotter.vector`` (:func:`pyvista.register_plotter_component`)
-    - ``dataset.vector`` (:func:`pyvista.register_dataset_accessor`)
-    - ``"vector_style"`` (:func:`pyvista.register_interactor_style`)
-    - ``"vector"`` Jupyter backend (:func:`pyvista.register_jupyter_backend`)
+    - ``plotter.enable_vector_graphics`` (:func:`pyvista.register_plotter_component`)
+    - ``plotter.disable_vector_graphics`` (:func:`pyvista.register_plotter_component`)
+    - ``plotter.vector_graphics`` (:func:`pyvista.register_plotter_component`)
+    - ``dataset.vector_graphics`` (:func:`pyvista.register_dataset_accessor`)
+    - ``"vector_graphics_style"`` (:func:`pyvista.register_interactor_style`)
+    - ``"vector_graphics"`` Jupyter backend (:func:`pyvista.register_jupyter_backend`)
     - ``".svg"`` and ``".pdf"`` dataset writers (:func:`pyvista.register_writer`)
+    - ``mesh.plot(enable_vector_graphics=True, vector_graphics_options={...})``
 
     Parameters
     ----------
@@ -603,109 +731,49 @@ def register(*, override: bool = True) -> None:
         return
 
     if hasattr(pv, "register_plotter_component"):
-        pv.register_plotter_component("vector", override=override)(VectorPlotterComponent)
+        pv.register_plotter_component("vector_graphics", override=override)(VectorGraphicsPlotterComponent)
+        pv.register_plotter_component("enable_vector_graphics", override=override)(EnableVectorGraphicsMethod)
+        pv.register_plotter_component("disable_vector_graphics", override=override)(DisableVectorGraphicsMethod)
 
     if hasattr(pv, "register_dataset_accessor"):
-        pv.register_dataset_accessor("vector", pv.DataObject, override=override)(VectorDataSetAccessor)
+        pv.register_dataset_accessor("vector_graphics", pv.DataObject, override=override)(VectorGraphicsAccessor)
 
     if hasattr(pv, "register_interactor_style"):
-        pv.register_interactor_style("vector_style", vector_interactor_style, override=override)
+        pv.register_interactor_style(
+            "vector_graphics_style",
+            vector_graphics_interactor_style,
+            override=override,
+        )
 
     if hasattr(pv, "register_jupyter_backend"):
-        pv.register_jupyter_backend("vector", show_vector_jupyter, override=override)
+        pv.register_jupyter_backend(
+            "vector_graphics",
+            show_vector_graphics_jupyter,
+            override=override,
+        )
 
     if hasattr(pv, "register_writer"):
-        pv.register_writer(".svg", write_dataset_vector, override=override)
-        pv.register_writer(".pdf", write_dataset_vector, override=override)
+        pv.register_writer(".svg", write_dataset_vector_graphics, override=override)
+        pv.register_writer(".pdf", write_dataset_vector_graphics, override=override)
 
+    _install_plot_wrapper()
     _REGISTERED = True
 
 
 def unregister() -> None:
-    """Remove ``plotter.vector`` and ``dataset.vector`` registrations for test isolation."""
+    """Remove ``pyvista-vector`` component, accessor, and ``plot`` bindings for test isolation."""
     global _REGISTERED  # noqa: PLW0603
-    if _VECTOR_MODE_ACTIVE:
-        disable_vector_mode()
+    _uninstall_plot_wrapper()
     if hasattr(pv, "unregister_plotter_component"):
-        with contextlib.suppress(ValueError):
-            pv.unregister_plotter_component("vector")
+        for name in ("vector_graphics", "enable_vector_graphics", "disable_vector_graphics"):
+            with contextlib.suppress(ValueError):
+                pv.unregister_plotter_component(name)
     if hasattr(pv, "unregister_dataset_accessor"):
         with contextlib.suppress(ValueError):
-            pv.unregister_dataset_accessor("vector", pv.DataObject)
+            pv.unregister_dataset_accessor("vector_graphics", pv.DataObject)
     _REGISTERED = False
 
 
-def enable_vector_mode(*, theme: str = "vector_paper", **defaults: Any) -> None:  # noqa: ANN401
-    """
-    Enable global real-time vectorized plotting mode across PyVista.
-
-    Registers all ``pyvista-vector`` plugins and activates the ``"vector_paper"``
-    (or ``"vector"``) theme with ``interactor_style="vector_style"`` so every
-    subsequent ``pv.Plotter()`` and ``mesh.plot()`` renders live WYSIWYG
-    publication vector graphics in real time.
-
-    Parameters
-    ----------
-    theme : {"vector_paper", "vector"}, default: "vector_paper"
-        Registered vector theme to apply globally.
-    **defaults
-        Default vector rendering options (e.g., ``n_bands=12``, ``preset="paper"``,
-        ``shade_bands=True``, ``draw_isolines=True``).
-
-    """
-    global _VECTOR_MODE_ACTIVE, _SAVED_THEME_STATE  # noqa: PLW0603
-    register(override=True)
-
-    if not _VECTOR_MODE_ACTIVE:
-        _SAVED_THEME_STATE = {
-            "theme_snapshot": Theme._from_theme(pv.global_theme),  # noqa: SLF001
-        }
-
-    if defaults:
-        _GLOBAL_DEFAULTS.update(defaults)
-    elif theme == "vector_paper":
-        _GLOBAL_DEFAULTS["preset"] = "paper"
-    else:
-        _GLOBAL_DEFAULTS.pop("preset", None)
-
-    pv.set_plot_theme(theme)
-    pv.global_theme.interactor_style = "vector_style"
-    with contextlib.suppress(ImportError, ValueError):
-        pv.set_jupyter_backend("vector")
-    _VECTOR_MODE_ACTIVE = True
-
-
-def disable_vector_mode() -> None:
-    """Disable global vectorized plotting mode and restore the prior ``pv.global_theme``."""
-    global _VECTOR_MODE_ACTIVE, _SAVED_THEME_STATE  # noqa: PLW0603
-    if _SAVED_THEME_STATE is not None and "theme_snapshot" in _SAVED_THEME_STATE:
-        pv.global_theme.load_theme(_SAVED_THEME_STATE["theme_snapshot"])
-    elif getattr(pv.global_theme, "interactor_style", None) == "vector_style":
-        pv.global_theme.interactor_style = "trackball_style"
-    _SAVED_THEME_STATE = None
-    _VECTOR_MODE_ACTIVE = False
-
-
-def is_vector_mode_enabled() -> bool:
-    """Return ``True`` when global real-time vectorized plotting mode is active."""
-    return _VECTOR_MODE_ACTIVE
-
-
-@contextlib.contextmanager
-def vector_mode(*, theme: str = "vector_paper", **defaults: Any) -> Iterator[None]:  # noqa: ANN401
-    """Context manager temporarily enabling global real-time vectorized plotting mode."""
-    was_active = _VECTOR_MODE_ACTIVE
-    prior_defaults = dict(_GLOBAL_DEFAULTS)
-    enable_vector_mode(theme=theme, **defaults)
-    try:
-        yield
-    finally:
-        _GLOBAL_DEFAULTS.clear()
-        _GLOBAL_DEFAULTS.update(prior_defaults)
-        if not was_active:
-            disable_vector_mode()
-
-
 # Importing this module (either directly or via PyVista's lazy entry-point loader)
-# attaches the component, accessor, interactor style, jupyter backend, and writers.
+# attaches the components, accessor, interactor style, jupyter backend, writers, and plot kwargs.
 register(override=True)
