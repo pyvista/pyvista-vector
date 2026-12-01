@@ -21,7 +21,6 @@ Interactive hotkeys inside ``pl.show()``:
 
 from __future__ import annotations
 
-import numpy as np
 import pyvista as pv
 from pyvista import examples
 
@@ -29,11 +28,11 @@ import pyvista_vector as pvvec
 
 pvvec.register()
 
-gears = examples.download_gears()
-gears.point_data["Radius"] = np.hypot(gears.points[:, 0], gears.points[:, 1])
+bracket = examples.download_aero_bracket()
+bracket.point_data["Stress (MPa)"] = bracket.point_data["von Mises stress"] * 1e-6
 
 pl = pv.Plotter(window_size=(880, 660))
-pl.add_mesh(gears, scalars="Radius", cmap="viridis", scalar_bar_args={"title": "r (mm)"})
+pl.add_mesh(bracket, scalars="Stress (MPa)", cmap="turbo", scalar_bar_args={"title": "Stress (MPa)"})
 pl.view_isometric()
 pl.enable_vector_graphics(preset="paper", n_bands=12)
 

@@ -37,20 +37,49 @@ def _pdf_to_png(pdf_path: Path, png_path: Path) -> None:
 
 def main() -> None:
     print("Downloading & preparing pyvista.examples showcase datasets...")
+    aero = examples.download_aero_bracket()
+    aero.point_data["Stress (MPa)"] = aero.point_data["von Mises stress"] * 1e-6
+
+    blade = examples.download_turbine_blade()
+    bpts = blade.points
+    z_span = (bpts[:, 2] - bpts[:, 2].min()) / np.ptp(bpts[:, 2])
+    x_chord = (bpts[:, 0] - bpts[:, 0].mean()) / np.ptp(bpts[:, 0])
+    blade.point_data["Modal Deflection"] = (z_span**1.8) * (0.75 + 0.65 * np.sin(2.4 * x_chord))
+    blade.point_data["Modal Deflection"] /= float(blade.point_data["Modal Deflection"].max())
+
+    pump = examples.download_pump_bracket()
+    pump.point_data["Mode 4"] = pump.point_data["disp_3"]
+
     st_helens = examples.download_st_helens().warp_by_scalar()
     notch = examples.download_notch_stress()
-    bunny = examples.download_bunny()
-    bunny.point_data["Height"] = bunny.points[:, 1]
     dragon = examples.download_dragon()
     dragon.point_data["Elevation"] = dragon.points[:, 1] + 0.35 * dragon.points[:, 2]
-    gears = examples.download_gears()
-    gears.point_data["Radius"] = np.hypot(gears.points[:, 0], gears.points[:, 1])
     hills = examples.load_random_hills()
     hexbeam = examples.load_hexbeam()
     wavelet = examples.load_uniform()
 
     # 1. Standalone pure-C++ SVG + PDF exports of flagship datasets
     standalone_specs = [
+        (
+            "example_aero_bracket",
+            aero,
+            "Stress (MPa)",
+            "turbo",
+            12,
+            "iso",
+            True,
+            "Aerospace Bracket FEA (117k 3D Elements)",
+        ),
+        (
+            "example_turbine_blade",
+            blade,
+            "Modal Deflection",
+            "jet",
+            12,
+            "iso",
+            True,
+            "Cooled Gas-Turbine Blade Mode (199k Tris)",
+        ),
         (
             "example_st_helens",
             st_helens,
@@ -59,11 +88,28 @@ def main() -> None:
             14,
             (1.2, -1.4, 1.1),
             True,
-            "Mount St. Helens (Pure C++ Vector)",
+            "Mount St. Helens LiDAR DEM (254k Tris)",
         ),
-        ("example_notch_stress", notch, None, "jet", 11, "xy", False, "FEA Notch Stress (Pure C++ Vector)"),
-        ("example_dragon", dragon, "Elevation", "plasma", 12, "xy", True, "Stanford Dragon (871k Tris -> Pure Vector)"),
-        ("example_gears", gears, "Radius", "viridis", 11, "iso", True, "Involute Gears (Crease + Silhouette Vector)"),
+        (
+            "example_notch_stress",
+            notch,
+            None,
+            "jet",
+            11,
+            "xy",
+            False,
+            "FEA Notch Stress Concentration",
+        ),
+        (
+            "example_dragon",
+            dragon,
+            "Elevation",
+            "plasma",
+            12,
+            "xy",
+            True,
+            "Stanford Dragon Scan (871k Tris)",
+        ),
     ]
 
     with tempfile.TemporaryDirectory() as tmp_standalone:
@@ -89,26 +135,26 @@ def main() -> None:
 
     # 2. Six-panel PyVista Examples Vector Showcase Figure
     panel_specs = [
-        ("Mount St. Helens (254k tris)", st_helens, "Elevation", "turbo", (1.2, -1.4, 1.1), True, "m"),
-        ("FEA Notch Stress", notch, None, "jet", "xy", False, "MPa"),
+        ("Aero Bracket FEA (117k cells)", aero, "Stress (MPa)", "turbo", "iso", True, "MPa"),
+        ("Cooled Turbine Blade (199k tris)", blade, "Modal Deflection", "jet", "iso", True, "u / u_max"),
+        ("Pump Bracket Mode 4 (250k pts)", pump, "Mode 4", "viridis", "iso", True, "disp"),
+        ("Mount St. Helens (254k tris)", st_helens, "Elevation", "terrain", (1.2, -1.4, 1.1), True, "m"),
         ("Stanford Dragon (871k tris)", dragon, "Elevation", "plasma", "xy", True, "y"),
-        ("Involute Gears", gears, "Radius", "viridis", "iso", True, "r"),
-        ("Stanford Bunny (69k tris)", bunny, "Height", "cividis", "xy", True, "y"),
-        ("Hex Beam (UnstructuredGrid)", hexbeam, None, "coolwarm", "iso", True, "id"),
+        ("FEA Notch Stress", notch, None, "jet", "xy", False, "MPa"),
     ]
 
     plt.rcParams.update({"font.family": "serif", "pdf.fonttype": 42})
-    fig, axes = plt.subplots(2, 3, figsize=(11.4, 7.0), dpi=180)
+    fig, axes = plt.subplots(2, 3, figsize=(11.6, 7.0), dpi=180)
     for ax, (lbl, ds, scal, cmap_name, cam, shade, unit_lbl) in zip(axes.ravel(), panel_specs, strict=True):
         mappable = pvvec.add_to_axes(
             ax,
             ds,
             scalars=scal,
             cmap=cmap_name,
-            n_bands=11,
+            n_bands=12,
             camera_position=cam,
             shade_bands=shade,
-            grid_size=(720, 540),
+            grid_size=(740, 560),
         )
         ax.set_title(lbl, fontsize=10.0, fontweight="bold", pad=6)
         cb = fig.colorbar(mappable, ax=ax, fraction=0.040, pad=0.02)
@@ -116,8 +162,8 @@ def main() -> None:
         cb.set_label(unit_lbl, fontsize=8.0)
 
     fig.suptitle(
-        "pyvista-vector: Studio-Shaded Pure-Vector Contours from 3D PyVista Example Datasets",
-        fontsize=12.5,
+        "pyvista-vector: Pure-Vector Contours Across 3D Structural FEA, Turbomachinery, & Scan Meshes",
+        fontsize=12.0,
         fontweight="bold",
         y=0.98,
     )
@@ -126,27 +172,26 @@ def main() -> None:
     plt.close(fig)
     print(f"  wrote gallery_showcase.png ({(IMG_DIR / 'gallery_showcase.png').stat().st_size / 1024:.1f} KB)")
 
-    # 2b. Real-Time Live Vector Graphics Showcase (pl.enable_vector_graphics + pl.vector_graphics)
-    pl_live = pv.Plotter(off_screen=True, window_size=(760, 570))
-    pl_live.add_mesh(gears, scalars="Radius", cmap="viridis", scalar_bar_args={"title": "r (mm)"})
-    pl_live.view_isometric()
-    pl_live.enable_vector_graphics(preset="paper", n_bands=12)
-    shot_vec_iso = pl_live.screenshot(return_img=True).copy()
+    # 2b. Real-Time Live Vector Graphics Showcase (Aero Bracket FEA + Cooled Turbine Blade + Orbited View)
+    pl_aero = pv.Plotter(off_screen=True, window_size=(760, 570))
+    pl_aero.add_mesh(aero, scalars="Stress (MPa)", cmap="turbo", scalar_bar_args={"title": "Stress (MPa)"})
+    pl_aero.view_isometric()
+    shot_raw_gl = pl_aero.screenshot(return_img=True).copy()
 
-    pl_live.camera.azimuth = 55.0
-    pl_live.camera.elevation = 15.0
-    pl_live.render()
-    shot_vec_orbit = pl_live.screenshot(return_img=True).copy()
+    pl_aero.enable_vector_graphics(preset="paper", n_bands=12)
+    shot_vec_iso = pl_aero.screenshot(return_img=True).copy()
 
-    pl_live.disable_vector_graphics()
-    shot_raw_gl = pl_live.screenshot(return_img=True).copy()
-    pl_live.close()
+    pl_aero.camera.azimuth = 50.0
+    pl_aero.camera.elevation = 15.0
+    pl_aero.render()
+    shot_vec_orbit = pl_aero.screenshot(return_img=True).copy()
+    pl_aero.close()
 
-    fig_live, axes_live = plt.subplots(1, 3, figsize=(11.6, 3.6), dpi=180)
+    fig_live, axes_live = plt.subplots(1, 3, figsize=(11.8, 3.7), dpi=180)
     for ax_l, img_l, ttl_l in (
-        (axes_live[0], shot_raw_gl, "Standard OpenGL Plotter (disabled)"),
+        (axes_live[0], shot_raw_gl, "Standard OpenGL (117k 3D FEA Cells)"),
         (axes_live[1], shot_vec_iso, "pl.enable_vector_graphics() (Isometric)"),
-        (axes_live[2], shot_vec_orbit, "pl.enable_vector_graphics() (Orbited +55 deg)"),
+        (axes_live[2], shot_vec_orbit, "Live Orbit (+50 deg Azimuth, Real-Time)"),
     ):
         ax_l.imshow(img_l)
         ax_l.set_title(ttl_l, fontsize=9.8, fontweight="bold", pad=5)
@@ -156,7 +201,7 @@ def main() -> None:
             spine.set_edgecolor("#cccccc")
             spine.set_linewidth(0.8)
     fig_live.suptitle(
-        "Real-Time Interactive Vector Graphics Inside pyvista.Plotter (pl.enable_vector_graphics)",
+        "Real-Time Interactive Vector Graphics Inside pyvista.Plotter (Aerospace Bracket FEA)",
         fontsize=11.5,
         fontweight="bold",
         y=0.98,
@@ -168,30 +213,29 @@ def main() -> None:
 
     # 3. Benchmark pyvista-vector vs VTK GL2PS across example datasets
     bench_cases = [
-        ("Hex Beam", hexbeam, "coolwarm", "iso"),
-        ("Random Hills", hills, "viridis", "iso"),
-        ("Wavelet Grid", wavelet, "turbo", "iso"),
-        ("Notch Stress", notch, "jet", "xy"),
-        ("Involute Gears", gears, "viridis", "iso"),
-        ("Stanford Bunny", bunny, "cividis", "xy"),
-        ("Mt. St. Helens", st_helens, "turbo", (1.2, -1.4, 1.1)),
-        ("Stanford Dragon", dragon, "plasma", "xy"),
+        ("Hex Beam", hexbeam, None, "coolwarm", "iso"),
+        ("Random Hills", hills, None, "viridis", "iso"),
+        ("Wavelet Grid", wavelet, None, "turbo", "iso"),
+        ("Notch Stress", notch, None, "jet", "xy"),
+        ("Aero Bracket", aero, "Stress (MPa)", "turbo", "iso"),
+        ("Turbine Blade", blade, "Modal Deflection", "jet", "iso"),
+        ("Mt. St. Helens", st_helens, "Elevation", "turbo", (1.2, -1.4, 1.1)),
+        ("Stanford Dragon", dragon, "Elevation", "plasma", "xy"),
     ]
 
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         tdir = Path(tmp)
-        for label, ds, cmap_name, cam in bench_cases:
+        for label, ds, scal, cmap_name, cam in bench_cases:
             surf = ds if isinstance(ds, pv.PolyData) else ds.extract_surface(algorithm="dataset_surface")
             n_tris = int(surf.triangulate().n_cells)
 
             p_pdf = tdir / "pvvec.pdf"
             p_svg = tdir / "pvvec.svg"
-            # warmup
-            pvvec.save_pdf(ds, p_pdf, cmap=cmap_name, n_bands=12, camera_position=cam)
+            pvvec.save_pdf(ds, p_pdf, scalars=scal, cmap=cmap_name, n_bands=12, camera_position=cam)
 
             t0 = time.perf_counter()
-            g = pvvec.render(ds, cmap=cmap_name, n_bands=12, camera_position=cam)
+            g = pvvec.render(ds, scalars=scal, cmap=cmap_name, n_bands=12, camera_position=cam)
             g.save(p_pdf)
             g.save(p_svg)
             pvvec_ms = (time.perf_counter() - t0) * 1000.0
@@ -199,7 +243,7 @@ def main() -> None:
             g_pdf = tdir / "gl2ps.pdf"
             t1 = time.perf_counter()
             pl = pv.Plotter(off_screen=True, window_size=(720, 540))
-            pl.add_mesh(ds, cmap=cmap_name, n_colors=12, smooth_shading=False)
+            pl.add_mesh(ds, scalars=scal, cmap=cmap_name, n_colors=12, smooth_shading=False)
             if isinstance(cam, str):
                 if cam == "iso":
                     pl.view_isometric()
@@ -237,7 +281,7 @@ def main() -> None:
                 f"VTK GL2PS: {gl_kb:6.1f} KB (raster={gl_has_raster})"
             )
 
-    # Plot benchmark comparison chart (Vector File Size & O(n_bands) Scaling)
+    rows.sort(key=lambda r: int(r["triangles"]))
     fig, (ax_sz, ax_tm) = plt.subplots(1, 2, figsize=(10.6, 4.2), dpi=180)
     names = [r["name"] for r in rows]
     x = np.arange(len(names))
@@ -248,34 +292,40 @@ def main() -> None:
     pv_vals = [r["pvvec_pdf_kb"] for r in rows]
 
     ax_sz.bar(x - w, soup_vals, width=w, color="#d95f02", edgecolor="black", lw=0.6, label="Per-triangle vector PDF")
-    ax_sz.bar(x, gl_vals, width=w, color="#9aa3ad", edgecolor="black", lw=0.6, label="VTK GL2PS (bitmap fallback)")
-    ax_sz.bar(x + w, pv_vals, width=w, color="#1f77b4", edgecolor="black", lw=0.6, label="pyvista-vector (pure vector)")
+    ax_sz.bar(
+        x,
+        gl_vals,
+        width=w,
+        color="#7570b3",
+        edgecolor="black",
+        lw=0.6,
+        label="VTK GL2PS (silent raster bitmap)",
+    )
+    ax_sz.bar(x + w, pv_vals, width=w, color="#1b9e77", edgecolor="black", lw=0.6, label="pyvista-vector (pure vector)")
     ax_sz.set_yscale("log")
-    ax_sz.set_ylabel("Output PDF Size (KB, log scale)", fontweight="bold")
-    ax_sz.set_title("PDF File Size Across pyvista.examples", fontsize=9.8, fontweight="bold")
     ax_sz.set_xticks(x)
     ax_sz.set_xticklabels(names, rotation=32, ha="right", fontsize=8.5)
-    ax_sz.grid(axis="y", ls=":", alpha=0.5)
-    ax_sz.legend(frameon=True, fontsize=8.0)
+    ax_sz.set_ylabel("Output PDF Size (KB, log scale)", fontsize=9.5)
+    ax_sz.set_title("Vector File Size: O(n_bands) vs. O(n_triangles)", fontsize=10.5, fontweight="bold")
+    ax_sz.grid(axis="y", ls="--", alpha=0.35)
+    ax_sz.legend(fontsize=7.6, loc="upper left")
 
-    order = np.argsort([r["triangles"] for r in rows])
-    tris_x = [rows[i]["triangles"] for i in order]
-    soup_s = [rows[i]["tri_soup_pdf_kb"] for i in order]
-    pv_s = [rows[i]["pvvec_pdf_kb"] for i in order]
-    ax_tm.plot(tris_x, soup_s, "o--", color="#d95f02", lw=1.8, label="Per-triangle vector PDF (O(N_tris))")
-    ax_tm.plot(tris_x, pv_s, "s-", color="#1f77b4", lw=2.2, label="pyvista-vector PDF (O(n_bands))")
+    tris_k = [r["triangles"] / 1000.0 for r in rows]
+    ms_vals = [r["pvvec_ms"] for r in rows]
+    ax_tm.plot(tris_k, pv_vals, "o-", color="#1b9e77", lw=1.8, label="pyvista-vector PDF (KB)")
+    ax_tm2 = ax_tm.twinx()
+    ax_tm2.plot(tris_k, ms_vals, "s--", color="#2b5c8f", lw=1.5, label="Render time (ms)")
     ax_tm.set_xscale("log")
-    ax_tm.set_yscale("log")
-    ax_tm.set_xlabel("3D Mesh Triangles (log scale)", fontweight="bold")
-    ax_tm.set_ylabel("Vector PDF Size (KB, log scale)", fontweight="bold")
-    ax_tm.set_title("O(n_bands) Scaling Up to 871k Triangles", fontsize=9.8, fontweight="bold")
-    ax_tm.grid(True, which="both", ls=":", alpha=0.5)
-    ax_tm.legend(frameon=True, fontsize=8.0)
+    ax_tm.set_xlabel("Input Surface Triangles (thousands, log scale)", fontsize=9.5)
+    ax_tm.set_ylabel("Pure-Vector PDF Size (KB)", color="#1b9e77", fontsize=9.5)
+    ax_tm2.set_ylabel("End-to-End C++ Render Time (ms)", color="#2b5c8f", fontsize=9.5)
+    ax_tm.set_title("Bounded Size & Millisecond Throughput up to 871k Tris", fontsize=10.5, fontweight="bold")
+    ax_tm.grid(True, ls="--", alpha=0.35)
 
     fig.tight_layout()
     fig.savefig(IMG_DIR / "benchmark_gl2ps_comparison.png", dpi=200)
     plt.close(fig)
-    print("Saved doc/images/benchmark_gl2ps_comparison.png")
+    print("  wrote benchmark_gl2ps_comparison.png")
 
 
 if __name__ == "__main__":

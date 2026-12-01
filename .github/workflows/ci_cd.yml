@@ -84,17 +84,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         python-version: ["3.11", "3.13"]
         vtk-version: ["9.3.1", "9.4.2", "latest"]
         exclude:
           - vtk-version: "9.3.1"
             python-version: "3.13"
-          - os: macos-latest
+          - os: macos-15-intel
             python-version: "3.11"
-          - os: macos-latest
+          - os: macos-15-intel
             vtk-version: "9.3.1"
-          - os: macos-latest
+          - os: macos-15-intel
             vtk-version: "9.4.2"
           - os: windows-latest
             vtk-version: "9.3.1"
@@ -228,7 +228,7 @@ jobs:
             archs_linux: x86_64
           - os: ubuntu-24.04-arm
             archs_linux: aarch64
-          - os: macos-latest
+          - os: macos-15-intel
           - os: windows-latest
 
     steps:
