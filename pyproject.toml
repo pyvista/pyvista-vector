@@ -22,7 +22,7 @@ classifiers = [
 # The C++ core has zero external dependencies. PyVista supplies the active VTK
 # binding; avoiding a direct vtk requirement allows applications using cvista
 # to install pyvista-vector without pulling in the stock vtk wheel.
-dependencies = ["pyvista>=0.45.0"]
+dependencies = ["pyvista>=0.48.0"]
 description = "Export 3D PyVista meshes and scalar contours to compact pure-vector SVG and PDF."
 dynamic = ["version"]
 license = "MIT"
@@ -33,6 +33,26 @@ requires-python = ">=3.11"
 
 [project.urls]
 Home = "https://github.com/pyvista/pyvista-vector"
+
+[project.entry-points."pyvista.plotter_components"]
+vector = "pyvista_vector._plugin"
+
+[project.entry-points."pyvista.accessors"]
+vector = "pyvista_vector._plugin"
+
+[project.entry-points."pyvista.interactor_styles"]
+vector_style = "pyvista_vector._plugin:vector_interactor_style"
+
+[project.entry-points."pyvista.themes"]
+vector = "pyvista_vector._plugin:VectorTheme"
+vector_paper = "pyvista_vector._plugin:VectorPaperTheme"
+
+[project.entry-points."pyvista.jupyter_backends"]
+vector = "pyvista_vector._plugin:show_vector_jupyter"
+
+[project.entry-points."pyvista.writers"]
+".pdf" = "pyvista_vector._plugin:write_dataset_vector"
+".svg" = "pyvista_vector._plugin:write_dataset_vector"
 
 [project.optional-dependencies]
 benchmarks = ["matplotlib>=3.8", "pandas", "tqdm>=4.1.0"]

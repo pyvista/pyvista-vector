@@ -23,6 +23,16 @@ from pyvista_vector._capi import CoreUnavailableError
 from pyvista_vector._capi import EmptyViewportError
 from pyvista_vector._capi import PvvecError
 from pyvista_vector._capi import library_path
+from pyvista_vector._plugin import VectorDataSetAccessor
+from pyvista_vector._plugin import VectorPaperTheme
+from pyvista_vector._plugin import VectorPlotterComponent
+from pyvista_vector._plugin import VectorTheme
+from pyvista_vector._plugin import disable_vector_mode
+from pyvista_vector._plugin import enable_vector_mode
+from pyvista_vector._plugin import is_vector_mode_enabled
+from pyvista_vector._plugin import register
+from pyvista_vector._plugin import unregister
+from pyvista_vector._plugin import vector_mode
 from pyvista_vector.mpl import add_to_axes
 from pyvista_vector.render import VectorGraphic
 from pyvista_vector.render import render
@@ -45,14 +55,24 @@ __all__ = [
     "CoreUnavailableError",
     "EmptyViewportError",
     "PvvecError",
+    "VectorDataSetAccessor",
     "VectorGraphic",
+    "VectorPaperTheme",
+    "VectorPlotterComponent",
+    "VectorTheme",
     "__version__",
     "add_to_axes",
+    "disable_vector_mode",
+    "enable_vector_mode",
+    "is_vector_mode_enabled",
     "library_path",
+    "register",
     "render",
     "render_pdf",
     "render_svg",
     "save_pdf",
     "save_svg",
     "save_vector",
+    "unregister",
+    "vector_mode",
 ]

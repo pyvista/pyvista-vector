@@ -33,7 +33,7 @@ extern "C" {
 
 /* Bumped on any change below, additions included -- callers check equality, not
  * a floor, because FFI bindings declare every symbol up front. */
-#define PVVEC_ABI_VERSION 1u
+#define PVVEC_ABI_VERSION 2u
 
 /* Let the C++ core select worker threads from hardware concurrency. */
 #define PVVEC_THREADS_AUTO (-2)
@@ -65,6 +65,12 @@ typedef enum pvvec_projection {
   PVVEC_PROJ_ORTHOGRAPHIC = 0,
   PVVEC_PROJ_PERSPECTIVE = 1
 } pvvec_projection;
+
+typedef enum pvvec_font_family {
+  PVVEC_FONT_SANS = 0,  /* Helvetica / Arial / sans-serif */
+  PVVEC_FONT_SERIF = 1, /* Times-Roman / Times New Roman / academic paper serif */
+  PVVEC_FONT_MONO = 2   /* Courier / monospace */
+} pvvec_font_family;
 
 typedef enum pvvec_polyline_kind {
   PVVEC_LINE_ISOLINE = 0,      /* interior contour lines between iso-bands */
@@ -152,6 +158,7 @@ typedef struct pvvec_options {
   int32_t draw_scalar_bar;
   const char *scalar_bar_title;
   const char *title;
+  int32_t font_family;
   int32_t decimals;
 } pvvec_options;
 
@@ -166,6 +173,8 @@ typedef struct pvvec_summary {
   double plot_bounds[4]; /* [x0, y0, x1, y1] in canvas points (origin bottom-left) */
   uint32_t n_bands;
   uint32_t n_iso_rings;
+  uint32_t n_shade_bands;
+  uint32_t n_shade_rings;
   uint32_t n_inactive_rings;
   uint32_t n_silhouette_rings;
   uint32_t n_polylines[5];
@@ -203,6 +212,14 @@ PVVEC_API pvvec_status pvvec_result_band_info(const pvvec_result *res, uint32_t 
 PVVEC_API pvvec_status pvvec_result_iso_ring(const pvvec_result *res, uint32_t ring_index,
                                              const double **xy, uint32_t *n_verts);
 
+/* Describe translucent 3D studio-lighting glaze band `band` in `[0, n_shade_bands)`. */
+PVVEC_API pvvec_status pvvec_result_shade_band_info(const pvvec_result *res, uint32_t band,
+                                                    pvvec_band_info *out);
+
+/* Closed 2D polygon ring `ring_index` in `[0, n_shade_rings)` for 3D lighting glazes. */
+PVVEC_API pvvec_status pvvec_result_shade_ring(const pvvec_result *res, uint32_t ring_index,
+                                               const double **xy, uint32_t *n_verts);
+
 /* Closed 2D polygon ring `ring_index` in `[0, n_inactive_rings)` for neutral
  * (`tri_mask == 0`) mesh regions. */
 PVVEC_API pvvec_status pvvec_result_inactive_ring(const pvvec_result *res, uint32_t ring_index,
@@ -228,6 +245,14 @@ PVVEC_API pvvec_status pvvec_result_pdf_bytes(pvvec_result *res, const uint8_t *
 /* Write serialized SVG or PDF directly to `path`. */
 PVVEC_API pvvec_status pvvec_result_write_svg_file(pvvec_result *res, const char *path);
 PVVEC_API pvvec_status pvvec_result_write_pdf_file(pvvec_result *res, const char *path);
+
+/* Rasterize `res` directly into a caller-supplied RGBA8888 buffer (`width_px * height_px * 4`
+ * bytes) using multi-threaded 4x-supersampled even-odd vector scanlines, studio-lighting
+ * glazes, analytic anti-aliased strokes, scalar bar, and built-in vector typography.
+ * When `flip_y != 0`, row 0 is the bottom scanline (matching VTK ImageData / OpenGL). */
+PVVEC_API pvvec_status pvvec_result_render_rgba(const pvvec_result *res, int32_t width_px,
+                                                int32_t height_px, int32_t flip_y,
+                                                int32_t n_threads, uint8_t *rgba_out);
 
 #ifdef __cplusplus
 }

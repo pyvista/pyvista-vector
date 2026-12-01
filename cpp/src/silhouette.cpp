@@ -117,7 +117,8 @@ class QuantizedPolylineChainer {
     }
   }
 
-  void finish(double tol_pt, double min_len_pt, std::vector<Polyline2D> *out_lines) {
+  void finish(double tol_pt, double min_len_pt, std::vector<Polyline2D> *out_lines,
+              bool fair_smooth = false, double min_straight_ratio = 0.0) {
     if (segs_.empty()) return;
     std::sort(segs_.begin(), segs_.end());
     segs_.erase(std::unique(segs_.begin(), segs_.end()), segs_.end());
@@ -138,6 +139,36 @@ class QuantizedPolylineChainer {
     nodes.reserve(adj.size());
     for (const auto &kv : adj) nodes.push_back(kv.first);
     std::sort(nodes.begin(), nodes.end());
+
+    auto fair_chain = [](std::vector<Pt2> *pts, bool closed) {
+      const size_t n = pts->size();
+      if (n < 4) return;
+      auto step = [&](double w) {
+        std::vector<Pt2> nxt = *pts;
+        if (closed) {
+          const size_t m = n - 1;  // last duplicates first
+          for (size_t i = 0; i < m; ++i) {
+            const Pt2 &p0 = (*pts)[(i + m - 1) % m];
+            const Pt2 &p = (*pts)[i];
+            const Pt2 &p1 = (*pts)[(i + 1) % m];
+            nxt[i] = {p.x + w * (0.5 * (p0.x + p1.x) - p.x), p.y + w * (0.5 * (p0.y + p1.y) - p.y)};
+          }
+          nxt[m] = nxt[0];
+        } else {
+          for (size_t i = 1; i + 1 < n; ++i) {
+            const Pt2 &p0 = (*pts)[i - 1];
+            const Pt2 &p = (*pts)[i];
+            const Pt2 &p1 = (*pts)[i + 1];
+            nxt[i] = {p.x + w * (0.5 * (p0.x + p1.x) - p.x), p.y + w * (0.5 * (p0.y + p1.y) - p.y)};
+          }
+        }
+        pts->swap(nxt);
+      };
+      for (int pass = 0; pass < 3; ++pass) {
+        step(0.45);
+        step(-0.47);
+      }
+    };
 
     auto trace = [&](uint64_t s) {
       for (const auto &e0 : adj.at(s)) {
@@ -160,13 +191,20 @@ class QuantizedPolylineChainer {
           cur = nb[static_cast<size_t>(pick)].to;
           pts.push_back(coords_.at(cur));
         }
+        const bool is_closed = (pts.size() >= 4 && dist_sq(pts.front(), pts.back()) < 1e-6);
+        if (fair_smooth) {
+          fair_chain(&pts, is_closed);
+        }
         double arc_len = 0.0;
         for (size_t k = 0; k + 1 < pts.size(); ++k) {
           arc_len += std::sqrt(dist_sq(pts[k], pts[k + 1]));
         }
-        if (arc_len >= min_len_pt) {
-          append_simplified(pts, tol_pt, out_lines);
+        if (arc_len < min_len_pt) continue;
+        if (min_straight_ratio > 0.0 && !is_closed && arc_len < 18.0) {
+          const double chord = std::sqrt(dist_sq(pts.front(), pts.back()));
+          if (chord < min_straight_ratio * arc_len) continue;
         }
+        append_simplified(pts, tol_pt, out_lines);
       }
     };
 
@@ -288,9 +326,65 @@ void extract_silhouettes_and_features(
   };
 
   QuantizedPolylineChainer occ_sil_chainer;
+  QuantizedPolylineChainer boundary_chainer;
   QuantizedPolylineChainer crease_chainer;
   QuantizedPolylineChainer patch_chainer;
   QuantizedPolylineChainer wire_chainer;
+
+  // Screen-space 2x-SSAA foreground depth-jump cliff extractor for speckle-free
+  // internal self-occlusion silhouettes (overlapping blades, coils, ears, gear rims).
+  if (want_occ_sil && zb.W2 >= 4 && zb.H2 >= 4 &&
+      zb.zbuf_ssaa.size() == static_cast<size_t>(zb.W2) * static_cast<size_t>(zb.H2)) {
+    const float z_cliff = static_cast<float>(std::max(1e-4, 0.055 * z_span));
+    const double inv_w2 = pw / static_cast<double>(zb.W2);
+    const double inv_h2 = ph / static_cast<double>(zb.H2);
+    auto ssaa_pt = [&](int32_t ix, int32_t iy) -> Pt2 {
+      return {lay.plot_x0 + static_cast<double>(ix) * inv_w2,
+              lay.plot_y0 + static_cast<double>(iy) * inv_h2};
+    };
+
+    // Vertical subpixel boundaries between (x - 1, y) and (x, y).
+    for (int32_t y = 1; y + 1 < zb.H2; ++y) {
+      const size_t row = static_cast<size_t>(y) * static_cast<size_t>(zb.W2);
+      for (int32_t x = 2; x + 1 < zb.W2; ++x) {
+        const float zl = zb.zbuf_ssaa[row + static_cast<size_t>(x - 1)];
+        const float zr = zb.zbuf_ssaa[row + static_cast<size_t>(x)];
+        if (!std::isfinite(zl) || !std::isfinite(zr)) continue;
+        const float dz = std::abs(zr - zl);
+        if (dz <= z_cliff) continue;
+        // Verify smooth continuation on the foreground side so steep slopes aren't flagged.
+        const float z_fg_nbr = (zl > zr) ? zb.zbuf_ssaa[row + static_cast<size_t>(x - 2)]
+                                         : zb.zbuf_ssaa[row + static_cast<size_t>(x + 1)];
+        if (!std::isfinite(z_fg_nbr)) continue;
+        const float fg_slope = std::abs(((zl > zr) ? zl : zr) - z_fg_nbr);
+        if (dz > 3.2f * fg_slope) {
+          occ_sil_chainer.add(ssaa_pt(x, y), ssaa_pt(x, y + 1));
+        }
+      }
+    }
+
+    // Horizontal subpixel boundaries between (x, y - 1) and (x, y).
+    for (int32_t y = 2; y + 1 < zb.H2; ++y) {
+      const size_t row_b = static_cast<size_t>(y - 1) * static_cast<size_t>(zb.W2);
+      const size_t row_t = static_cast<size_t>(y) * static_cast<size_t>(zb.W2);
+      for (int32_t x = 1; x + 1 < zb.W2; ++x) {
+        const float zb0 = zb.zbuf_ssaa[row_b + static_cast<size_t>(x)];
+        const float zt0 = zb.zbuf_ssaa[row_t + static_cast<size_t>(x)];
+        if (!std::isfinite(zb0) || !std::isfinite(zt0)) continue;
+        const float dz = std::abs(zt0 - zb0);
+        if (dz <= z_cliff) continue;
+        const size_t row_fg = (zb0 > zt0)
+                                  ? (static_cast<size_t>(y - 2) * static_cast<size_t>(zb.W2))
+                                  : (static_cast<size_t>(y + 1) * static_cast<size_t>(zb.W2));
+        const float z_fg_nbr = zb.zbuf_ssaa[row_fg + static_cast<size_t>(x)];
+        if (!std::isfinite(z_fg_nbr)) continue;
+        const float fg_slope = std::abs(((zb0 > zt0) ? zb0 : zt0) - z_fg_nbr);
+        if (dz > 3.2f * fg_slope) {
+          occ_sil_chainer.add(ssaa_pt(x, y), ssaa_pt(x + 1, y));
+        }
+      }
+    }
+  }
 
   auto clip_and_emit = [&](int32_t u, int32_t v, int32_t t0, int32_t t1,
                            QuantizedPolylineChainer *chainer, int max_subdiv) {
@@ -384,14 +478,29 @@ void extract_silhouettes_and_features(
       }
     }
 
-    // Internal occlusion silhouettes (e.g., overlapping rotor blades or self-occluding folds):
-    if (want_occ_sil && (is_boundary || is_horizon)) {
-      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &occ_sil_chainer, 96);
+    // Open mesh boundary edges (e.g., terrain sheets or clipped shells):
+    if (want_occ_sil && is_boundary) {
+      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &boundary_chainer, 96);
     }
     const bool any_front = (inc_t0 >= 0 && zb.tri_front[static_cast<size_t>(inc_t0)] != 0) ||
                            (inc_t1 >= 0 && zb.tri_front[static_cast<size_t>(inc_t1)] != 0);
     if (want_creases && is_crease && (opts.cull_backfaces == 0 || any_front)) {
-      clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &crease_chainer, 96);
+      // On dense scanned meshes (> 25k tris), ignore noisy sub-pixel micro-edges unless
+      // they form a genuinely sharp > 65-deg corner, eliminating scan-noise flecks.
+      const Pt2 pu = cam_to_pt(zb.cam_xyz[3 * ek_u + 0], zb.cam_xyz[3 * ek_u + 1]);
+      const Pt2 pv_pt = cam_to_pt(zb.cam_xyz[3 * ek_v + 0], zb.cam_xyz[3 * ek_v + 1]);
+      const double edge_len2 = dist_sq(pu, pv_pt);
+      Vec3 n0 = zb.tri_normals[static_cast<size_t>(inc_t0)];
+      Vec3 n1 = zb.tri_normals[static_cast<size_t>(inc_t1)];
+      if (opts.cull_backfaces == 0) {
+        if (n0.z < 0.0) n0 = n0 * -1.0;
+        if (n1.z < 0.0) n1 = n1 * -1.0;
+      }
+      const bool keep_edge =
+          (mesh.n_triangles <= 25000ULL) || (edge_len2 >= 0.85 * 0.85) || (dot(n0, n1) < 0.42);
+      if (keep_edge) {
+        clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &crease_chainer, 96);
+      }
     }
     if (want_patch && is_patch) {
       clip_and_emit(ek_u, ek_v, inc_t0, inc_t1, &patch_chainer, 64);
@@ -402,10 +511,13 @@ void extract_silhouettes_and_features(
   }
 
   const double line_tol = std::max(0.05, opts.simplify_tol_pt);
-  if (want_occ_sil) occ_sil_chainer.finish(line_tol, 5.0, silhouette_lines);
-  if (want_creases) crease_chainer.finish(line_tol, 4.5, crease_lines);
-  if (want_patch) patch_chainer.finish(line_tol, 1.5, patch_lines);
-  if (want_wire) wire_chainer.finish(line_tol, 0.0, mesh_lines);
+  if (want_occ_sil) {
+    occ_sil_chainer.finish(std::max(0.18, line_tol), 8.5, silhouette_lines, true, 0.0);
+    boundary_chainer.finish(line_tol, 5.0, silhouette_lines, false, 0.0);
+  }
+  if (want_creases) crease_chainer.finish(line_tol, 6.0, crease_lines, false, 0.78);
+  if (want_patch) patch_chainer.finish(line_tol, 1.5, patch_lines, false, 0.0);
+  if (want_wire) wire_chainer.finish(line_tol, 0.0, mesh_lines, false, 0.0);
 }
 
 }  // namespace pvvec

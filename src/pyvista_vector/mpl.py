@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from matplotlib.patches import PathPatch
     from matplotlib.path import Path as MplPath
     from numpy.typing import NDArray
-    import pyvista as pv
 
 
 def _rings_to_mpl_path(rings: list[NDArray[np.float64]]) -> MplPath | None:
@@ -92,9 +91,9 @@ def _draw_strokes(ax: Axes, graphic: VectorGraphic, clip_patch: PathPatch | None
         ax.add_patch(PathPatchRuntime(sil_ln, facecolor="none", edgecolor="black", lw=0.72, zorder=5))
 
 
-def add_to_axes(
+def add_to_axes(  # noqa: C901
     ax: Axes,
-    source: VectorGraphic | pv.DataSet | pv.MultiBlock,
+    source: Any,  # noqa: ANN401
     *,
     clean_axes: bool = True,
     **render_kwargs: Any,  # noqa: ANN401
@@ -158,6 +157,15 @@ def add_to_axes(
             if b_path is not None:
                 pp = PathPatchRuntime(b_path, facecolor=c, edgecolor=c, lw=0.12, joinstyle="round", zorder=2)
                 _add_clipped_patch(ax, pp, clip_patch)
+
+    all_shade = graphic.shade_rings()
+    for sb in graphic.shade_bands:
+        if sb.ring_count > 0 and sb.rgba[3] > 0:
+            sc = (sb.rgba[0] / 255.0, sb.rgba[1] / 255.0, sb.rgba[2] / 255.0, sb.rgba[3] / 255.0)
+            s_path = _rings_to_mpl_path(all_shade[sb.first_ring : sb.first_ring + sb.ring_count])
+            if s_path is not None:
+                sp = PathPatchRuntime(s_path, facecolor=sc, edgecolor="none", zorder=2.5)
+                _add_clipped_patch(ax, sp, clip_patch)
 
     _draw_strokes(ax, graphic, clip_patch)
 

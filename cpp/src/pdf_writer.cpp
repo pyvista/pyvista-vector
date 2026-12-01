@@ -46,21 +46,21 @@ std::string pdf_escape_text(const std::string &s) {
   return out;
 }
 
-std::string format_pdf_tick(double val, double span) {
-  char buf[64];
-  const double abs_max = std::max(std::abs(val), span);
-  if (abs_max >= 1.0e4 || (abs_max > 0.0 && span < 1.0e-3)) {
-    std::snprintf(buf, sizeof(buf), "%.2e", val);
-  } else if (span < 0.05) {
-    std::snprintf(buf, sizeof(buf), "%.4f", val);
-  } else if (span < 0.5) {
-    std::snprintf(buf, sizeof(buf), "%.3f", val);
-  } else if (span < 10.0) {
-    std::snprintf(buf, sizeof(buf), "%.2f", val);
-  } else {
-    std::snprintf(buf, sizeof(buf), "%.1f", val);
+void pdf_font_names(int32_t family, const char **regular, const char **bold) {
+  switch (family) {
+    case PVVEC_FONT_SERIF:
+      *regular = "/Times-Roman";
+      *bold = "/Times-Bold";
+      break;
+    case PVVEC_FONT_MONO:
+      *regular = "/Courier";
+      *bold = "/Courier-Bold";
+      break;
+    default:
+      *regular = "/Helvetica";
+      *bold = "/Helvetica-Bold";
+      break;
   }
-  return std::string(buf);
 }
 
 void append_rgb_ops(std::string *out, const std::array<uint8_t, 4> &c, bool stroke) {
@@ -167,6 +167,17 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
     cs.append("B*\n");
   }
 
+  for (size_t sbi = 0; sbi < res.shade_bands.size(); ++sbi) {
+    const auto &sb = res.shade_bands[sbi];
+    if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
+    cs.append("q\n/GSsh");
+    cs.append(std::to_string(sbi));
+    cs.append(" gs\n");
+    append_rgb_ops(&cs, sb.rgba, false);
+    append_rings_pdf(&cs, res.shade_rings, sb.first_ring, sb.ring_count, dec);
+    cs.append("f*\nQ\n");
+  }
+
   const auto &isolines = res.polylines[PVVEC_LINE_ISOLINE];
   if (res.opts.draw_isolines != 0 && !isolines.empty()) {
     cs.append("q\n/GSiso gs\n0 0 0 RG\n");
@@ -248,7 +259,7 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
     cs.append(" re S\n");
 
     const int n_ticks = 5;
-    const double span = std::max(1e-12, res.clim_max - res.clim_min);
+    const CbarScale sc = compute_cbar_scale(res.clim_min, res.clim_max);
     for (int t = 0; t <= n_ticks; ++t) {
       const double frac = static_cast<double>(t) / static_cast<double>(n_ticks);
       const double ty = y0 + frac * ch;
@@ -263,20 +274,32 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
       append_pdf_num(&cs, ty, 2);
       cs.append(" l S\n");
 
-      cs.append("BT /F1 8 Tf 0 0 0 rg ");
+      cs.append("BT /F1 8.2 Tf 0 0 0 rg ");
       append_pdf_num(&cs, x1 + 5.0, 2);
       cs.push_back(' ');
       append_pdf_num(&cs, ty - 2.6, 2);
       cs.append(" Td (");
-      cs.append(pdf_escape_text(format_pdf_tick(val, span)));
+      cs.append(pdf_escape_text(format_scaled_tick(val, sc)));
       cs.append(") Tj ET\n");
+    }
+
+    double header_y = y1 + 10.5;
+    if (sc.exp10 != 0) {
+      cs.append("BT /F1 8 Tf 0 0 0 rg ");
+      append_pdf_num(&cs, x0, 2);
+      cs.push_back(' ');
+      append_pdf_num(&cs, header_y, 2);
+      cs.append(" Td (x10) Tj /F1 6 Tf 0 3.2 Td (");
+      cs.append(std::to_string(sc.exp10));
+      cs.append(") Tj ET\n");
+      header_y += 11.5;
     }
 
     if (!res.cbar_title_str.empty()) {
       cs.append("BT /F2 8.5 Tf 0 0 0 rg ");
       append_pdf_num(&cs, x0, 2);
       cs.push_back(' ');
-      append_pdf_num(&cs, y1 + 6.0, 2);
+      append_pdf_num(&cs, std::min(H_pt - 10.0, header_y), 2);
       cs.append(" Td (");
       cs.append(pdf_escape_text(res.cbar_title_str));
       cs.append(") Tj ET\n");
@@ -334,12 +357,20 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
   pdf.append("endstream\n");
   end_obj();
 
+  const char *font_reg = "/Helvetica";
+  const char *font_bold = "/Helvetica-Bold";
+  pdf_font_names(res.opts.font_family, &font_reg, &font_bold);
+
   begin_obj(5);
-  pdf.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\n");
+  pdf.append("<< /Type /Font /Subtype /Type1 /BaseFont ");
+  pdf.append(font_reg);
+  pdf.append(" >>\n");
   end_obj();
 
   begin_obj(6);
-  pdf.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\n");
+  pdf.append("<< /Type /Font /Subtype /Type1 /BaseFont ");
+  pdf.append(font_bold);
+  pdf.append(" >>\n");
   end_obj();
 
   begin_obj(7);
@@ -347,7 +378,15 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
   append_pdf_num(&pdf, std::clamp(res.opts.isoline_opacity, 0.0, 1.0), 3);
   pdf.append(" >> /GSwire << /Type /ExtGState /CA ");
   append_pdf_num(&pdf, std::clamp(res.opts.mesh_edge_opacity, 0.0, 1.0), 3);
-  pdf.append(" >> /GScrease << /Type /ExtGState /CA 0.78 >> >>\n");
+  pdf.append(" >> /GScrease << /Type /ExtGState /CA 0.78 >>");
+  for (size_t sbi = 0; sbi < res.shade_bands.size(); ++sbi) {
+    pdf.append(" /GSsh");
+    pdf.append(std::to_string(sbi));
+    pdf.append(" << /Type /ExtGState /ca ");
+    append_pdf_num(&pdf, static_cast<double>(res.shade_bands[sbi].rgba[3]) / 255.0, 3);
+    pdf.append(" >>");
+  }
+  pdf.append(" >>\n");
   end_obj();
 
   const size_t xref_offset = pdf.size();

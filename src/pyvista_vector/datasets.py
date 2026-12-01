@@ -28,6 +28,21 @@ class PreparedSurface:
     scalar_name: str | None
 
 
+@dataclass(frozen=True)
+class PlotterScene:
+    """Extracted surface, colormap, scalar range, and camera from a live ``Plotter``."""
+
+    surface: PreparedSurface
+    lut_rgba: NDArray[np.uint8] | None
+    clim: tuple[float, float] | None
+    scalar_bar_title: str | None
+    has_scalar_bar: bool
+    show_edges: bool
+    title: str | None
+    background_rgba: tuple[int, int, int, int]
+    scene_token: tuple[int, ...]
+
+
 def _reduce_components(arr: NDArray[Any], component: int | None) -> NDArray[np.float64]:
     data = np.asarray(arr, dtype=np.float64)
     if data.ndim == 1:
@@ -191,4 +206,170 @@ def prepare_surface(
         tri_scalars=tri_scalars,
         tri_mask=tri_mask,
         scalar_name=scalar_label,
+    )
+
+
+def _apply_matrix(points: NDArray[np.float64], matrix: NDArray[np.float64]) -> NDArray[np.float64]:
+    if np.allclose(matrix, np.eye(4)):
+        return points
+    rot = matrix[:3, :3]
+    trans = matrix[:3, 3]
+    return np.ascontiguousarray(points @ rot.T + trans, dtype=np.float64)
+
+
+def extract_plotter_scene(  # noqa: C901, PLR0912, PLR0915
+    plotter: Any,  # noqa: ANN401
+    *,
+    actor_cache: dict[int, tuple[tuple[int, int, str | None, str], PreparedSurface]] | None = None,
+) -> PlotterScene | None:
+    """
+    Extract visible surface actors and styling from a live :class:`pyvista.BasePlotter`.
+
+    Parameters
+    ----------
+    plotter : pyvista.BasePlotter
+        Active PyVista plotter instance.
+    actor_cache : dict, optional
+        Optional per-actor ``MTime`` cache avoiding repeated VTK surface extraction
+        during real-time interactive camera orbiting.
+
+    Returns
+    -------
+    PlotterScene | None
+        Extracted scene, or ``None`` when the plotter holds no visible surface meshes.
+
+    """
+    renderer = getattr(plotter, "renderer", None)
+    if renderer is None:
+        return None
+
+    surfaces: list[PreparedSurface] = []
+    lut_rgba: NDArray[np.uint8] | None = None
+    clim: tuple[float, float] | None = None
+    show_edges = False
+    tokens: list[int] = []
+
+    for actor in renderer.actors.values():
+        if not getattr(actor, "GetVisibility", lambda: 0)():
+            continue
+        mapper = getattr(actor, "mapper", None)
+        dataset = getattr(mapper, "dataset", None) if mapper is not None else None
+        if not isinstance(dataset, (pv.DataSet, pv.MultiBlock)):
+            continue
+        if isinstance(dataset, pv.DataSet) and (dataset.n_points == 0 or dataset.n_cells == 0):
+            continue
+
+        ds_mtime = int(getattr(dataset, "GetMTime", lambda: 0)())
+        mp_mtime = int(getattr(mapper, "GetMTime", lambda: 0)())
+        scalar_vis = bool(getattr(mapper, "scalar_visibility", True))
+        arr_name: str | None = getattr(mapper, "array_name", None) if scalar_vis else None
+        mode_str = str(getattr(mapper, "GetScalarModeAsString", lambda: "UsePointData")())
+        pref = "cell" if "Cell" in mode_str else "point"
+        cache_key = (ds_mtime, mp_mtime, arr_name, pref)
+
+        actor_id = id(actor)
+        cached = actor_cache.get(actor_id) if actor_cache is not None else None
+        if cached is not None and cached[0] == cache_key:
+            surf = cached[1]
+        else:
+            try:
+                surf = prepare_surface(dataset, scalars=arr_name, preference=pref)
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not scalar_vis:
+                surf = PreparedSurface(
+                    points=surf.points,
+                    triangles=surf.triangles,
+                    point_scalars=None,
+                    tri_scalars=None,
+                    tri_mask=surf.tri_mask,
+                    scalar_name=None,
+                )
+            if actor_cache is not None:
+                actor_cache[actor_id] = (cache_key, surf)
+
+        user_mat = getattr(actor, "user_matrix", None)
+        if user_mat is not None:
+            pts_xform = _apply_matrix(surf.points, np.asarray(user_mat, dtype=np.float64))
+            if pts_xform is not surf.points:
+                surf = PreparedSurface(
+                    points=pts_xform,
+                    triangles=surf.triangles,
+                    point_scalars=surf.point_scalars,
+                    tri_scalars=surf.tri_scalars,
+                    tri_mask=surf.tri_mask,
+                    scalar_name=surf.scalar_name,
+                )
+
+        surfaces.append(surf)
+        tokens.extend((actor_id, ds_mtime, mp_mtime, int(getattr(actor, "GetMTime", lambda: 0)())))
+
+        prop = getattr(actor, "prop", None)
+        if prop is not None and bool(getattr(prop, "show_edges", False)):
+            show_edges = True
+
+        if lut_rgba is None:
+            if scalar_vis:
+                lut = getattr(mapper, "lookup_table", None)
+                vals = getattr(lut, "values", None) if lut is not None else None
+                if vals is not None and len(vals) >= 2:  # noqa: PLR2004
+                    lut_rgba = np.ascontiguousarray(vals, dtype=np.uint8)
+                srange = getattr(mapper, "scalar_range", None)
+                if srange is not None and len(srange) == 2 and srange[1] > srange[0]:  # noqa: PLR2004
+                    clim = (float(srange[0]), float(srange[1]))
+            elif prop is not None and hasattr(prop, "color"):
+                r, g, b, a = prop.color.int_rgba
+                lut_rgba = np.tile(np.array([[r, g, b, a]], dtype=np.uint8), (8, 1))
+
+    if not surfaces:
+        return None
+
+    if len(surfaces) == 1:
+        merged = surfaces[0]
+    else:
+        pts_list: list[NDArray[np.float64]] = []
+        tri_list: list[NDArray[np.int32]] = []
+        ps_list: list[NDArray[np.float64]] = []
+        has_all_ps = all(s.point_scalars is not None for s in surfaces)
+        pt_offset = 0
+        for s in surfaces:
+            pts_list.append(s.points)
+            tri_list.append(s.triangles + pt_offset)
+            pt_offset += s.points.shape[0]
+            if has_all_ps and s.point_scalars is not None:
+                ps_list.append(s.point_scalars)
+        merged = PreparedSurface(
+            points=np.ascontiguousarray(np.vstack(pts_list), dtype=np.float64),
+            triangles=np.ascontiguousarray(np.vstack(tri_list), dtype=np.int32),
+            point_scalars=np.ascontiguousarray(np.concatenate(ps_list), dtype=np.float64) if has_all_ps else None,
+            tri_scalars=None,
+            tri_mask=None,
+            scalar_name=surfaces[0].scalar_name,
+        )
+
+    sbars = getattr(plotter, "scalar_bars", None)
+    sbar_keys = list(sbars.keys()) if sbars is not None else []
+    has_sbar = bool(sbar_keys) or (merged.point_scalars is not None or merged.tri_scalars is not None)
+    cbar_title = sbar_keys[0] if sbar_keys else merged.scalar_name
+
+    bg_rgba = (255, 255, 255, 255)
+    if getattr(plotter, "image_transparent_background", False):
+        bg_rgba = (255, 255, 255, 0)
+    elif hasattr(plotter, "background_color"):
+        br, bg_c, bb, ba = plotter.background_color.int_rgba
+        bg_rgba = (int(br), int(bg_c), int(bb), int(ba))
+
+    raw_title = getattr(plotter, "title", None)
+    clean_title = raw_title if raw_title and raw_title != "PyVista" else None
+
+    return PlotterScene(
+        surface=merged,
+        lut_rgba=lut_rgba,
+        clim=clim,
+        scalar_bar_title=cbar_title,
+        has_scalar_bar=has_sbar,
+        show_edges=show_edges,
+        title=clean_title,
+        background_rgba=bg_rgba,
+        scene_token=tuple(tokens),
     )

@@ -20,6 +20,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set(PVVEC_SOURCES
   src/contour.cpp
   src/pdf_writer.cpp
+  src/preview.cpp
   src/pvvec_api.cpp
   src/silhouette.cpp
   src/svg_writer.cpp

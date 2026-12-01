@@ -62,21 +62,15 @@ std::string xml_escape(const std::string &s) {
   return out;
 }
 
-std::string format_tick(double val, double span) {
-  char buf[64];
-  const double abs_max = std::max(std::abs(val), span);
-  if (abs_max >= 1.0e4 || (abs_max > 0.0 && span < 1.0e-3)) {
-    std::snprintf(buf, sizeof(buf), "%.2e", val);
-  } else if (span < 0.05) {
-    std::snprintf(buf, sizeof(buf), "%.4f", val);
-  } else if (span < 0.5) {
-    std::snprintf(buf, sizeof(buf), "%.3f", val);
-  } else if (span < 10.0) {
-    std::snprintf(buf, sizeof(buf), "%.2f", val);
-  } else {
-    std::snprintf(buf, sizeof(buf), "%.1f", val);
+const char *svg_font_css(int32_t family) {
+  switch (family) {
+    case PVVEC_FONT_SERIF:
+      return "Times New Roman, Times, Liberation Serif, serif";
+    case PVVEC_FONT_MONO:
+      return "DejaVu Sans Mono, Menlo, Courier New, monospace";
+    default:
+      return "Helvetica Neue, Arial, Helvetica, DejaVu Sans, sans-serif";
   }
-  return std::string(buf);
 }
 
 void append_rings_svg_d(std::string *out, const std::vector<Ring2D> &rings, size_t first,
@@ -209,6 +203,19 @@ std::string serialize_svg(const pvvec_result &res) {
     svg.append("\"/>\n");
   }
 
+  // Optional 3D studio-lighting translucent vector glazes.
+  for (const auto &sb : res.shade_bands) {
+    if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
+    const std::string col = hex_rgb(sb.rgba);
+    svg.append("    <path fill=\"");
+    svg.append(col);
+    svg.append("\" fill-opacity=\"");
+    append_num(&svg, static_cast<double>(sb.rgba[3]) / 255.0, 3);
+    svg.append("\" fill-rule=\"evenodd\" d=\"");
+    append_rings_svg_d(&svg, res.shade_rings, sb.first_ring, sb.ring_count, H_pt, dec);
+    svg.append("\"/>\n");
+  }
+
   // Optional iso-lines inside silhouette clip.
   const auto &isolines = res.polylines[PVVEC_LINE_ISOLINE];
   if (res.opts.draw_isolines != 0 && !isolines.empty()) {
@@ -268,6 +275,8 @@ std::string serialize_svg(const pvvec_result &res) {
     svg.append("\"/>\n");
   }
 
+  const char *font_css = svg_font_css(res.opts.font_family);
+
   // Optional scalar bar.
   if (res.layout.has_cbar && !res.bands.empty()) {
     const double x0 = res.layout.cbar_x0;
@@ -277,10 +286,11 @@ std::string serialize_svg(const pvvec_result &res) {
     const double cw = x1 - x0;
     const double ch = y1 - y0;
     const size_t nb = res.bands.size();
+    const CbarScale sc = compute_cbar_scale(res.clim_min, res.clim_max);
 
-    svg.append(
-        "  <g id=\"pvvec-scalar-bar\" font-family=\"DejaVu Sans, Arial, Helvetica, "
-        "sans-serif\">\n");
+    svg.append("  <g id=\"pvvec-scalar-bar\" font-family=\"");
+    svg.append(font_css);
+    svg.append("\">\n");
     for (size_t b = 0; b < nb; ++b) {
       const double by0 = y0 + (static_cast<double>(b) / static_cast<double>(nb)) * ch;
       const double by1 = y0 + (static_cast<double>(b + 1) / static_cast<double>(nb)) * ch;
@@ -308,7 +318,6 @@ std::string serialize_svg(const pvvec_result &res) {
     svg.append("\" fill=\"none\" stroke=\"#000000\" stroke-width=\"0.6\"/>\n");
 
     const int n_ticks = 5;
-    const double span = std::max(1e-12, res.clim_max - res.clim_min);
     for (int t = 0; t <= n_ticks; ++t) {
       const double frac = static_cast<double>(t) / static_cast<double>(n_ticks);
       const double ty = y0 + frac * ch;
@@ -328,16 +337,30 @@ std::string serialize_svg(const pvvec_result &res) {
       append_num(&svg, x1 + 5.0, 2);
       svg.append("\" y=\"");
       append_num(&svg, sy + 2.8, 2);
-      svg.append("\" font-size=\"8\" fill=\"#000000\">");
-      svg.append(xml_escape(format_tick(val, span)));
+      svg.append("\" font-size=\"8.2\" fill=\"#000000\">");
+      svg.append(xml_escape(format_scaled_tick(val, sc)));
       svg.append("</text>\n");
+    }
+
+    double header_y = H_pt - y1 - 10.5;
+    if (sc.exp10 != 0) {
+      svg.append("    <text x=\"");
+      append_num(&svg, x0, 2);
+      svg.append("\" y=\"");
+      append_num(&svg, header_y, 2);
+      svg.append(
+          "\" font-size=\"8\" fill=\"#000000\">\xC3\x97"
+          "10<tspan dy=\"-3.2\" font-size=\"6.2\">");
+      svg.append(std::to_string(sc.exp10));
+      svg.append("</tspan></text>\n");
+      header_y -= 11.5;
     }
 
     if (!res.cbar_title_str.empty()) {
       svg.append("    <text x=\"");
       append_num(&svg, x0, 2);
       svg.append("\" y=\"");
-      append_num(&svg, H_pt - y1 - 6.0, 2);
+      append_num(&svg, std::max(9.0, header_y), 2);
       svg.append("\" font-size=\"8.5\" font-weight=\"bold\" fill=\"#000000\">");
       svg.append(xml_escape(res.cbar_title_str));
       svg.append("</text>\n");
@@ -353,9 +376,9 @@ std::string serialize_svg(const pvvec_result &res) {
     append_num(&svg, tx, 2);
     svg.append("\" y=\"");
     append_num(&svg, std::max(13.0, ty_svg), 2);
-    svg.append(
-        "\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, Helvetica, sans-serif\" "
-        "font-size=\"11\" font-weight=\"bold\" fill=\"#000000\">");
+    svg.append("\" text-anchor=\"middle\" font-family=\"");
+    svg.append(font_css);
+    svg.append("\" font-size=\"11\" font-weight=\"bold\" fill=\"#000000\">");
     svg.append(xml_escape(res.title_str));
     svg.append("</text>\n");
   }

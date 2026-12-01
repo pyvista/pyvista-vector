@@ -390,6 +390,15 @@ class DirectedEdgeStitcher {
     }
   }
 
+  const std::unordered_map<std::pair<uint64_t, uint64_t>, int, PairHash> &edges() const {
+    return edges_;
+  }
+  const std::unordered_map<uint64_t, Pt2, U64Hash> &coords() const { return coords_; }
+  void update_coord(uint64_t k, Pt2 p) {
+    auto it = coords_.find(k);
+    if (it != coords_.end()) it->second = p;
+  }
+
  private:
   std::unordered_map<std::pair<uint64_t, uint64_t>, int, PairHash> edges_;
   std::unordered_map<uint64_t, Pt2, U64Hash> coords_;
@@ -406,6 +415,11 @@ class UndirectedSegmentChain {
     coords_.try_emplace(ka, pa);
     coords_.try_emplace(kb, pb);
     segs_.push_back({ka, kb});
+  }
+
+  void update_coord(uint64_t k, Pt2 p) {
+    auto it = coords_.find(k);
+    if (it != coords_.end()) it->second = p;
   }
 
   void extract_polylines(double simplify_tol_pt, std::vector<Polyline2D> *out_lines) {
@@ -480,6 +494,90 @@ class UndirectedSegmentChain {
   std::unordered_map<uint64_t, Pt2, U64Hash> coords_;
 };
 
+// Watertight Taubin (lambda/mu) zero-shrinkage fairing across a set of DirectedEdgeStitchers.
+// Smoothing only degree-2 shared boundary vertices while pinning triple junctions (degree != 2)
+// guarantees adjacent contour bands share 100% identical faired boundary arcs with zero gaps.
+void fair_stitcher_arrangement(std::vector<DirectedEdgeStitcher *> stitchers,
+                               UndirectedSegmentChain *chain, int passes = 2) {
+  std::vector<std::pair<uint64_t, uint64_t>> undirected;
+  std::unordered_map<uint64_t, Pt2, U64Hash> global_coords;
+
+  for (const DirectedEdgeStitcher *st : stitchers) {
+    for (const auto &kv : st->coords()) {
+      global_coords.try_emplace(kv.first, kv.second);
+    }
+    for (const auto &ekv : st->edges()) {
+      if (ekv.second <= 0) continue;
+      uint64_t a = ekv.first.first;
+      uint64_t b = ekv.first.second;
+      if (a == b) continue;
+      if (a > b) std::swap(a, b);
+      undirected.push_back({a, b});
+    }
+  }
+  if (undirected.empty()) return;
+
+  std::sort(undirected.begin(), undirected.end());
+  undirected.erase(std::unique(undirected.begin(), undirected.end()), undirected.end());
+
+  std::unordered_map<uint64_t, std::array<uint64_t, 2>, U64Hash> nbr2;
+  std::unordered_map<uint64_t, uint8_t, U64Hash> deg;
+  deg.reserve(global_coords.size());
+  nbr2.reserve(global_coords.size());
+
+  auto record = [&](uint64_t u, uint64_t v) {
+    uint8_t &d = deg[u];
+    if (d < 2) nbr2[u][d] = v;
+    if (d < 4) ++d;
+  };
+  for (const auto &e : undirected) {
+    record(e.first, e.second);
+    record(e.second, e.first);
+  }
+
+  std::vector<uint64_t> smooth_keys;
+  smooth_keys.reserve(deg.size());
+  for (const auto &kv : deg) {
+    if (kv.second == 2) smooth_keys.push_back(kv.first);
+  }
+  if (smooth_keys.empty()) return;
+  std::sort(smooth_keys.begin(), smooth_keys.end());
+
+  auto step = [&](double weight) {
+    std::vector<Pt2> next_pts(smooth_keys.size());
+    for (size_t i = 0; i < smooth_keys.size(); ++i) {
+      const uint64_t k = smooth_keys[i];
+      const Pt2 p = global_coords.at(k);
+      const auto &nb = nbr2.at(k);
+      const Pt2 p0 = global_coords.at(nb[0]);
+      const Pt2 p1 = global_coords.at(nb[1]);
+      const double lx = 0.5 * (p0.x + p1.x) - p.x;
+      const double ly = 0.5 * (p0.y + p1.y) - p.y;
+      next_pts[i] = {p.x + weight * lx, p.y + weight * ly};
+    }
+    for (size_t i = 0; i < smooth_keys.size(); ++i) {
+      global_coords[smooth_keys[i]] = next_pts[i];
+    }
+  };
+
+  constexpr double kLambda = 0.42;
+  constexpr double kMu = -0.44;
+  for (int p = 0; p < passes; ++p) {
+    step(kLambda);
+    step(kMu);
+  }
+
+  for (uint64_t k : smooth_keys) {
+    const Pt2 pt = global_coords.at(k);
+    for (DirectedEdgeStitcher *st : stitchers) {
+      st->update_coord(k, pt);
+    }
+    if (chain != nullptr) {
+      chain->update_coord(k, pt);
+    }
+  }
+}
+
 // Perturb value away from exact level hits so all crossings lie strictly inside triangle edges.
 double nudge_away_from_levels(double val, const std::vector<double> &levels, double eps) {
   for (size_t k = 1; k + 1 < levels.size(); ++k) {
@@ -495,9 +593,13 @@ double nudge_away_from_levels(double val, const std::vector<double> &levels, dou
 void extract_contours_and_isolines(const ZBufferOutput &zb, const ViewportLayout &lay,
                                    const pvvec_options &opts, double clim_min, double clim_max,
                                    std::vector<BandRecord> *bands, std::vector<Ring2D> *iso_rings,
+                                   std::vector<BandRecord> *shade_bands,
+                                   std::vector<Ring2D> *shade_rings,
                                    std::vector<Polyline2D> *isolines) {
   bands->clear();
   iso_rings->clear();
+  shade_bands->clear();
+  shade_rings->clear();
   isolines->clear();
 
   const int32_t n_bands = std::clamp(opts.n_bands, 2, 256);
@@ -666,6 +768,13 @@ void extract_contours_and_isolines(const ZBufferOutput &zb, const ViewportLayout
     }
   }
 
+  {
+    std::vector<DirectedEdgeStitcher *> st_ptrs(static_cast<size_t>(n_bands));
+    for (int32_t b = 0; b < n_bands; ++b)
+      st_ptrs[static_cast<size_t>(b)] = &stitchers[static_cast<size_t>(b)];
+    fair_stitcher_arrangement(st_ptrs, want_isolines ? &isoline_chain : nullptr, 2);
+  }
+
   const double tol = std::max(0.0, opts.simplify_tol_pt);
   for (int32_t b = 0; b < n_bands; ++b) {
     const uint32_t first = static_cast<uint32_t>(iso_rings->size());
@@ -676,6 +785,152 @@ void extract_contours_and_isolines(const ZBufferOutput &zb, const ViewportLayout
 
   if (want_isolines) {
     isoline_chain.extract_polylines(tol * 1.15, isolines);
+  }
+
+  // Optional pure-vector 3D studio-lighting glazes (disjoint shadow & highlight bands;
+  // flat 2D planes have near-zero lighting span and automatically emit 0 shade rings).
+  if (opts.shade_bands != 0 && opts.shade_strength > 0.01 &&
+      zb.light_field.size() == static_cast<size_t>(W) * static_cast<size_t>(H)) {
+    float lmin = 1.0e30f;
+    float lmax = -1.0e30f;
+    for (size_t i = 0; i < zb.light_field.size(); ++i) {
+      if (zb.flag[i] != 0xFFu && std::isfinite(zb.light_field[i])) {
+        lmin = std::min(lmin, zb.light_field[i]);
+        lmax = std::max(lmax, zb.light_field[i]);
+      }
+    }
+    if (lmax > lmin && (lmax - lmin) >= 0.05f) {
+      const double strength = std::clamp(opts.shade_strength, 0.0, 1.0);
+      // 6 lighting intervals across [0, 1]; interval 3 is the neutral un-tinted midtone.
+      const std::vector<double> l_clip = {-1.0e300, 0.25, 0.37, 0.48, 0.67, 0.81, +1.0e300};
+      const std::array<std::array<uint8_t, 4>, 6> l_rgba = {{
+          {0, 0, 0, static_cast<uint8_t>(std::round(255.0 * 0.46 * strength))},
+          {0, 0, 0, static_cast<uint8_t>(std::round(255.0 * 0.28 * strength))},
+          {0, 0, 0, static_cast<uint8_t>(std::round(255.0 * 0.13 * strength))},
+          {0, 0, 0, 0},
+          {255, 255, 255, static_cast<uint8_t>(std::round(255.0 * 0.18 * strength))},
+          {255, 255, 255, static_cast<uint8_t>(std::round(255.0 * 0.34 * strength))},
+      }};
+      constexpr int32_t kLightBands = 6;
+      std::vector<DirectedEdgeStitcher> l_stitchers(kLightBands);
+      constexpr double kLightEps = 1e-7;
+
+      auto process_ltri = [&](const TriVert &t0, const TriVert &t1, const TriVert &t2) {
+        const double vmin = std::min({t0.val, t1.val, t2.val});
+        const double vmax = std::max({t0.val, t1.val, t2.val});
+        int32_t b_lo = 0;
+        while (b_lo + 1 < kLightBands && l_clip[static_cast<size_t>(b_lo + 1)] < vmin) ++b_lo;
+        int32_t b_hi = kLightBands - 1;
+        while (b_hi > b_lo && l_clip[static_cast<size_t>(b_hi)] > vmax) --b_hi;
+
+        const std::vector<EdgeEndpoint> bp = {
+            {ClipVert{make_orig_key(t0.mv_id), t0.x, t0.y, t0.val, t0.mv_id}, t0, t0, true},
+            {ClipVert{make_orig_key(t1.mv_id), t1.x, t1.y, t1.val, t1.mv_id}, t1, t1, true},
+            {ClipVert{make_orig_key(t2.mv_id), t2.x, t2.y, t2.val, t2.mv_id}, t2, t2, true},
+        };
+        if (b_lo == b_hi) {
+          if (l_rgba[static_cast<size_t>(b_lo)][3] > 0) {
+            l_stitchers[static_cast<size_t>(b_lo)].add_polygon(bp);
+          }
+        } else {
+          for (int32_t b = b_lo; b <= b_hi; ++b) {
+            if (l_rgba[static_cast<size_t>(b)][3] == 0) continue;
+            std::vector<EdgeEndpoint> p = bp;
+            if (b > 0) {
+              p = clip_halfplane(p, l_clip[static_cast<size_t>(b)], static_cast<uint32_t>(b), true);
+            }
+            if (b + 1 < kLightBands && !p.empty()) {
+              p = clip_halfplane(p, l_clip[static_cast<size_t>(b + 1)],
+                                 static_cast<uint32_t>(b + 1), false);
+            }
+            if (p.size() >= 3) l_stitchers[static_cast<size_t>(b)].add_polygon(p);
+          }
+        }
+      };
+
+      for (int32_t j = 0; j < H - 1; ++j) {
+        for (int32_t i = 0; i < W - 1; ++i) {
+          const size_t i00 =
+              static_cast<size_t>(j) * static_cast<size_t>(W) + static_cast<size_t>(i);
+          const size_t i10 = i00 + 1;
+          const size_t i01 = i00 + static_cast<size_t>(W);
+          const size_t i11 = i01 + 1;
+          float f00 = zb.light_field[i00];
+          float f10 = zb.light_field[i10];
+          float f11 = zb.light_field[i11];
+          float f01 = zb.light_field[i01];
+          if (!std::isfinite(f00) || !std::isfinite(f10) || !std::isfinite(f11) ||
+              !std::isfinite(f01)) {
+            continue;
+          }
+          const float z00 = zb.zbuf[i00];
+          const float z10 = zb.zbuf[i10];
+          const float z11 = zb.zbuf[i11];
+          const float z01 = zb.zbuf[i01];
+          if (std::isfinite(z00) && std::isfinite(z10) && std::isfinite(z11) &&
+              std::isfinite(z01)) {
+            const float czmax = std::max({z00, z10, z11, z01});
+            const float czmin = std::min({z00, z10, z11, z01});
+            if (czmax - czmin > z_cliff_tol) {
+              float fv = f00;
+              if (z10 == czmax) fv = f10;
+              if (z11 == czmax) fv = f11;
+              if (z01 == czmax) fv = f01;
+              f00 = f10 = f11 = f01 = fv;
+            }
+          }
+          const double v00 = nudge_away_from_levels(static_cast<double>(f00), l_clip, kLightEps);
+          const double v10 = nudge_away_from_levels(static_cast<double>(f10), l_clip, kLightEps);
+          const double v11 = nudge_away_from_levels(static_cast<double>(f11), l_clip, kLightEps);
+          const double v01 = nudge_away_from_levels(static_cast<double>(f01), l_clip, kLightEps);
+          const double vc =
+              nudge_away_from_levels(0.25 * (v00 + v10 + v11 + v01), l_clip, kLightEps);
+
+          const double x0 = gx_to_pt(static_cast<double>(i) + 0.5);
+          const double x1 = gx_to_pt(static_cast<double>(i) + 1.5);
+          const double y0 = gy_to_pt(static_cast<double>(j) + 0.5);
+          const double y1 = gy_to_pt(static_cast<double>(j) + 1.5);
+          const double xc = 0.5 * (x0 + x1);
+          const double yc = 0.5 * (y0 + y1);
+
+          const TriVert c00{static_cast<uint32_t>(i00), x0, y0, v00};
+          const TriVert c10{static_cast<uint32_t>(i10), x1, y0, v10};
+          const TriVert c11{static_cast<uint32_t>(i11), x1, y1, v11};
+          const TriVert c01{static_cast<uint32_t>(i01), x0, y1, v01};
+          const TriVert cc{center_offset + static_cast<uint32_t>(j * (W - 1) + i), xc, yc, vc};
+
+          process_ltri(c00, c10, cc);
+          process_ltri(c10, c11, cc);
+          process_ltri(c11, c01, cc);
+          process_ltri(c01, c00, cc);
+        }
+      }
+
+      std::vector<DirectedEdgeStitcher *> ls_ptrs;
+      for (int32_t b = 0; b < kLightBands; ++b) {
+        if (l_rgba[static_cast<size_t>(b)][3] > 0) {
+          ls_ptrs.push_back(&l_stitchers[static_cast<size_t>(b)]);
+        }
+      }
+      fair_stitcher_arrangement(ls_ptrs, nullptr, 2);
+
+      const double shade_tol = std::max(0.32, tol * 1.4);
+      for (int32_t b = 0; b < kLightBands; ++b) {
+        if (l_rgba[static_cast<size_t>(b)][3] == 0) continue;
+        const uint32_t first = static_cast<uint32_t>(shade_rings->size());
+        l_stitchers[static_cast<size_t>(b)].extract_rings(shade_tol, shade_rings);
+        const uint32_t cnt = static_cast<uint32_t>(shade_rings->size()) - first;
+        if (cnt > 0) {
+          BandRecord rec;
+          rec.level_lo = std::max(0.0, l_clip[static_cast<size_t>(b)]);
+          rec.level_hi = std::min(1.0, l_clip[static_cast<size_t>(b + 1)]);
+          rec.rgba = l_rgba[static_cast<size_t>(b)];
+          rec.first_ring = first;
+          rec.ring_count = cnt;
+          shade_bands->push_back(rec);
+        }
+      }
+    }
   }
 }
 
@@ -780,6 +1035,7 @@ void extract_occupancy_rings(const std::vector<float> &occ, int32_t W, int32_t H
     }
   }
 
+  fair_stitcher_arrangement({&stitcher}, nullptr, 2);
   stitcher.extract_rings(std::max(0.0, simplify_tol_pt), rings);
 }
 

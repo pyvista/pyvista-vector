@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -59,43 +58,46 @@ def main() -> None:
             "turbo",
             14,
             (1.2, -1.4, 1.1),
-            False,
+            True,
             "Mount St. Helens (Pure C++ Vector)",
         ),
         ("example_notch_stress", notch, None, "jet", 11, "xy", False, "FEA Notch Stress (Pure C++ Vector)"),
         ("example_dragon", dragon, "Elevation", "plasma", 12, "xy", True, "Stanford Dragon (871k Tris -> Pure Vector)"),
-        ("example_gears", gears, "Radius", "viridis", 11, "iso", False, "Involute Gears (Crease + Silhouette Vector)"),
+        ("example_gears", gears, "Radius", "viridis", 11, "iso", True, "Involute Gears (Crease + Silhouette Vector)"),
     ]
 
-    for slug, ds, scal, cmap_name, nb, cam, shade, title in standalone_specs:
-        g = pvvec.render(
-            ds,
-            scalars=scal,
-            cmap=cmap_name,
-            n_bands=nb,
-            camera_position=cam,
-            shade_bands=shade,
-            grid_size=(800, 600),
-            width_pt=520.0,
-            height_pt=390.0,
-            title=title,
-        )
-        svg_file = g.save(IMG_DIR / f"{slug}.svg")
-        pdf_file = g.save(ROOT / "build" / f"{slug}.pdf")
-        _pdf_to_png(pdf_file, IMG_DIR / f"{slug}.png")
-        print(f"  wrote {svg_file.name} ({svg_file.stat().st_size / 1024:.1f} KB)")
+    with tempfile.TemporaryDirectory() as tmp_standalone:
+        t_standalone = Path(tmp_standalone)
+        for slug, ds, scal, cmap_name, nb, cam, shade, title in standalone_specs:
+            g = pvvec.render(
+                ds,
+                preset="paper",
+                scalars=scal,
+                cmap=cmap_name,
+                n_bands=nb,
+                camera_position=cam,
+                shade_bands=shade,
+                grid_size=(800, 600),
+                width_pt=520.0,
+                height_pt=390.0,
+                title=title,
+            )
+            svg_file = g.save(IMG_DIR / f"{slug}.svg")
+            pdf_file = g.save(t_standalone / f"{slug}.pdf")
+            _pdf_to_png(pdf_file, t_standalone / f"{slug}.png")
+            print(f"  wrote {svg_file.name} ({svg_file.stat().st_size / 1024:.1f} KB)")
 
     # 2. Six-panel PyVista Examples Vector Showcase Figure
     panel_specs = [
-        ("Mount St. Helens (254k tris)", st_helens, "Elevation", "turbo", (1.2, -1.4, 1.1), False, "m"),
+        ("Mount St. Helens (254k tris)", st_helens, "Elevation", "turbo", (1.2, -1.4, 1.1), True, "m"),
         ("FEA Notch Stress", notch, None, "jet", "xy", False, "MPa"),
         ("Stanford Dragon (871k tris)", dragon, "Elevation", "plasma", "xy", True, "y"),
-        ("Involute Gears", gears, "Radius", "viridis", "iso", False, "r"),
+        ("Involute Gears", gears, "Radius", "viridis", "iso", True, "r"),
         ("Stanford Bunny (69k tris)", bunny, "Height", "cividis", "xy", True, "y"),
-        ("Hex Beam (UnstructuredGrid)", hexbeam, None, "coolwarm", "iso", False, "id"),
+        ("Hex Beam (UnstructuredGrid)", hexbeam, None, "coolwarm", "iso", True, "id"),
     ]
 
-    plt.rcParams.update({"font.family": "sans-serif", "pdf.fonttype": 42})
+    plt.rcParams.update({"font.family": "serif", "pdf.fonttype": 42})
     fig, axes = plt.subplots(2, 3, figsize=(11.4, 7.0), dpi=180)
     for ax, (lbl, ds, scal, cmap_name, cam, shade, unit_lbl) in zip(axes.ravel(), panel_specs, strict=True):
         mappable = pvvec.add_to_axes(
@@ -114,16 +116,55 @@ def main() -> None:
         cb.set_label(unit_lbl, fontsize=8.0)
 
     fig.suptitle(
-        "pyvista-vector: Pure-Vector 2D Contours from 3D PyVista Example Datasets",
+        "pyvista-vector: Studio-Shaded Pure-Vector Contours from 3D PyVista Example Datasets",
         fontsize=12.5,
         fontweight="bold",
         y=0.98,
     )
     fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.95))
     fig.savefig(IMG_DIR / "gallery_showcase.png", dpi=200)
-    fig.savefig(ROOT / "build" / "gallery_showcase.pdf")
     plt.close(fig)
     print(f"  wrote gallery_showcase.png ({(IMG_DIR / 'gallery_showcase.png').stat().st_size / 1024:.1f} KB)")
+
+    # 2b. Real-Time Live Vectorized Plotter Mode Showcase (pvvec.enable_vector_mode + pl.vector)
+    with pvvec.vector_mode(theme="vector_paper", n_bands=12):
+        pl_live = pv.Plotter(off_screen=True, window_size=(760, 570))
+        pl_live.add_mesh(gears, scalars="Radius", cmap="viridis", scalar_bar_args={"title": "r (mm)"})
+        pl_live.view_isometric()
+        shot_vec_iso = pl_live.screenshot(return_img=True).copy()
+
+        pl_live.camera.azimuth = 55.0
+        pl_live.camera.elevation = 15.0
+        pl_live.render()
+        shot_vec_orbit = pl_live.screenshot(return_img=True).copy()
+
+        pl_live.vector.toggle()
+        shot_raw_gl = pl_live.screenshot(return_img=True).copy()
+        pl_live.close()
+
+    fig_live, axes_live = plt.subplots(1, 3, figsize=(11.6, 3.6), dpi=180)
+    for ax_l, img_l, ttl_l in (
+        (axes_live[0], shot_raw_gl, "Standard OpenGL Plotter (toggle off)"),
+        (axes_live[1], shot_vec_iso, "Live Vectorized Mode (Isometric)"),
+        (axes_live[2], shot_vec_orbit, "Live Vectorized Mode (Orbited +55 deg)"),
+    ):
+        ax_l.imshow(img_l)
+        ax_l.set_title(ttl_l, fontsize=9.8, fontweight="bold", pad=5)
+        ax_l.set_xticks([])
+        ax_l.set_yticks([])
+        for spine in ax_l.spines.values():
+            spine.set_edgecolor("#cccccc")
+            spine.set_linewidth(0.8)
+    fig_live.suptitle(
+        "Real-Time Interactive Vectorized Mode Inside pyvista.Plotter (pvvec.enable_vector_mode)",
+        fontsize=11.5,
+        fontweight="bold",
+        y=0.98,
+    )
+    fig_live.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
+    fig_live.savefig(IMG_DIR / "live_vector_mode_showcase.png", dpi=200)
+    plt.close(fig_live)
+    print("  wrote live_vector_mode_showcase.png")
 
     # 3. Benchmark pyvista-vector vs VTK GL2PS across example datasets
     bench_cases = [
@@ -195,8 +236,6 @@ def main() -> None:
                 f"Per-Tri Vector: {tri_soup_kb:8.1f} KB ({tri_soup_kb / max(pv_kb, 0.1):5.1f}x) | "
                 f"VTK GL2PS: {gl_kb:6.1f} KB (raster={gl_has_raster})"
             )
-
-    (ROOT / "build" / "benchmark_results.json").write_text(json.dumps(rows, indent=2))
 
     # Plot benchmark comparison chart (Vector File Size & O(n_bands) Scaling)
     fig, (ax_sz, ax_tm) = plt.subplots(1, 2, figsize=(10.6, 4.2), dpi=180)

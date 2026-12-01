@@ -7,6 +7,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <string>
 #include <vector>
@@ -118,11 +119,13 @@ struct ZBufferOutput {
   std::vector<float> zbuf;          // (H * W) frontmost cz (-inf on background)
   std::vector<float> scalar_raw;    // (H * W) frontmost scalar (NaN on background/inactive)
   std::vector<float> scalar_field;  // (H * W) halo-extrapolated + smoothed scalar
+  std::vector<float> light_field;   // (H * W) smoothed studio lighting in [0, 1] (NaN on bg)
   std::vector<uint8_t> flag;        // (H * W) 0xFF = bg, 0 = inactive mesh, 1 = active mesh
   std::vector<int32_t> tri_id;      // (H * W) frontmost triangle index (-1 on bg)
 
   int32_t W2 = 0;
   int32_t H2 = 0;
+  std::vector<float> zbuf_ssaa;   // (H2 * W2) 2x supersampled frontmost cz (-inf on bg)
   std::vector<float> occ_ssaa;    // (H2 * W2) 2x supersampled mesh occupancy (0 or 1)
   std::vector<float> inact_ssaa;  // (H2 * W2) 2x supersampled inactive-region occupancy
 
@@ -425,6 +428,22 @@ inline pvvec_status build_camera(const pvvec_mesh_view &mesh, const pvvec_option
   const double plot_w = std::max(1.0, lay.plot_x1 - lay.plot_x0);
   const double plot_h = std::max(1.0, lay.plot_y1 - lay.plot_y0);
   const double box_aspect = plot_w / plot_h;
+
+  // Negative pad_fraction locks directly to the explicit camera frustum around `focal`
+  // so interactive camera pan, zoom, and perspective FOV match VTK 1:1.
+  if (opts.auto_camera == 0 && opts.pad_fraction < 0.0) {
+    const double hh =
+        cam->perspective ? 1.0
+                         : ((opts.ortho_half_height > 0.0) ? opts.ortho_half_height
+                                                           : std::max(1e-9, 0.5 * (cymax - cymin)));
+    const double hw = hh * box_aspect;
+    cam->xmin = -hw;
+    cam->xmax = +hw;
+    cam->ymin = -hh;
+    cam->ymax = +hh;
+    return PVVEC_OK;
+  }
+
   const double pad = std::max(0.0, opts.pad_fraction);
 
   const double mid_x = 0.5 * (cxmin + cxmax);
@@ -450,6 +469,41 @@ inline pvvec_status build_camera(const pvvec_mesh_view &mesh, const pvvec_option
   return PVVEC_OK;
 }
 
+struct CbarScale {
+  int exp10 = 0;
+  double inv_scale = 1.0;
+  int decimals = 2;
+};
+
+inline CbarScale compute_cbar_scale(double clim_min, double clim_max) {
+  CbarScale sc;
+  const double max_abs = std::max(std::abs(clim_min), std::abs(clim_max));
+  const double span = std::max(1e-30, std::abs(clim_max - clim_min));
+  if (max_abs >= 1.0e4 || (max_abs > 0.0 && max_abs < 1.0e-2)) {
+    sc.exp10 = static_cast<int>(std::floor(std::log10(max_abs)));
+    sc.inv_scale = std::pow(10.0, -static_cast<double>(sc.exp10));
+    const double scaled_span = span * sc.inv_scale;
+    sc.decimals = (scaled_span < 0.25) ? 3 : 2;
+  } else if (span < 0.05) {
+    sc.decimals = 4;
+  } else if (span < 0.5) {
+    sc.decimals = 3;
+  } else if (span < 10.0) {
+    sc.decimals = 2;
+  } else {
+    sc.decimals = 1;
+  }
+  return sc;
+}
+
+inline std::string format_scaled_tick(double val, const CbarScale &sc) {
+  double v = val * sc.inv_scale;
+  if (std::abs(v) < 0.5 * std::pow(10.0, -static_cast<double>(sc.decimals))) v = 0.0;
+  char buf[64];
+  std::snprintf(buf, sizeof(buf), "%.*f", sc.decimals, v);
+  return std::string(buf);
+}
+
 // Forward declarations of internal pipeline stages.
 pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &opts,
                              const CameraTransform &cam, int32_t W, int32_t H, ZBufferOutput *out);
@@ -457,6 +511,8 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
 void extract_contours_and_isolines(const ZBufferOutput &zb, const ViewportLayout &lay,
                                    const pvvec_options &opts, double clim_min, double clim_max,
                                    std::vector<BandRecord> *bands, std::vector<Ring2D> *iso_rings,
+                                   std::vector<BandRecord> *shade_bands,
+                                   std::vector<Ring2D> *shade_rings,
                                    std::vector<Polyline2D> *isolines);
 
 void extract_occupancy_rings(const std::vector<float> &occ, int32_t W, int32_t H,
@@ -472,6 +528,8 @@ void extract_silhouettes_and_features(
 
 std::string serialize_svg(const pvvec_result &res);
 std::vector<uint8_t> serialize_pdf(const pvvec_result &res);
+pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, int32_t height_px,
+                                    int32_t flip_y, int32_t n_threads, uint8_t *rgba_out);
 
 }  // namespace pvvec
 
@@ -485,6 +543,8 @@ struct pvvec_result {
 
   std::vector<pvvec::BandRecord> bands;
   std::vector<pvvec::Ring2D> iso_rings;
+  std::vector<pvvec::BandRecord> shade_bands;
+  std::vector<pvvec::Ring2D> shade_rings;
   std::vector<pvvec::Ring2D> inactive_rings;
   std::vector<pvvec::Ring2D> silhouette_rings;
   std::array<std::vector<pvvec::Polyline2D>, 5> polylines;

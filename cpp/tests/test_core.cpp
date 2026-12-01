@@ -130,8 +130,29 @@ void test_render_svg_pdf_and_determinism() {
   CHECK(pvvec_result_summary(r1, &sum) == PVVEC_OK);
   CHECK(sum.n_bands == 11u);
   CHECK(sum.n_iso_rings > 0u);
+  CHECK(sum.n_shade_bands > 0u);
+  CHECK(sum.n_shade_rings > 0u);
   CHECK(sum.n_inactive_rings > 0u);
   CHECK(sum.n_silhouette_rings > 0u);
+
+  for (uint32_t sb = 0; sb < sum.n_shade_bands; ++sb) {
+    pvvec_band_info sbi{};
+    CHECK(pvvec_result_shade_band_info(r1, sb, &sbi) == PVVEC_OK);
+    CHECK(sbi.ring_count > 0u);
+    CHECK(sbi.rgba[3] > 0u);
+  }
+  for (uint32_t sr = 0; sr < sum.n_shade_rings; ++sr) {
+    const double *xy = nullptr;
+    uint32_t nv = 0;
+    CHECK(pvvec_result_shade_ring(r1, sr, &xy, &nv) == PVVEC_OK);
+    CHECK(xy != nullptr && nv >= 3u);
+  }
+
+  std::vector<uint8_t> rgba_1(320 * 240 * 4, 0u);
+  std::vector<uint8_t> rgba_4(320 * 240 * 4, 0u);
+  CHECK(pvvec_result_render_rgba(r1, 320, 240, 0, 1, rgba_1.data()) == PVVEC_OK);
+  CHECK(pvvec_result_render_rgba(r1, 320, 240, 0, 4, rgba_4.data()) == PVVEC_OK);
+  CHECK(rgba_1 == rgba_4);
 
   for (uint32_t i = 0; i < sum.n_iso_rings; ++i) {
     const double *xy = nullptr;
@@ -170,6 +191,7 @@ void test_perspective_and_custom_cmap() {
   opts.cmap = PVVEC_CMAP_CUSTOM;
   opts.custom_rgba = custom;
   opts.draw_mesh_edges = 1;
+  opts.font_family = PVVEC_FONT_SERIF;
 
   pvvec_result *res = nullptr;
   CHECK(pvvec_render(&mv, &opts, &res) == PVVEC_OK);

@@ -89,13 +89,63 @@ Quick Start
     pvvec.save_pdf(
         st_helens,
         "st_helens.pdf",
+        preset="paper",
         scalars="Elevation",
         cmap="turbo",
         n_bands=14,
         camera_position=(1.2, -1.4, 1.1),
         title="Mount St. Helens",
     )
-    pvvec.save_svg(st_helens, "st_helens.svg", scalars="Elevation", cmap="turbo", n_bands=14)
+    # Or directly through PyVista's registered writer dispatch:
+    st_helens.save("st_helens.svg", scalars="Elevation", cmap="turbo", n_bands=14)
+
+
+Real-Time Vectorized Plotter Mode
+---------------------------------
+
+``pyvista-vector`` integrates with PyVista 0.48+'s plugin registries
+(``pyvista.plotter_components``, ``pyvista.accessors``,
+``pyvista.interactor_styles``, ``pyvista.themes``, ``pyvista.jupyter_backends``,
+and ``pyvista.writers``) so you can preview the **exact publication vector
+output in real time** inside any interactive ``pyvista.Plotter`` as you orbit,
+pan, zoom, and tune contour bands:
+
+.. figure:: doc/images/live_vector_mode_showcase.png
+   :alt: Real-Time Interactive Vectorized Mode Inside pyvista.Plotter
+
+   Live WYSIWYG vectorized mode running directly inside ``pyvista.Plotter``,
+   with instant ``m``-key A/B toggling against standard OpenGL.
+
+.. code-block:: python
+
+    import pyvista as pv
+    from pyvista import examples
+    import pyvista_vector as pvvec
+
+    # Enable globally across all Plotter() and mesh.plot() calls:
+    pvvec.enable_vector_mode(theme="vector_paper", n_bands=12)
+
+    pl = pv.Plotter()
+    pl.add_mesh(examples.download_gears(), cmap="viridis")
+    pl.show()  # Orbit/pan/zoom live in WYSIWYG vector mode!
+
+    # Export the exact framed camera view to publication PDF or SVG:
+    pl.vector.save_pdf("gears_paper_figure.pdf")
+
+    # Or enable selectively per Plotter via the registered .vector component:
+    pl2 = pv.Plotter()
+    pl2.add_mesh(examples.download_bunny(), cmap="cividis")
+    pl2.vector.enable(preset="paper", n_bands=11)
+    pl2.show()
+
+Interactive hotkeys inside ``pl.show()``:
+
+* ``m`` — Toggle live vectorized overlay ON / OFF (instant OpenGL A/B comparison)
+* ``[`` / ``]`` — Decrease / increase discrete ``n_bands`` live
+* ``l`` — Toggle pure-vector 3D studio-lighting glazes ON / OFF
+* ``i`` — Toggle contour isolines ON / OFF
+* ``k`` — Toggle sharp dihedral CAD creases ON / OFF
+* ``E`` — Export ``pyvista_vector_figure.pdf`` and ``.svg`` of the exact view
 
 .. figure:: doc/images/example_st_helens.svg
    :alt: Mount St. Helens pure-vector SVG

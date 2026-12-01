@@ -36,12 +36,12 @@ def test_polydata_svg_and_pdf_structure(tmp_path: Path) -> None:
     svg_str = graphic._repr_svg_()
     root = ET.fromstring(svg_str)  # noqa: S314
     assert root.tag.endswith("svg")
-    # Number of filled band paths inside #pvvec-contours is bounded by n_bands (+1 optional isoline path).
+    # Number of paths inside #pvvec-contours is bounded by n_bands + n_shade_bands + 1 isoline path.
     ns = {"svg": "http://www.w3.org/2000/svg"}
     contour_group = root.find(".//svg:g[@id='pvvec-contours']", ns)
     assert contour_group is not None
     paths = contour_group.findall("svg:path", ns)
-    assert 2 <= len(paths) <= 12
+    assert 2 <= len(paths) <= 11 + graphic.summary.n_shade_bands + 1
 
     svg_file = pvvec.save_vector(mesh, tmp_path / "torus.svg", scalars="wave", cmap="jet", n_bands=9)
     pdf_file = pvvec.save_vector(mesh, tmp_path / "torus.pdf", scalars="wave", cmap="jet", n_bands=9)

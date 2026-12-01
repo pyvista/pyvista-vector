@@ -95,10 +95,18 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
 
   out->zbuf.assign(npix, -std::numeric_limits<float>::infinity());
   out->scalar_raw.assign(npix, std::numeric_limits<float>::quiet_NaN());
+  out->light_field.clear();
   out->flag.assign(npix, 0xFFu);
   out->tri_id.assign(npix, -1);
+  out->zbuf_ssaa.assign(npix2, -std::numeric_limits<float>::infinity());
   out->occ_ssaa.assign(npix2, 0.0f);
   out->inact_ssaa.assign(npix2, 0.0f);
+
+  const bool want_shade = (opts.shade_bands != 0 && opts.shade_strength > 0.01);
+  std::vector<float> light_raw;
+  if (want_shade) {
+    light_raw.assign(npix, std::numeric_limits<float>::quiet_NaN());
+  }
 
   out->cam_xyz.resize(mesh.n_points * 3);
   out->pt_valid.assign(mesh.n_points, 0u);
@@ -118,7 +126,15 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
   out->tri_normals.resize(mesh.n_triangles);
   out->tri_front.assign(mesh.n_triangles, 0u);
 
-  const Vec3 light_dir = normalized({0.35, 0.45, 0.82});
+  const Vec3 key_light = normalized({-0.38, 0.48, 0.79});
+  const Vec3 fill_light = normalized({0.46, -0.28, 0.84});
+  const double cos_crease =
+      std::cos(std::clamp(opts.crease_angle_deg, 1.0, 179.0) * (3.14159265358979323846 / 180.0));
+
+  std::vector<Vec3> vert_normals;
+  if (want_shade) {
+    vert_normals.assign(mesh.n_points, {0.0, 0.0, 0.0});
+  }
 
   for (uint64_t t = 0; t < mesh.n_triangles; ++t) {
     const int32_t i0 = mesh.triangles[3 * t + 0];
@@ -133,8 +149,9 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
     const Vec3 p0 = {mesh.points[3 * i0 + 0], mesh.points[3 * i0 + 1], mesh.points[3 * i0 + 2]};
     const Vec3 p1 = {mesh.points[3 * i1 + 0], mesh.points[3 * i1 + 1], mesh.points[3 * i1 + 2]};
     const Vec3 p2 = {mesh.points[3 * i2 + 0], mesh.points[3 * i2 + 1], mesh.points[3 * i2 + 2]};
+    const Vec3 cross_n = cross(p1 - p0, p2 - p0);
     bool ok = false;
-    const Vec3 nw = normalized(cross(p1 - p0, p2 - p0), &ok);
+    const Vec3 nw = normalized(cross_n, &ok);
     if (!ok) continue;
 
     // Camera-space normal components: right, up, -forward (toward viewer).
@@ -147,7 +164,34 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
     if (signed_2d > 0.0) {
       out->tri_front[t] = 1u;
     }
+    if (want_shade) {
+      const double area_w = norm(cross_n);
+      Vec3 n_vis = nc;
+      if (opts.cull_backfaces == 0 && n_vis.z < 0.0) n_vis = n_vis * -1.0;
+      const Vec3 wn = n_vis * area_w;
+      vert_normals[static_cast<size_t>(i0)] = vert_normals[static_cast<size_t>(i0)] + wn;
+      vert_normals[static_cast<size_t>(i1)] = vert_normals[static_cast<size_t>(i1)] + wn;
+      vert_normals[static_cast<size_t>(i2)] = vert_normals[static_cast<size_t>(i2)] + wn;
+    }
   }
+
+  if (want_shade) {
+    for (uint64_t i = 0; i < mesh.n_points; ++i) {
+      vert_normals[i] = normalized(vert_normals[i]);
+    }
+  }
+
+  auto eval_studio_light = [&](const Vec3 &n_in) -> double {
+    Vec3 n = n_in;
+    if (opts.cull_backfaces == 0 && n.z < 0.0) n = n * -1.0;
+    const double k = std::max(0.0, dot(n, key_light));
+    const double f = std::max(0.0, dot(n, fill_light));
+    const double head = std::max(0.0, n.z);
+    // Studio key + soft fill + gentle specular highlight on key-facing ridges.
+    const Vec3 half_vec = normalized(key_light + Vec3{0.0, 0.0, 1.0});
+    const double spec = std::pow(std::max(0.0, dot(n, half_vec)), 12.0);
+    return std::clamp(0.12 + 0.56 * k + 0.18 * f + 0.10 * head + 0.14 * spec, 0.0, 1.0);
+  };
 
   const double sx = static_cast<double>(W) / (cam.xmax - cam.xmin);
   const double sy = static_cast<double>(H) / (cam.ymax - cam.ymin);
@@ -206,13 +250,19 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
             s0 = s1 = s2 = mesh.tri_scalars[t];
           }
 
-          double shade_mul = 1.0;
-          if (opts.shade_bands != 0) {
-            Vec3 nc = out->tri_normals[t];
-            if (nc.z < 0.0) nc = nc * -1.0;
-            const double lambert = std::max(0.0, dot(nc, light_dir));
-            const double strength = std::clamp(opts.shade_strength, 0.0, 1.0);
-            shade_mul = (1.0 - 0.35 * strength) + 0.35 * strength * lambert;
+          double l0 = 0.5;
+          double l1 = 0.5;
+          double l2 = 0.5;
+          if (want_shade) {
+            Vec3 nf = out->tri_normals[t];
+            if (opts.cull_backfaces == 0 && nf.z < 0.0) nf = nf * -1.0;
+            auto pick_n = [&](int32_t vi) -> const Vec3 & {
+              const Vec3 &vn = vert_normals[static_cast<size_t>(vi)];
+              return (dot(nf, vn) >= cos_crease) ? vn : nf;
+            };
+            l0 = eval_studio_light(pick_n(i0));
+            l1 = eval_studio_light(pick_n(i1));
+            l2 = eval_studio_light(pick_n(i2));
           }
 
           for (int32_t py = iy0; py <= iy1; ++py) {
@@ -231,8 +281,11 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
                 out->zbuf[idx] = z;
                 out->flag[idx] = mask_val;
                 out->tri_id[idx] = static_cast<int32_t>(t);
+                if (want_shade) {
+                  light_raw[idx] = static_cast<float>(w0 * l0 + w1 * l1 + w2 * l2);
+                }
                 if (mask_val != 0) {
-                  const double sval = (w0 * s0 + w1 * s1 + w2 * s2) * shade_mul;
+                  const double sval = w0 * s0 + w1 * s1 + w2 * s2;
                   out->scalar_raw[idx] = std::isfinite(sval)
                                              ? static_cast<float>(sval)
                                              : std::numeric_limits<float>::quiet_NaN();
@@ -279,6 +332,10 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
             if (w0 < -1e-7 || w1 < -1e-7 || w2 < -1e-7) continue;
             const size_t idx2 =
                 static_cast<size_t>(py) * static_cast<size_t>(out->W2) + static_cast<size_t>(px);
+            const float z2_px = static_cast<float>(w0 * z0 + w1 * z1 + w2 * z2);
+            if (z2_px > out->zbuf_ssaa[idx2]) {
+              out->zbuf_ssaa[idx2] = z2_px;
+            }
             out->occ_ssaa[idx2] = 1.0f;
             if (is_inact) out->inact_ssaa[idx2] = 1.0f;
           }
@@ -361,41 +418,57 @@ pvvec_status rasterize_scene(const pvvec_mesh_view &mesh, const pvvec_options &o
   const float z_jump_tol = std::max(1e-4f, 0.045f * (zmax - zmin));
   gaussian_blur_masked(&out->scalar_field, valid, out->zbuf, z_jump_tol, W, H, opts.smooth_sigma);
 
-  const int32_t halo_iters = std::clamp(opts.halo_cells, 1, 12);
-  std::vector<float> next_field = out->scalar_field;
-  std::vector<uint8_t> next_valid = valid;
-  for (int32_t it = 0; it < halo_iters; ++it) {
-    for (int32_t y = 0; y < H; ++y) {
-      for (int32_t x = 0; x < W; ++x) {
-        const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(W) + static_cast<size_t>(x);
-        if (valid[idx]) continue;
-        double acc = 0.0;
-        int cnt = 0;
-        for (int32_t dy = -1; dy <= 1; ++dy) {
-          const int32_t yy = y + dy;
-          if (yy < 0 || yy >= H) continue;
-          for (int32_t dx = -1; dx <= 1; ++dx) {
-            if (dx == 0 && dy == 0) continue;
-            const int32_t xx = x + dx;
-            if (xx < 0 || xx >= W) continue;
-            const size_t nidx =
-                static_cast<size_t>(yy) * static_cast<size_t>(W) + static_cast<size_t>(xx);
-            if (valid[nidx] && std::isfinite(out->scalar_field[nidx])) {
-              acc += static_cast<double>(out->scalar_field[nidx]);
-              ++cnt;
+  auto extrapolate_halo = [&](std::vector<float> *fld, std::vector<uint8_t> vmask, int32_t iters) {
+    std::vector<float> nxt = *fld;
+    std::vector<uint8_t> nxt_v = vmask;
+    for (int32_t it = 0; it < iters; ++it) {
+      for (int32_t y = 0; y < H; ++y) {
+        for (int32_t x = 0; x < W; ++x) {
+          const size_t idx =
+              static_cast<size_t>(y) * static_cast<size_t>(W) + static_cast<size_t>(x);
+          if (vmask[idx]) continue;
+          double acc = 0.0;
+          int cnt = 0;
+          for (int32_t dy = -1; dy <= 1; ++dy) {
+            const int32_t yy = y + dy;
+            if (yy < 0 || yy >= H) continue;
+            for (int32_t dx = -1; dx <= 1; ++dx) {
+              if (dx == 0 && dy == 0) continue;
+              const int32_t xx = x + dx;
+              if (xx < 0 || xx >= W) continue;
+              const size_t nidx =
+                  static_cast<size_t>(yy) * static_cast<size_t>(W) + static_cast<size_t>(xx);
+              if (vmask[nidx] && std::isfinite((*fld)[nidx])) {
+                acc += static_cast<double>((*fld)[nidx]);
+                ++cnt;
+              }
             }
           }
-        }
-        if (cnt > 0) {
-          next_field[idx] = static_cast<float>(acc / static_cast<double>(cnt));
-          next_valid[idx] = 1u;
+          if (cnt > 0) {
+            nxt[idx] = static_cast<float>(acc / static_cast<double>(cnt));
+            nxt_v[idx] = 1u;
+          }
         }
       }
+      fld->swap(nxt);
+      vmask.swap(nxt_v);
+      nxt = *fld;
+      nxt_v = vmask;
     }
-    out->scalar_field.swap(next_field);
-    valid.swap(next_valid);
-    next_field = out->scalar_field;
-    next_valid = valid;
+  };
+
+  const int32_t halo_iters = std::clamp(opts.halo_cells, 1, 12);
+  extrapolate_halo(&out->scalar_field, valid, halo_iters);
+
+  if (want_shade) {
+    out->light_field = std::move(light_raw);
+    std::vector<uint8_t> lvalid(npix, 0u);
+    for (size_t i = 0; i < npix; ++i) {
+      if (out->flag[i] != 0xFFu && std::isfinite(out->light_field[i])) lvalid[i] = 1u;
+    }
+    gaussian_blur_masked(&out->light_field, lvalid, out->zbuf, z_jump_tol, W, H,
+                         std::max(0.85, opts.smooth_sigma));
+    extrapolate_halo(&out->light_field, std::move(lvalid), halo_iters);
   }
 
   return PVVEC_OK;

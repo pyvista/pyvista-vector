@@ -49,6 +49,9 @@ __all__ = [
     "CMAP_RDBU",
     "CMAP_TURBO",
     "CMAP_VIRIDIS",
+    "FONT_MONO",
+    "FONT_SANS",
+    "FONT_SERIF",
     "LINE_CREASE",
     "LINE_ISOLINE",
     "LINE_MESH_EDGE",
@@ -67,7 +70,7 @@ __all__ = [
     "library_path",
 ]
 
-ABI_VERSION = 1
+ABI_VERSION = 2
 """ABI version spoken by this binding; compared for exact equality."""
 
 THREADS_AUTO = -2
@@ -86,6 +89,10 @@ CMAP_CUSTOM = 100
 
 PROJ_ORTHOGRAPHIC = 0
 PROJ_PERSPECTIVE = 1
+
+FONT_SANS = 0
+FONT_SERIF = 1
+FONT_MONO = 2
 
 LINE_ISOLINE = 0
 LINE_SILHOUETTE = 1
@@ -185,6 +192,7 @@ class Options(Structure):
         ("draw_scalar_bar", c_int32),
         ("scalar_bar_title", c_char_p),
         ("title", c_char_p),
+        ("font_family", c_int32),
         ("decimals", c_int32),
     )
 
@@ -198,6 +206,8 @@ class _SummaryStruct(Structure):
         ("plot_bounds", c_double * 4),
         ("n_bands", c_uint32),
         ("n_iso_rings", c_uint32),
+        ("n_shade_bands", c_uint32),
+        ("n_shade_rings", c_uint32),
         ("n_inactive_rings", c_uint32),
         ("n_silhouette_rings", c_uint32),
         ("n_polylines", c_uint32 * 5),
@@ -227,6 +237,8 @@ class CoreSummary:
     plot_bounds: tuple[float, float, float, float]
     n_bands: int
     n_iso_rings: int
+    n_shade_bands: int
+    n_shade_rings: int
     n_inactive_rings: int
     n_silhouette_rings: int
     n_polylines: tuple[int, int, int, int, int]
@@ -299,6 +311,12 @@ def _bind(lib: ctypes.CDLL) -> None:
     lib.pvvec_result_iso_ring.restype = c_int
     lib.pvvec_result_iso_ring.argtypes = [c_void_p, c_uint32, POINTER(POINTER(c_double)), POINTER(c_uint32)]
 
+    lib.pvvec_result_shade_band_info.restype = c_int
+    lib.pvvec_result_shade_band_info.argtypes = [c_void_p, c_uint32, POINTER(_BandInfoStruct)]
+
+    lib.pvvec_result_shade_ring.restype = c_int
+    lib.pvvec_result_shade_ring.argtypes = [c_void_p, c_uint32, POINTER(POINTER(c_double)), POINTER(c_uint32)]
+
     lib.pvvec_result_inactive_ring.restype = c_int
     lib.pvvec_result_inactive_ring.argtypes = [c_void_p, c_uint32, POINTER(POINTER(c_double)), POINTER(c_uint32)]
 
@@ -319,6 +337,9 @@ def _bind(lib: ctypes.CDLL) -> None:
 
     lib.pvvec_result_write_pdf_file.restype = c_int
     lib.pvvec_result_write_pdf_file.argtypes = [c_void_p, c_char_p]
+
+    lib.pvvec_result_render_rgba.restype = c_int
+    lib.pvvec_result_render_rgba.argtypes = [c_void_p, c_int32, c_int32, c_int32, c_int32, POINTER(c_uint8)]
 
 
 def _try_candidate(candidate: str) -> tuple[ctypes.CDLL | None, str]:
@@ -520,6 +541,8 @@ class CoreResult:
             ),
             n_bands=int(raw.n_bands),
             n_iso_rings=int(raw.n_iso_rings),
+            n_shade_bands=int(raw.n_shade_bands),
+            n_shade_rings=int(raw.n_shade_rings),
             n_inactive_rings=int(raw.n_inactive_rings),
             n_silhouette_rings=int(raw.n_silhouette_rings),
             n_polylines=(
@@ -563,6 +586,35 @@ class CoreResult:
             ptr = POINTER(c_double)()
             n_verts = c_uint32(0)
             _check(self._lib.pvvec_result_iso_ring(self._live, c_uint32(idx), byref(ptr), byref(n_verts)))
+            rings.append(self._copy_xy(ptr, int(n_verts.value)))
+        return rings
+
+    def shade_bands(self) -> list[BandInfo]:
+        """Return metadata for every translucent 3D studio-lighting glaze band."""
+        n_sb = self.summary().n_shade_bands
+        out: list[BandInfo] = []
+        for idx in range(n_sb):
+            raw = _BandInfoStruct()
+            _check(self._lib.pvvec_result_shade_band_info(self._live, c_uint32(idx), byref(raw)))
+            out.append(
+                BandInfo(
+                    level_lo=float(raw.level_lo),
+                    level_hi=float(raw.level_hi),
+                    rgba=(int(raw.rgba[0]), int(raw.rgba[1]), int(raw.rgba[2]), int(raw.rgba[3])),
+                    first_ring=int(raw.first_ring),
+                    ring_count=int(raw.ring_count),
+                )
+            )
+        return out
+
+    def shade_rings(self) -> list[NDArray[np.float64]]:
+        """Return closed 2D polygon rings for 3D studio-lighting glazes."""
+        count = self.summary().n_shade_rings
+        rings: list[NDArray[np.float64]] = []
+        for idx in range(count):
+            ptr = POINTER(c_double)()
+            n_verts = c_uint32(0)
+            _check(self._lib.pvvec_result_shade_ring(self._live, c_uint32(idx), byref(ptr), byref(n_verts)))
             rings.append(self._copy_xy(ptr, int(n_verts.value)))
         return rings
 
@@ -636,3 +688,39 @@ class CoreResult:
         out = Path(path)
         _check(self._lib.pvvec_result_write_pdf_file(self._live, str(out).encode("utf-8")), str(out))
         return out
+
+    def render_rgba_into(
+        self,
+        out: NDArray[np.uint8],
+        *,
+        flip_y: bool = False,
+        n_threads: int = THREADS_AUTO,
+    ) -> NDArray[np.uint8]:
+        """Rasterize into an existing C-contiguous ``(H, W, 4)`` uint8 array."""
+        if out.dtype != np.uint8 or not out.flags.c_contiguous or out.ndim != 3 or out.shape[2] != 4:  # noqa: PLR2004
+            msg = f"out must be a C-contiguous (H, W, 4) uint8 array, got shape={out.shape} dtype={out.dtype}"
+            raise ValueError(msg)
+        h_px, w_px, _ = out.shape
+        _check(
+            self._lib.pvvec_result_render_rgba(
+                self._live,
+                c_int32(w_px),
+                c_int32(h_px),
+                c_int32(1 if flip_y else 0),
+                c_int32(n_threads),
+                out.ctypes.data_as(POINTER(c_uint8)),
+            )
+        )
+        return out
+
+    def render_rgba(
+        self,
+        width_px: int,
+        height_px: int,
+        *,
+        flip_y: bool = False,
+        n_threads: int = THREADS_AUTO,
+    ) -> NDArray[np.uint8]:
+        """Rasterize this vector graphic into a ``(height_px, width_px, 4)`` RGBA uint8 image."""
+        buf = np.empty((int(height_px), int(width_px), 4), dtype=np.uint8)
+        return self.render_rgba_into(buf, flip_y=flip_y, n_threads=n_threads)

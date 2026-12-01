@@ -69,8 +69,8 @@ pvvec_status pvvec_options_init(pvvec_options *opts) try {
   opts->halo_cells = 3;
   opts->simplify_tol_pt = 0.22;
 
-  opts->shade_bands = 0;
-  opts->shade_strength = 0.35;
+  opts->shade_bands = 1;
+  opts->shade_strength = 0.28;
   opts->draw_isolines = 1;
   opts->isoline_width_pt = 0.24;
   opts->isoline_opacity = 0.25;
@@ -98,6 +98,7 @@ pvvec_status pvvec_options_init(pvvec_options *opts) try {
   opts->draw_scalar_bar = 1;
   opts->scalar_bar_title = nullptr;
   opts->title = nullptr;
+  opts->font_family = PVVEC_FONT_SANS;
   opts->decimals = 2;
   return PVVEC_OK;
 } catch (...) {
@@ -181,7 +182,8 @@ pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts
   res->n_visible_triangles = zb.visible_triangles;
 
   pvvec::extract_contours_and_isolines(zb, lay, opts, res->clim_min, res->clim_max, &res->bands,
-                                       &res->iso_rings, &res->polylines[PVVEC_LINE_ISOLINE]);
+                                       &res->iso_rings, &res->shade_bands, &res->shade_rings,
+                                       &res->polylines[PVVEC_LINE_ISOLINE]);
 
   pvvec::extract_silhouettes_and_features(
       *mesh, zb, lay, cam, opts, &res->silhouette_rings, &res->inactive_rings,
@@ -190,6 +192,7 @@ pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts
 
   uint64_t total_v = 0;
   for (const auto &r : res->iso_rings) total_v += r.xy.size() / 2;
+  for (const auto &r : res->shade_rings) total_v += r.xy.size() / 2;
   for (const auto &r : res->inactive_rings) total_v += r.xy.size() / 2;
   for (const auto &r : res->silhouette_rings) total_v += r.xy.size() / 2;
   for (const auto &vec : res->polylines) {
@@ -219,6 +222,8 @@ pvvec_status pvvec_result_summary(const pvvec_result *res, pvvec_summary *out) t
   out->plot_bounds[3] = res->layout.plot_y1;
   out->n_bands = static_cast<uint32_t>(res->bands.size());
   out->n_iso_rings = static_cast<uint32_t>(res->iso_rings.size());
+  out->n_shade_bands = static_cast<uint32_t>(res->shade_bands.size());
+  out->n_shade_rings = static_cast<uint32_t>(res->shade_rings.size());
   out->n_inactive_rings = static_cast<uint32_t>(res->inactive_rings.size());
   out->n_silhouette_rings = static_cast<uint32_t>(res->silhouette_rings.size());
   for (size_t k = 0; k < 5; ++k) {
@@ -251,6 +256,33 @@ pvvec_status pvvec_result_iso_ring(const pvvec_result *res, uint32_t ring_index,
   if (res == nullptr || xy == nullptr || n_verts == nullptr) return PVVEC_E_INVALID;
   if (ring_index >= res->iso_rings.size()) return PVVEC_E_RANGE;
   const auto &r = res->iso_rings[ring_index];
+  *xy = r.xy.data();
+  *n_verts = static_cast<uint32_t>(r.xy.size() / 2);
+  return PVVEC_OK;
+} catch (...) {
+  return PVVEC_E_INVALID;
+}
+
+pvvec_status pvvec_result_shade_band_info(const pvvec_result *res, uint32_t band,
+                                          pvvec_band_info *out) try {
+  if (res == nullptr || out == nullptr) return PVVEC_E_INVALID;
+  if (band >= res->shade_bands.size()) return PVVEC_E_RANGE;
+  const auto &b = res->shade_bands[band];
+  out->level_lo = b.level_lo;
+  out->level_hi = b.level_hi;
+  std::memcpy(out->rgba, b.rgba.data(), 4);
+  out->first_ring = b.first_ring;
+  out->ring_count = b.ring_count;
+  return PVVEC_OK;
+} catch (...) {
+  return PVVEC_E_INVALID;
+}
+
+pvvec_status pvvec_result_shade_ring(const pvvec_result *res, uint32_t ring_index,
+                                     const double **xy, uint32_t *n_verts) try {
+  if (res == nullptr || xy == nullptr || n_verts == nullptr) return PVVEC_E_INVALID;
+  if (ring_index >= res->shade_rings.size()) return PVVEC_E_RANGE;
+  const auto &r = res->shade_rings[ring_index];
   *xy = r.xy.data();
   *n_verts = static_cast<uint32_t>(r.xy.size() / 2);
   return PVVEC_OK;
@@ -360,6 +392,16 @@ pvvec_status pvvec_result_write_pdf_file(pvvec_result *res, const char *path) tr
   return PVVEC_E_NOMEM;
 } catch (...) {
   return PVVEC_E_IO;
+}
+
+pvvec_status pvvec_result_render_rgba(const pvvec_result *res, int32_t width_px, int32_t height_px,
+                                      int32_t flip_y, int32_t n_threads, uint8_t *rgba_out) try {
+  if (res == nullptr || rgba_out == nullptr) return PVVEC_E_INVALID;
+  return pvvec::rasterize_preview_rgba(*res, width_px, height_px, flip_y, n_threads, rgba_out);
+} catch (const std::bad_alloc &) {
+  return PVVEC_E_NOMEM;
+} catch (...) {
+  return PVVEC_E_INVALID;
 }
 
 }  // extern "C"

@@ -20,17 +20,28 @@ in memory.
    pyvista_vector.save_pdf
    pyvista_vector.save_vector
    pyvista_vector.add_to_axes
+   pyvista_vector.enable_vector_mode
+   pyvista_vector.disable_vector_mode
+   pyvista_vector.vector_mode
+   pyvista_vector.is_vector_mode_enabled
+   pyvista_vector.register
+   pyvista_vector.unregister
    pyvista_vector.library_path
 
 Classes & Metadata
 ------------------
 :func:`pyvista_vector.render` returns a :class:`pyvista_vector.VectorGraphic`
-object exposing the extracted 2D iso-band polygon rings, silhouette clip rings,
-feature polylines, and inline Jupyter ``_repr_svg_`` display.
+object exposing the extracted 2D iso-band polygon rings, 3D studio-lighting
+glazes, silhouette clip rings, feature polylines, and inline Jupyter
+``_repr_svg_`` display.
 
 .. autosummary::
    :toctree: _autosummary
 
    pyvista_vector.VectorGraphic
+   pyvista_vector.VectorPlotterComponent
+   pyvista_vector.VectorDataSetAccessor
+   pyvista_vector.VectorTheme
+   pyvista_vector.VectorPaperTheme
    pyvista_vector.CoreSummary
    pyvista_vector.BandInfo
