@@ -64,7 +64,7 @@ jobs:
           uv pip check --system
 
       - name: Setup headless display
-        uses: pyvista/setup-headless-display-action@v5.1
+        uses: pyvista/setup-headless-display-action@v5.2
 
       - name: Build Documentation
         run: |
@@ -132,7 +132,7 @@ jobs:
           print('C++ core loaded from', _capi.library_path())"
 
       - name: Setup headless display
-        uses: pyvista/setup-headless-display-action@v5.1
+        uses: pyvista/setup-headless-display-action@v5.2
 
       - name: Unit Testing
         run: pytest -vv
@@ -168,7 +168,7 @@ jobs:
           uv pip check --system
 
       - name: Setup headless display
-        uses: pyvista/setup-headless-display-action@v5.1
+        uses: pyvista/setup-headless-display-action@v5.2
 
       - name: Unit Testing
         run: pytest -vv
@@ -211,7 +211,7 @@ jobs:
           PY
 
       - name: Setup headless display
-        uses: pyvista/setup-headless-display-action@v5.1
+        uses: pyvista/setup-headless-display-action@v5.2
 
       - name: Unit Testing
         run: pytest -vv
@@ -330,7 +330,7 @@ jobs:
           python -m twine check dist/*
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3.0.3
+        uses: softprops/action-gh-release@v3.0.4
         with:
           generate_release_notes: true
           files: |
