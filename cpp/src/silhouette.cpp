@@ -80,7 +80,7 @@ void append_simplified(const std::vector<Pt2> &raw, double tol_pt,
   if (tol_pt > 0.0 && raw.size() > 2) {
     rdp_open(raw, 0, raw.size() - 1, tol_pt * tol_pt, &keep);
   } else {
-    std::fill(keep.begin(), keep.end(), 1u);
+    std::fill(keep.begin(), keep.end(), uint8_t{1});
   }
 
   Polyline2D line;

@@ -639,11 +639,20 @@ def _build_wrapped_plot(orig_plot: Any) -> Any:  # noqa: ANN401
         if not enable_vector_graphics:
             return orig_plot(var_item, *args, **kwargs)
 
-        from pyvista.plotting.theme_registry import _resolve_theme_like  # noqa: PLC0415
+        from pyvista.plotting.theme_registry import _resolve_theme  # noqa: PLC0415
 
         user_theme = kwargs.get("theme")
-        base_theme = pv.global_theme if user_theme is None else _resolve_theme_like(user_theme)
-        local_theme = Theme._from_theme(base_theme)  # noqa: SLF001
+        local_theme = Theme()
+        if user_theme is None:
+            local_theme.load_theme(pv.global_theme)
+        elif isinstance(user_theme, str):
+            resolved = _resolve_theme(user_theme)
+            if resolved is None:
+                msg = f"Unknown PyVista theme {user_theme!r}"
+                raise ValueError(msg)
+            local_theme.load_theme(resolved)
+        else:
+            local_theme.load_theme(user_theme)
         local_theme.interactor_style = "vector_graphics_style"
         kwargs["theme"] = local_theme
 
@@ -705,7 +714,7 @@ def _uninstall_plot_wrapper() -> None:
             cls.plot = _ORIG_PLOT
 
 
-def register(*, override: bool = True) -> None:
+def register(*, override: bool = True, force: bool = False) -> None:
     """
     Register ``pyvista-vector`` with all PyVista plugin registries idempotently.
 
@@ -724,10 +733,12 @@ def register(*, override: bool = True) -> None:
     ----------
     override : bool, default: True
         Silence duplicate-registration warnings when re-registering.
+    force : bool, default: False
+        Force re-registration even when already registered.
 
     """
     global _REGISTERED  # noqa: PLW0603
-    if _REGISTERED and not override:
+    if _REGISTERED and not force:
         return
 
     if hasattr(pv, "register_plotter_component"):

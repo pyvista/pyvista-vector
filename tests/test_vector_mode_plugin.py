@@ -211,7 +211,10 @@ def test_per_plotter_themes_multi_actor_and_lifecycle(tmp_path: Path) -> None:
     pvvec.register()
 
     # Per-plotter theme activates vector_graphics_style without mutating global_theme
-    pl_paper = pv.Plotter(off_screen=True, window_size=(260, 200), theme="vector_graphics_paper")
+    paper_theme: str | pvvec.VectorGraphicsPaperTheme = (
+        "vector_graphics_paper" if pv.version_info >= (0, 49) else pvvec.VectorGraphicsPaperTheme()
+    )
+    pl_paper = pv.Plotter(off_screen=True, window_size=(260, 200), theme=paper_theme)
     assert pl_paper.vector_graphics.enabled
     assert pl_paper.vector_graphics.options.get("font_family") == "serif"
     pl_paper.add_mesh(pv.Sphere())

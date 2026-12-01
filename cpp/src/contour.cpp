@@ -987,7 +987,7 @@ void extract_occupancy_rings(const std::vector<float> &occ, int32_t W, int32_t H
   constexpr double kThr = 0.5;
   constexpr double kEps = 1e-7;
 
-  auto nudge = [](double v) { return (std::abs(v - kThr) < kEps) ? (kThr + kEps) : v; };
+  auto nudge = [&](double v) { return (std::abs(v - kThr) < kEps) ? (kThr + kEps) : v; };
 
   auto add_tri = [&](const TriVert &t0, const TriVert &t1, const TriVert &t2) {
     if (std::max({t0.val, t1.val, t2.val}) < kThr) return;
