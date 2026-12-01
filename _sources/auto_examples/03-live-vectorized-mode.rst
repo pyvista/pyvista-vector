@@ -42,12 +42,20 @@ Interactive hotkeys inside ``pl.show()``:
 
 
 
+.. image-sg:: /auto_examples/images/sphx_glr_03-live-vectorized-mode_001.png
+   :alt: 03 live vectorized mode
+   :srcset: /auto_examples/images/sphx_glr_03-live-vectorized-mode_001.png
+   :class: sphx-glr-single-img
+
+
+
+
 .. rst-class:: sphx-glr-script-out
 
  .. code-block:: none
 
 
-    <pyvista_vector.render.VectorGraphic object at 0x7f329e752ba0>
+    <pyvista_vector.render.VectorGraphic object at 0x7f8706156cf0>
 
 
 
@@ -84,7 +92,7 @@ Interactive hotkeys inside ``pl.show()``:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.008 seconds)
+   **Total running time of the script:** (0 minutes 10.623 seconds)
 
 
 .. _sphx_glr_download_auto_examples_03-live-vectorized-mode.py:

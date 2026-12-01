@@ -54,23 +54,6 @@ and ``pyvista.examples`` datasets.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Compare output vector file sizes and export times between pyvista-vector and VTK&#x27;s GL2PS exporter (``Plotter.save_graphic``) as mesh density grows.">
-
-.. only:: html
-
-  .. image:: /auto_examples/images/thumb/sphx_glr_01-compare-gl2ps_thumb.png
-    :alt:
-
-  :doc:`/auto_examples/01-compare-gl2ps`
-
-.. raw:: html
-
-      <div class="sphx-glr-thumbnail-title">Size & Seam Comparison Against VTK GL2PS</div>
-    </div>
-
-
-.. raw:: html
-
     <div class="sphx-glr-thumbcontainer" tooltip="Render 3D aerospace structural FEA, cooled gas-turbine blades, LiDAR terrain, and stress-concentration meshes from pyvista.examples into crisp multi-panel vector publication figures.">
 
 .. only:: html
@@ -83,6 +66,23 @@ and ``pyvista.examples`` datasets.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">PyVista Example Dataset Gallery</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare output vector file sizes and export times between pyvista-vector and VTK&#x27;s GL2PS exporter (``Plotter.save_graphic``) as mesh density grows.">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_01-compare-gl2ps_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01-compare-gl2ps`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Size & Seam Comparison Against VTK GL2PS</div>
     </div>
 
 
@@ -115,8 +115,8 @@ and ``pyvista.examples`` datasets.
 
    /auto_examples/03-live-vectorized-mode
    /auto_examples/00-basic-vector-export
-   /auto_examples/01-compare-gl2ps
    /auto_examples/02-pyvista-examples-gallery
+   /auto_examples/01-compare-gl2ps
    /auto_examples/04-turbomachinery-rotor-modes
 
 

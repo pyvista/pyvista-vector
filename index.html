@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyvista-vector &#8212; pyvista-vector 0.1.0 documentation</title>
+    <title>pyvista-vector &#8212; pyvista-vector 0.1.1.dev2+g4cde0f3 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=a1637f0b"></script>
+    <script src="_static/documentation_options.js?v=0f0fe3d3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
     <link rel="next" title="Examples" href="auto_examples/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0" />
+  <meta name="docsearch:version" content="0.1.1.dev2+g4cde0f3" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -189,8 +189,8 @@
       
     
     
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.0 documentation - Home"/>
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.0 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
   
   
 </a></div>
@@ -224,8 +224,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="auto_examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/03-live-vectorized-mode.html">Real-Time Vector Graphics in PyVista Plotter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/00-basic-vector-export.html">Basic Pure-Vector SVG &amp; PDF Export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
 </ul>
 </details></li>
@@ -533,13 +533,20 @@
                   
   <section id="pyvista-vector">
 <h1>pyvista-vector<a class="headerlink" href="#pyvista-vector" title="Link to this heading">#</a></h1>
-<p><a class="reference external" href="https://pypi.org/project/pyvista-vector/"><img alt="pypi" src="https://img.shields.io/pypi/v/pyvista-vector.svg?logo=python&amp;logoColor=white" /></a> <a class="reference external" href="https://github.com/pyvista/pyvista-vector/actions/workflows/ci_cd.yml"><img alt="ci" src="https://github.com/pyvista/pyvista-vector/actions/workflows/ci_cd.yml/badge.svg" /></a> <a class="reference external" href="https://github.com/pyvista/pyvista-vector/actions/workflows/cpp.yml"><img alt="cpp" src="https://github.com/pyvista/pyvista-vector/actions/workflows/cpp.yml/badge.svg" /></a> <a class="reference external" href="https://opensource.org/license/mit/"><img alt="mit" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a></p>
+<p><a class="reference external" href="https://github.com/pyvista/pyvista-vector/raw/main/doc/paper/pyvista-vector-paper.pdf"><img alt="paper" src="https://img.shields.io/badge/Technical_Paper-Download_Pure--Vector_PDF-16385C?logo=latex&amp;logoColor=white" /></a> <a class="reference external" href="https://pypi.org/project/pyvista-vector/"><img alt="pypi" src="https://img.shields.io/pypi/v/pyvista-vector.svg?logo=python&amp;logoColor=white" /></a> <a class="reference external" href="https://github.com/pyvista/pyvista-vector/actions/workflows/ci_cd.yml"><img alt="ci" src="https://github.com/pyvista/pyvista-vector/actions/workflows/ci_cd.yml/badge.svg" /></a> <a class="reference external" href="https://github.com/pyvista/pyvista-vector/actions/workflows/cpp.yml"><img alt="cpp" src="https://github.com/pyvista/pyvista-vector/actions/workflows/cpp.yml/badge.svg" /></a> <a class="reference external" href="https://opensource.org/license/mit/"><img alt="mit" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a></p>
 <p>Export 3D <a class="reference external" href="https://docs.pyvista.org">PyVista</a> meshes and scalar contours to
 compact, publication-grade <strong>pure-vector SVG and PDF</strong> files — or preview them
 <strong>interactively in real time</strong> inside <code class="docutils literal notranslate"><span class="pre">pyvista.Plotter</span></code> — backed by a
 <strong>zero-dependency C++17 core</strong> exposing a stable <strong>C89 ABI</strong>.</p>
+<p><strong>Technical Whitepaper (100% Pure-Vector LaTeX PDF):</strong>
+<a class="reference external" href="https://github.com/pyvista/pyvista-vector/raw/main/doc/paper/pyvista-vector-paper.pdf">Download pyvista-vector-paper.pdf (3.6 MB)</a>
+— covers the mathematical formulation, shared-arrangement Taubin curve fairing,
+scalar-preserving vector studio glazes, and 1.83-million-node turbomachinery
+rotor benchmarks. Every figure inside the PDF is stored as pure mathematical
+vector paths with zero raster bitmaps (zoom to <code class="docutils literal notranslate"><span class="pre">3200%+</span></code> in any PDF viewer to
+inspect).</p>
 <figure class="align-default" id="id1">
-<img alt="Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes" src="doc/images/gallery_showcase.png" />
+<img alt="Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes" src="_images/gallery_showcase.png" />
 <figcaption>
 <p><span class="caption-text">3D aerospace structural FEA, cooled gas-turbine blade modes, structural
 vibration modes, LiDAR terrain, and dense 3D scans rendered into watertight
@@ -564,7 +571,7 @@ fundamental fronts:</p>
 <code class="docutils literal notranslate"><span class="pre">vtkPolyDataMapper</span></code> actors into an embedded <code class="docutils literal notranslate"><span class="pre">/Image</span></code> bitmap inside the
 PDF/SVG container, blurring thin airfoil trailing edges, hub fillets, and
 contour boundaries when zoomed in a manuscript.</p></li>
-<li><p><strong>$O(N_{text{triangles}})$ polygon-soup bloat &amp; conflation seams:</strong> Legacy
+<li><p><strong>``O(n_triangles)`` polygon-soup bloat &amp; conflation seams:</strong> Legacy
 vector exporters and Matplotlib <code class="docutils literal notranslate"><span class="pre">Poly3DCollection</span></code> emit one 2D polygon per
 visible 3D mesh face. On a 1.83M-node bladed disk, a single view balloons to
 <strong>50–80+ MB</strong> (hundreds of megabytes across a 10-rotor comparison figure),
@@ -577,7 +584,7 @@ masking (<code class="docutils literal notranslate"><span class="pre">mask=...</
 geometry with razor-sharp vector boundaries.</p></li>
 </ol>
 <figure class="align-default" id="id2">
-<img alt="1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes" src="doc/images/research_rotor_modes_1p83m.png" />
+<img alt="1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes" src="_images/research_rotor_modes_1p83m.png" />
 <figcaption>
 <p><span class="caption-text"><strong>Motivating turbomachinery research application (mode shapes):</strong> Ten views
 of a <strong>1.83-million-node</strong>, 20-sector mistuned integrally bladed rotor
@@ -589,7 +596,7 @@ per-triangle polygon soup.</span><a class="headerlink" href="#id2" title="Link t
 </figcaption>
 </figure>
 <figure class="align-default" id="id3">
-<img alt="Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures" src="doc/images/research_rotor_strain_reconstruction.png" />
+<img alt="Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures" src="_images/research_rotor_strain_reconstruction.png" />
 <figcaption>
 <p><span class="caption-text"><strong>Motivating turbomachinery research application (vibratory strain):</strong>
 <strong>(a)</strong> Full 20-blade rotor blade-to-blade vibratory strain reconstruction
@@ -627,7 +634,7 @@ from C++ without Cairo, VTK, zlib, or Matplotlib.</p></li>
 <section id="benchmarks-on-pyvista-examples-datasets">
 <h2>Benchmarks on <code class="docutils literal notranslate"><span class="pre">pyvista.examples</span></code> Datasets<a class="headerlink" href="#benchmarks-on-pyvista-examples-datasets" title="Link to this heading">#</a></h2>
 <figure class="align-default" id="id4">
-<img alt="Vector PDF File Size Comparison Across pyvista.examples" src="doc/images/benchmark_gl2ps_comparison.png" />
+<img alt="Vector PDF File Size Comparison Across pyvista.examples" src="_images/benchmark_gl2ps_comparison.png" />
 <figcaption>
 <p><span class="caption-text">Output PDF size and end-to-end C++ render time across <code class="docutils literal notranslate"><span class="pre">pyvista.examples</span></code>
 datasets up to 871,414 triangles.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
@@ -717,7 +724,7 @@ and <code class="docutils literal notranslate"><span class="pre">pyvista.writers
 output in real time</strong> inside any interactive <code class="docutils literal notranslate"><span class="pre">pyvista.Plotter</span></code> or
 <code class="docutils literal notranslate"><span class="pre">mesh.plot()</span></code> call as you orbit, pan, zoom, and tune contour bands:</p>
 <figure class="align-default" id="id5">
-<img alt="Real-Time Interactive Vector Graphics Inside pyvista.Plotter" src="doc/images/live_vector_mode_showcase.png" />
+<img alt="Real-Time Interactive Vector Graphics Inside pyvista.Plotter" src="_images/live_vector_mode_showcase.png" />
 <figcaption>
 <p><span class="caption-text">Live WYSIWYG vector graphics running directly inside <code class="docutils literal notranslate"><span class="pre">pyvista.Plotter</span></code> on
 the 117,292-element aerospace bracket FEA mesh, updating interactively as the
@@ -759,14 +766,14 @@ camera orbits.</span><a class="headerlink" href="#id5" title="Link to this image
 <li><p><code class="docutils literal notranslate"><span class="pre">E</span></code> — Export <code class="docutils literal notranslate"><span class="pre">pyvista_vector_figure.pdf</span></code> and <code class="docutils literal notranslate"><span class="pre">.svg</span></code> of the exact view</p></li>
 </ul>
 <figure class="align-default" id="id6">
-<img alt="Aerospace Bracket FEA pure-vector SVG" src="doc/images/example_aero_bracket.svg" />
+<img alt="Aerospace Bracket FEA pure-vector SVG" src="_images/example_aero_bracket.svg" />
 <figcaption>
 <p><span class="caption-text">117,292-element 3D aerospace bracket FEA stress exported directly by the
 zero-dependency C++ core as a standalone 126 KB pure-vector SVG.</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id7">
-<img alt="Cooled Gas-Turbine Blade pure-vector SVG" src="doc/images/example_turbine_blade.svg" />
+<img alt="Cooled Gas-Turbine Blade pure-vector SVG" src="_images/example_turbine_blade.svg" />
 <figcaption>
 <p><span class="caption-text">199,034-triangle cooled gas-turbine blade modal deflection exported as a
 standalone 51 KB pure-vector SVG.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>

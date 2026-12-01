@@ -1,4 +1,4 @@
-.. include:: ../README.rst
+.. include:: _readme_sphinx.rst
 
 
 .. toctree::

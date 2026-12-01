@@ -24,7 +24,7 @@ Basic Pure-Vector SVG & PDF Export
 Export 3D PyVista structural FEA and surface meshes to compact, standalone
 pure-vector ``.svg`` and ``.pdf`` files using :func:`pyvista_vector.render`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 8-17
+.. GENERATED FROM PYTHON SOURCE LINES 8-19
 
 .. code-block:: Python
 
@@ -32,7 +32,9 @@ pure-vector ``.svg`` and ``.pdf`` files using :func:`pyvista_vector.render`.
     from __future__ import annotations
 
     from pathlib import Path
+    import tempfile
 
+    import matplotlib.pyplot as plt
     from pyvista import examples
 
     import pyvista_vector as pvvec
@@ -44,13 +46,13 @@ pure-vector ``.svg`` and ``.pdf`` files using :func:`pyvista_vector.render`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 18-21
+.. GENERATED FROM PYTHON SOURCE LINES 20-23
 
 Load the 117,292-element 3D aerospace bracket finite-element mesh and render
 a 12-band pure-vector von Mises stress contour plot directly from the
 zero-dependency C++17 core:
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-37
+.. GENERATED FROM PYTHON SOURCE LINES 23-39
 
 .. code-block:: Python
 
@@ -83,19 +85,20 @@ zero-dependency C++17 core:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-39
+.. GENERATED FROM PYTHON SOURCE LINES 40-41
 
 Save both ``.svg`` and ``.pdf`` vector files without Matplotlib or GL2PS:
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-45
+.. GENERATED FROM PYTHON SOURCE LINES 41-48
 
 .. code-block:: Python
 
 
-    svg_path = graphic.save(Path("aero_bracket_stress.svg"))
-    pdf_path = graphic.save(Path("aero_bracket_stress.pdf"))
-    print(f"SVG size: {svg_path.stat().st_size / 1024:.1f} KB")
-    print(f"PDF size: {pdf_path.stat().st_size / 1024:.1f} KB")
+    with tempfile.TemporaryDirectory() as tmp:
+        svg_path = graphic.save(Path(tmp) / "aero_bracket_stress.svg")
+        pdf_path = graphic.save(Path(tmp) / "aero_bracket_stress.pdf")
+        print(f"SVG size: {svg_path.stat().st_size / 1024:.1f} KB")
+        print(f"PDF size: {pdf_path.stat().st_size / 1024:.1f} KB")
 
 
 
@@ -111,34 +114,37 @@ Save both ``.svg`` and ``.pdf`` vector files without Matplotlib or GL2PS:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-48
+.. GENERATED FROM PYTHON SOURCE LINES 49-51
 
-In Jupyter notebooks or Sphinx-Gallery, evaluating ``graphic`` renders inline
-via ``_repr_svg_()``:
+Preview the exact standalone vector composition via ``graphic.to_rgba()``
+(or inline in Jupyter via ``graphic._repr_svg_()``):
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-50
+.. GENERATED FROM PYTHON SOURCE LINES 51-57
 
 .. code-block:: Python
 
 
-    graphic
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    ax.imshow(graphic.to_rgba(960, 700))
+    ax.set_axis_off()
+    fig.tight_layout(pad=0.1)
+    plt.show()
 
 
 
+.. image-sg:: /auto_examples/images/sphx_glr_00-basic-vector-export_001.png
+   :alt: 00 basic vector export
+   :srcset: /auto_examples/images/sphx_glr_00-basic-vector-export_001.png
+   :class: sphx-glr-single-img
 
-.. rst-class:: sphx-glr-script-out
 
- .. code-block:: none
-
-
-    <pyvista_vector.render.VectorGraphic object at 0x7f329e7aec10>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.271 seconds)
+   **Total running time of the script:** (0 minutes 2.286 seconds)
 
 
 .. _sphx_glr_download_auto_examples_00-basic-vector-export.py:

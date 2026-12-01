@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:38.234** total execution time for 5 files **from all galleries**:
+**00:41.871** total execution time for 5 files **from all galleries**:
 
 .. container::
 
@@ -32,18 +32,18 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_auto_examples_02-pyvista-examples-gallery.py` (``../examples/02-pyvista-examples-gallery.py``)
-     - 00:10.455
-     - 0.0
    * - :ref:`sphx_glr_auto_examples_01-compare-gl2ps.py` (``../examples/01-compare-gl2ps.py``)
-     - 00:10.251
-     - 0.0
-   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
-     - 00:08.248
+     - 00:12.823
      - 0.0
    * - :ref:`sphx_glr_auto_examples_03-live-vectorized-mode.py` (``../examples/03-live-vectorized-mode.py``)
-     - 00:07.008
+     - 00:10.623
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_02-pyvista-examples-gallery.py` (``../examples/02-pyvista-examples-gallery.py``)
+     - 00:08.323
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
+     - 00:07.816
      - 0.0
    * - :ref:`sphx_glr_auto_examples_00-basic-vector-export.py` (``../examples/00-basic-vector-export.py``)
-     - 00:02.271
+     - 00:02.286
      - 0.0

@@ -24,7 +24,7 @@ Size & Seam Comparison Against VTK GL2PS
 Compare output vector file sizes and export times between ``pyvista-vector``
 and VTK's ``GL2PS`` exporter (``Plotter.save_graphic``) as mesh density grows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 8-20
+.. GENERATED FROM PYTHON SOURCE LINES 8-21
 
 .. code-block:: Python
 
@@ -35,6 +35,7 @@ and VTK's ``GL2PS`` exporter (``Plotter.save_graphic``) as mesh density grows.
     import tempfile
     import time
 
+    import matplotlib.pyplot as plt
     import numpy as np
     import pyvista as pv
 
@@ -47,23 +48,30 @@ and VTK's ``GL2PS`` exporter (``Plotter.save_graphic``) as mesh density grows.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-25
+.. GENERATED FROM PYTHON SOURCE LINES 22-27
 
 VTK's ``GL2PS`` splits every visible 3D mesh face into individual 2D vector
-triangles, causing file sizes to grow linearly with ``n_triangles`` and
-introducing hairline conflation seams. ``pyvista-vector`` decouples 3D
-hidden-surface removal from 2D iso-banding so file size stays ``O(n_bands)``:
+triangles (or falls back to an embedded raster bitmap under OpenGL2), causing
+file sizes to scale with mesh density or viewport pixel area.
+``pyvista-vector`` decouples 3D hidden-surface removal from 2D iso-banding so
+pure-vector output stays ``O(n_bands)``:
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-51
+.. GENERATED FROM PYTHON SOURCE LINES 27-67
 
 .. code-block:: Python
 
+
+    cell_counts: list[int] = []
+    pvvec_kbs: list[float] = []
+    gl2ps_kbs: list[float] = []
+    finest_torus: pv.PolyData | None = None
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         for res in (40, 100, 220):
             torus = pv.ParametricTorus(u_res=res, v_res=res)
             torus.point_data["mode"] = np.cos(3.0 * torus.points[:, 0]) + torus.points[:, 2]
+            finest_torus = torus
 
             t0 = time.perf_counter()
             pvvec_pdf = pvvec.save_pdf(torus, tmp_dir / f"pvvec_{res}.pdf", scalars="mode", cmap="turbo", n_bands=11)
@@ -77,13 +85,21 @@ hidden-surface removal from 2D iso-banding so file size stays ``O(n_bands)``:
             pl.close()
             dt_gl2ps = (time.perf_counter() - t1) * 1000.0
 
-            ratio = gl2ps_pdf.stat().st_size / max(1, pvvec_pdf.stat().st_size)
+            pv_kb = pvvec_pdf.stat().st_size / 1024.0
+            gl_kb = gl2ps_pdf.stat().st_size / 1024.0
+            cell_counts.append(int(torus.n_cells))
+            pvvec_kbs.append(pv_kb)
+            gl2ps_kbs.append(gl_kb)
+
+            ratio = gl_kb / max(0.1, pv_kb)
             print(
                 f"{torus.n_cells:7d} cells | "
-                f"pyvista-vector: {pvvec_pdf.stat().st_size / 1024:6.1f} KB ({dt_pvvec:5.1f} ms) | "
-                f"VTK GL2PS: {gl2ps_pdf.stat().st_size / 1024:7.1f} KB ({dt_gl2ps:6.1f} ms) | "
+                f"pyvista-vector: {pv_kb:6.1f} KB ({dt_pvvec:5.1f} ms) | "
+                f"VTK GL2PS: {gl_kb:7.1f} KB ({dt_gl2ps:6.1f} ms) | "
                 f"{ratio:5.1f}x smaller"
             )
+        pv.close_all()
+
 
 
 
@@ -92,9 +108,52 @@ hidden-surface removal from 2D iso-banding so file size stays ``O(n_bands)``:
 
  .. code-block:: none
 
-       3042 cells | pyvista-vector:   92.9 KB (3037.4 ms) | VTK GL2PS:  1408.6 KB ( 339.8 ms) |  15.2x smaller
-      19602 cells | pyvista-vector:   98.2 KB (2935.7 ms) | VTK GL2PS:  1408.6 KB ( 315.3 ms) |  14.3x smaller
-      95922 cells | pyvista-vector:  103.2 KB (2997.4 ms) | VTK GL2PS:  1408.6 KB ( 564.3 ms) |  13.7x smaller
+       3042 cells | pyvista-vector:   92.9 KB (2539.5 ms) | VTK GL2PS:  1408.6 KB ( 272.0 ms) |  15.2x smaller
+      19602 cells | pyvista-vector:   98.2 KB (2420.1 ms) | VTK GL2PS:  1408.6 KB ( 229.9 ms) |  14.3x smaller
+      95922 cells | pyvista-vector:  103.2 KB (2815.3 ms) | VTK GL2PS:  1408.6 KB ( 426.6 ms) |  13.7x smaller
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 68-70
+
+Visualize the ``O(n_bands)`` vector PDF size scaling alongside the rendered
+96,800-triangle finest torus:
+
+.. GENERATED FROM PYTHON SOURCE LINES 70-92
+
+.. code-block:: Python
+
+
+    fig, (ax_bar, ax_mesh) = plt.subplots(1, 2, figsize=(8.8, 3.8))
+    x = np.arange(len(cell_counts))
+    w = 0.36
+    ax_bar.bar(x - 0.5 * w, gl2ps_kbs, width=w, color="#d95f02", edgecolor="black", lw=0.6, label="VTK save_graphic")
+    ax_bar.bar(x + 0.5 * w, pvvec_kbs, width=w, color="#1b9e77", edgecolor="black", lw=0.6, label="pyvista-vector")
+    ax_bar.set_yscale("log")
+    ax_bar.set_xticks(x)
+    ax_bar.set_xticklabels([f"{n:,}\ncells" for n in cell_counts])
+    ax_bar.set_ylabel("Output PDF Size (KB)")
+    ax_bar.set_title("PDF Size vs. Mesh Density", fontsize=10, fontweight="bold")
+    ax_bar.grid(axis="y", ls=":", alpha=0.5)
+    ax_bar.legend(fontsize=8.5)
+
+    if finest_torus is None:
+        msg = "Expected finest torus mesh from benchmark loop"
+        raise RuntimeError(msg)
+    mappable = pvvec.add_to_axes(ax_mesh, finest_torus, scalars="mode", cmap="turbo", n_bands=11, camera_position="iso")
+    ax_mesh.set_title(f"pyvista-vector ({pvvec_kbs[-1]:.0f} KB PDF)", fontsize=10, fontweight="bold")
+    fig.colorbar(mappable, ax=ax_mesh, fraction=0.045, pad=0.02)
+    fig.tight_layout(w_pad=1.2)
+    plt.show()
+
+
+
+.. image-sg:: /auto_examples/images/sphx_glr_01-compare-gl2ps_001.png
+   :alt: PDF Size vs. Mesh Density, pyvista-vector (103 KB PDF)
+   :srcset: /auto_examples/images/sphx_glr_01-compare-gl2ps_001.png
+   :class: sphx-glr-single-img
+
 
 
 
@@ -102,7 +161,7 @@ hidden-surface removal from 2D iso-banding so file size stays ``O(n_bands)``:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.251 seconds)
+   **Total running time of the script:** (0 minutes 12.823 seconds)
 
 
 .. _sphx_glr_download_auto_examples_01-compare-gl2ps.py:

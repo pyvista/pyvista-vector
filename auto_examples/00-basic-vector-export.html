@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Basic Pure-Vector SVG &amp; PDF Export &#8212; pyvista-vector 0.1.0 documentation</title>
+    <title>Basic Pure-Vector SVG &amp; PDF Export &#8212; pyvista-vector 0.1.1.dev2+g4cde0f3 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=a1637f0b"></script>
+    <script src="../_static/documentation_options.js?v=0f0fe3d3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,11 +55,11 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Size &amp; Seam Comparison Against VTK GL2PS" href="01-compare-gl2ps.html" />
+    <link rel="next" title="PyVista Example Dataset Gallery" href="02-pyvista-examples-gallery.html" />
     <link rel="prev" title="Real-Time Vector Graphics in PyVista Plotter" href="03-live-vectorized-mode.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0" />
+  <meta name="docsearch:version" content="0.1.1.dev2+g4cde0f3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -184,8 +184,8 @@
       
     
     
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.0 documentation - Home"/>
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.0 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
   
   
 </a></div>
@@ -219,8 +219,8 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="03-live-vectorized-mode.html">Real-Time Vector Graphics in PyVista Plotter</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Basic Pure-Vector SVG &amp; PDF Export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
 </ul>
 </details></li>
@@ -517,7 +517,9 @@ pure-vector <code class="docutils literal notranslate"><span class="pre">.svg</s
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span><span class="w">
 </span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="w">
 </span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pyvista_vector</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pvvec</span><span class="w">
@@ -544,23 +546,25 @@ zero-dependency C++17 core:</p>
 </pre></div>
 </div>
 <p>Save both <code class="docutils literal notranslate"><span class="pre">.svg</span></code> and <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> vector files without Matplotlib or GL2PS:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">svg_path</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html#pyvista_vector.VectorGraphic.save" title="pyvista_vector.VectorGraphic.save"><span class="n">graphic</span><span class="o">.</span><span class="n">save</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="p">(</span><span class="s2">&quot;</span><span class="s2">aero_bracket_stress.svg</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">)</span><span class="w">
-</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">pdf_path</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html#pyvista_vector.VectorGraphic.save" title="pyvista_vector.VectorGraphic.save"><span class="n">graphic</span><span class="o">.</span><span class="n">save</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="p">(</span><span class="s2">&quot;</span><span class="s2">aero_bracket_stress.pdf</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">SVG size: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.stat" title="pathlib.Path.stat"><span class="n">svg_path</span><span class="o">.</span><span class="n">stat</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> KB</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">PDF size: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.stat" title="pathlib.Path.stat"><span class="n">pdf_path</span><span class="o">.</span><span class="n">stat</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> KB</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">with</span> <a class="sphx-glr-backref-module-tempfile sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/tempfile.html#tempfile.TemporaryDirectory" title="tempfile.TemporaryDirectory"><span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span></a><span class="p">(</span><span class="p">)</span> <span class="k">as</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/stdtypes.html#str" title="str"><span class="n">tmp</span></a><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">svg_path</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html#pyvista_vector.VectorGraphic.save" title="pyvista_vector.VectorGraphic.save"><span class="n">graphic</span><span class="o">.</span><span class="n">save</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/stdtypes.html#str" title="str"><span class="n">tmp</span></a><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">aero_bracket_stress.svg</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">pdf_path</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html#pyvista_vector.VectorGraphic.save" title="pyvista_vector.VectorGraphic.save"><span class="n">graphic</span><span class="o">.</span><span class="n">save</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/stdtypes.html#str" title="str"><span class="n">tmp</span></a><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">aero_bracket_stress.pdf</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">SVG size: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.stat" title="pathlib.Path.stat"><span class="n">svg_path</span><span class="o">.</span><span class="n">stat</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> KB</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">PDF size: </span><span class="si">{</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.stat" title="pathlib.Path.stat"><span class="n">pdf_path</span><span class="o">.</span><span class="n">stat</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> KB</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>SVG size: 139.0 KB
 PDF size: 157.1 KB
 </pre></div>
 </div>
-<p>In Jupyter notebooks or Sphinx-Gallery, evaluating <code class="docutils literal notranslate"><span class="pre">graphic</span></code> renders inline
-via <code class="docutils literal notranslate"><span class="pre">_repr_svg_()</span></code>:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><span class="n">graphic</span></a><span class="w">
+<p>Preview the exact standalone vector composition via <code class="docutils literal notranslate"><span class="pre">graphic.to_rgba()</span></code>
+(or inline in Jupyter via <code class="docutils literal notranslate"><span class="pre">graphic._repr_svg_()</span></code>):</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.2</span><span class="p">,</span> <span class="mf">5.2</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_rgba.html#pyvista_vector.VectorGraphic.to_rgba" title="pyvista_vector.VectorGraphic.to_rgba"><span class="n">graphic</span><span class="o">.</span><span class="n">to_rgba</span></a><span class="p">(</span><span class="mi">960</span><span class="p">,</span> <span class="mi">700</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">pad</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;pyvista_vector.render.VectorGraphic object at 0x7f329e7aec10&gt;
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.271 seconds)</p>
+<img src="../_images/sphx_glr_00-basic-vector-export_001.png" srcset="../_images/sphx_glr_00-basic-vector-export_001.png" alt="00 basic vector export" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.286 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-00-basic-vector-export-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../_downloads/8b194ac09b1158adb4c287538f96425c/00-basic-vector-export.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">00-basic-vector-export.ipynb</span></code></a></p>
