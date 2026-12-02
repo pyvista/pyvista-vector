@@ -55,7 +55,7 @@ Interactive hotkeys inside ``pl.show()``:
  .. code-block:: none
 
 
-    <pyvista_vector.render.VectorGraphic object at 0x11bc1d160>
+    <pyvista_vector.render.VectorGraphic object at 0x11e719160>
 
 
 
@@ -92,7 +92,7 @@ Interactive hotkeys inside ``pl.show()``:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.017 seconds)
+   **Total running time of the script:** (0 minutes 1.584 seconds)
 
 
 .. _sphx_glr_download_auto_examples_03-live-vectorized-mode.py:

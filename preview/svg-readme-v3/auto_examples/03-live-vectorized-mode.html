@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Real-Time Vector Graphics in PyVista Plotter &#8212; pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=56400821"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=49e1bf35"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'auto_examples/03-live-vectorized-mode';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Basic Pure-Vector SVG &amp; PDF Export" href="00-basic-vector-export.html" />
+    <link rel="prev" title="Examples" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.1.dev3+gee499b2.d20261202" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/pyvista/pyvista-vector" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">pyvista-vector</a></li>
+</ul>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Real-Time Vector Graphics in PyVista Plotter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00-basic-vector-export.html">Basic Pure-Vector SVG &amp; PDF Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05-animated-svg-mode-shape.html">Animated Pure-SMIL SVG Mode Shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
+</ul>
+</details></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render.html">pyvista_vector.render</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_svg.html">pyvista_vector.render_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_pdf.html">pyvista_vector.render_pdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_svg.html">pyvista_vector.save_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_pdf.html">pyvista_vector.save_pdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_vector.html">pyvista_vector.save_vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.animate_mode_shape.html">pyvista_vector.animate_mode_shape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.register.html">pyvista_vector.register</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.library_path.html">pyvista_vector.library_path</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.html">pyvista_vector.VectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.inactive_rings.html">pyvista_vector.VectorGraphic.inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.iso_rings.html">pyvista_vector.VectorGraphic.iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.polylines.html">pyvista_vector.VectorGraphic.polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html">pyvista_vector.VectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_rings.html">pyvista_vector.VectorGraphic.shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.silhouette_rings.html">pyvista_vector.VectorGraphic.silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_pdf.html">pyvista_vector.VectorGraphic.to_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_rgba.html">pyvista_vector.VectorGraphic.to_rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_svg.html">pyvista_vector.VectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.__init__.html">pyvista_vector.VectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.inactive_rings.html">pyvista_vector.VectorGraphic.inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.iso_rings.html">pyvista_vector.VectorGraphic.iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.polylines.html">pyvista_vector.VectorGraphic.polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html">pyvista_vector.VectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_rings.html">pyvista_vector.VectorGraphic.shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.silhouette_rings.html">pyvista_vector.VectorGraphic.silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_pdf.html">pyvista_vector.VectorGraphic.to_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_rgba.html">pyvista_vector.VectorGraphic.to_rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_svg.html">pyvista_vector.VectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.bands.html">pyvista_vector.VectorGraphic.bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_bands.html">pyvista_vector.VectorGraphic.shade_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.summary.html">pyvista_vector.VectorGraphic.summary</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.html">pyvista_vector.AnimatedVectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.__init__.html">pyvista_vector.AnimatedVectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.size_bytes.html">pyvista_vector.AnimatedVectorGraphic.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.size_kb.html">pyvista_vector.AnimatedVectorGraphic.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.svg.html">pyvista_vector.AnimatedVectorGraphic.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.n_playback_frames.html">pyvista_vector.AnimatedVectorGraphic.n_playback_frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.n_unique_states.html">pyvista_vector.AnimatedVectorGraphic.n_unique_states</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.configure.html">pyvista_vector.VectorGraphicsPlotterComponent.configure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.refresh.html">pyvista_vector.VectorGraphicsPlotterComponent.refresh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.render.html">pyvista_vector.VectorGraphicsPlotterComponent.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save.html">pyvista_vector.VectorGraphicsPlotterComponent.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_pdf.html">pyvista_vector.VectorGraphicsPlotterComponent.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_svg.html">pyvista_vector.VectorGraphicsPlotterComponent.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.to_axes.html">pyvista_vector.VectorGraphicsPlotterComponent.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.toggle.html">pyvista_vector.VectorGraphicsPlotterComponent.toggle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.__init__.html">pyvista_vector.VectorGraphicsPlotterComponent.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.configure.html">pyvista_vector.VectorGraphicsPlotterComponent.configure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.refresh.html">pyvista_vector.VectorGraphicsPlotterComponent.refresh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.render.html">pyvista_vector.VectorGraphicsPlotterComponent.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save.html">pyvista_vector.VectorGraphicsPlotterComponent.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_pdf.html">pyvista_vector.VectorGraphicsPlotterComponent.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_svg.html">pyvista_vector.VectorGraphicsPlotterComponent.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.to_axes.html">pyvista_vector.VectorGraphicsPlotterComponent.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.toggle.html">pyvista_vector.VectorGraphicsPlotterComponent.toggle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.enabled.html">pyvista_vector.VectorGraphicsPlotterComponent.enabled</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.last_graphic.html">pyvista_vector.VectorGraphicsPlotterComponent.last_graphic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.options.html">pyvista_vector.VectorGraphicsPlotterComponent.options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.visible.html">pyvista_vector.VectorGraphicsPlotterComponent.visible</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.EnableVectorGraphicsMethod.html">pyvista_vector.EnableVectorGraphicsMethod</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.EnableVectorGraphicsMethod.__init__.html">pyvista_vector.EnableVectorGraphicsMethod.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.DisableVectorGraphicsMethod.html">pyvista_vector.DisableVectorGraphicsMethod</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.DisableVectorGraphicsMethod.__init__.html">pyvista_vector.DisableVectorGraphicsMethod.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.html">pyvista_vector.VectorGraphicsAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.__init__.html">pyvista_vector.VectorGraphicsAccessor.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsTheme.html">pyvista_vector.VectorGraphicsTheme</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsTheme.__init__.html">pyvista_vector.VectorGraphicsTheme.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPaperTheme.html">pyvista_vector.VectorGraphicsPaperTheme</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPaperTheme.__init__.html">pyvista_vector.VectorGraphicsPaperTheme.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.html">pyvista_vector.CoreSummary</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.__init__.html">pyvista_vector.CoreSummary.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.clim_min.html">pyvista_vector.CoreSummary.clim_min</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.clim_max.html">pyvista_vector.CoreSummary.clim_max</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.plot_bounds.html">pyvista_vector.CoreSummary.plot_bounds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_bands.html">pyvista_vector.CoreSummary.n_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_iso_rings.html">pyvista_vector.CoreSummary.n_iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_shade_bands.html">pyvista_vector.CoreSummary.n_shade_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_shade_rings.html">pyvista_vector.CoreSummary.n_shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_inactive_rings.html">pyvista_vector.CoreSummary.n_inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_silhouette_rings.html">pyvista_vector.CoreSummary.n_silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_polylines.html">pyvista_vector.CoreSummary.n_polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_visible_triangles.html">pyvista_vector.CoreSummary.n_visible_triangles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.total_output_vertices.html">pyvista_vector.CoreSummary.total_output_vertices</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.html">pyvista_vector.BandInfo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.__init__.html">pyvista_vector.BandInfo.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.level_lo.html">pyvista_vector.BandInfo.level_lo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.level_hi.html">pyvista_vector.BandInfo.level_hi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.rgba.html">pyvista_vector.BandInfo.rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.first_ring.html">pyvista_vector.BandInfo.first_ring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.ring_count.html">pyvista_vector.BandInfo.ring_count</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../c_api.html">The C Library</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks/index.html">Benchmarks</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/auto_examples/03-live-vectorized-mode.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Real-Time Vector Graphics in PyVista Plotter</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-auto-examples-03-live-vectorized-mode-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code.</p>
+</div>
+<section class="sphx-glr-example-title" id="real-time-vector-graphics-in-pyvista-plotter">
+<span id="sphx-glr-auto-examples-03-live-vectorized-mode-py"></span><h1>Real-Time Vector Graphics in PyVista Plotter<a class="headerlink" href="#real-time-vector-graphics-in-pyvista-plotter" title="Link to this heading">#</a></h1>
+<p>Enable <code class="docutils literal notranslate"><span class="pre">pyvista-vector</span></code>’s real-time WYSIWYG vector graphics on any
+<a class="reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.html#pyvista.Plotter" title="(in PyVista v0.49.2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyvista.Plotter</span></code></a> (via <code class="docutils literal notranslate"><span class="pre">pl.enable_vector_graphics(...)</span></code>) or directly in
+<a class="reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.plot.html#pyvista.DataSet.plot" title="(in PyVista v0.49.2)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pyvista.DataSet.plot()</span></code></a> (via <code class="docutils literal notranslate"><span class="pre">enable_vector_graphics=True</span></code> and
+<code class="docutils literal notranslate"><span class="pre">vector_graphics_options={...}</span></code>) to preview crisp publication contour bands,
+3D studio-lighting glazes, silhouettes, and sharp CAD creases interactively as
+you orbit, pan, and zoom.</p>
+<p>Interactive hotkeys inside <code class="docutils literal notranslate"><span class="pre">pl.show()</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m</span></code>: Toggle vector graphics overlay ON / OFF (instant A/B comparison with OpenGL)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[</span></code> / <code class="docutils literal notranslate"><span class="pre">]</span></code>: Decrease / increase the number of discrete contour bands live</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">l</span></code>: Toggle pure-vector 3D studio lighting glazes ON / OFF</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">i</span></code>: Toggle contour isolines ON / OFF</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k</span></code>: Toggle sharp dihedral CAD creases ON / OFF</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">E</span></code> (Shift+E): Export <code class="docutils literal notranslate"><span class="pre">pyvista_vector_figure.pdf</span></code> and <code class="docutils literal notranslate"><span class="pre">.svg</span></code> of the exact view</p></li>
+</ul>
+<img src="../_images/sphx_glr_03-live-vectorized-mode_001.png" srcset="../_images/sphx_glr_03-live-vectorized-mode_001.png" alt="03 live vectorized mode" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;pyvista_vector.render.VectorGraphic object at 0x11e719160&gt;
+</pre></div>
+</div>
+<div class="line-block">
+<div class="line"><br /></div>
+</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pv</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">pyvista_vector</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pvvec</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-function reference internal" href="../_autosummary/pyvista_vector.register.html#pyvista_vector.register" title="pyvista_vector.register"><span class="n">pvvec</span><span class="o">.</span><span class="n">register</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.UnstructuredGrid.html#pyvista.UnstructuredGrid" title="pyvista.UnstructuredGrid"><span class="n">bracket</span></a> <span class="o">=</span> <span class="n">examples</span><span class="o">.</span><span class="n">download_aero_bracket</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.point_data.html#pyvista.DataSet.point_data" title="pyvista.DataSet.point_data"><span class="n">bracket</span><span class="o">.</span><span class="n">point_data</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Stress (MPa)</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.point_data.html#pyvista.DataSet.point_data" title="pyvista.DataSet.point_data"><span class="n">bracket</span><span class="o">.</span><span class="n">point_data</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">von Mises stress</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1e-6</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.html#pyvista.Plotter" title="pyvista.Plotter"><span class="n">pl</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.html#pyvista.Plotter" title="pyvista.Plotter"><span class="n">pv</span><span class="o">.</span><span class="n">Plotter</span></a><span class="p">(</span><span class="n">window_size</span><span class="o">=</span><span class="p">(</span><span class="mi">880</span><span class="p">,</span> <span class="mi">660</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-method reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.add_mesh.html#pyvista.Plotter.add_mesh" title="pyvista.Plotter.add_mesh"><span class="n">pl</span><span class="o">.</span><span class="n">add_mesh</span></a><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.UnstructuredGrid.html#pyvista.UnstructuredGrid" title="pyvista.UnstructuredGrid"><span class="n">bracket</span></a><span class="p">,</span> <span class="n">scalars</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Stress (MPa)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">turbo</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">scalar_bar_args</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">title</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">Stress (MPa)</span><span class="s2">&quot;</span><span class="p">}</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-method reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.view_isometric.html#pyvista.Plotter.view_isometric" title="pyvista.Plotter.view_isometric"><span class="n">pl</span><span class="o">.</span><span class="n">view_isometric</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.EnableVectorGraphicsMethod.html#pyvista_vector.EnableVectorGraphicsMethod" title="pyvista_vector.EnableVectorGraphicsMethod"><span class="n">pl</span><span class="o">.</span><span class="n">enable_vector_graphics</span></a><span class="p">(</span><span class="n">preset</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">paper</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">n_bands</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Export the exact WYSIWYG vector figure to PDF or SVG at any camera angle:</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><span class="n">graphic</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-method reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.render.html#pyvista_vector.VectorGraphicsPlotterComponent.render" title="pyvista_vector.VectorGraphicsPlotterComponent.render"><span class="n">pl</span><span class="o">.</span><span class="n">vector_graphics</span><span class="o">.</span><span class="n">render</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-method reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.Plotter.show.html#pyvista.Plotter.show" title="pyvista.Plotter.show"><span class="n">pl</span><span class="o">.</span><span class="n">show</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><span class="n">graphic</span></a><span class="w">
+</span></pre></div></div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.584 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-03-live-vectorized-mode-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/fa93aadbd4fab2ac528f1edb41a4c841/03-live-vectorized-mode.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">03-live-vectorized-mode.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/547e4b9d7bd36ae31802133519c7c96b/03-live-vectorized-mode.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">03-live-vectorized-mode.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/0eef3885f54a15c22249ee4536883f2e/03-live-vectorized-mode.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">03-live-vectorized-mode.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Alex Kaszynski
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, The PyVista Developers.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

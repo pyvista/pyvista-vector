@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyvista_vector.VectorGraphicsAccessor &#8212; pyvista-vector 0.1.1.dev1+gf339a18.d20261201 documentation</title>
+    <title>pyvista_vector.VectorGraphicsAccessor &#8212; pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=6737ae79"></script>
+    <script src="../_static/documentation_options.js?v=56400821"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,11 +55,11 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="pyvista_vector.VectorGraphicsAccessor.plot" href="pyvista_vector.VectorGraphicsAccessor.plot.html" />
+    <link rel="next" title="pyvista_vector.VectorGraphicsAccessor.animate_mode" href="pyvista_vector.VectorGraphicsAccessor.animate_mode.html" />
     <link rel="prev" title="pyvista_vector.DisableVectorGraphicsMethod.__init__" href="pyvista_vector.DisableVectorGraphicsMethod.__init__.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.1.dev1+gf339a18.d20261201" />
+  <meta name="docsearch:version" content="0.1.1.dev3+gee499b2.d20261202" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -188,8 +188,8 @@
       
     
     
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev1+gf339a18.d20261201 documentation - Home"/>
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev1+gf339a18.d20261201 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
   
   
 </a></div>
@@ -224,6 +224,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/03-live-vectorized-mode.html">Real-Time Vector Graphics in PyVista Plotter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/00-basic-vector-export.html">Basic Pure-Vector SVG &amp; PDF Export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../auto_examples/05-animated-svg-mode-shape.html">Animated Pure-SMIL SVG Mode Shapes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
 </ul>
@@ -237,6 +238,10 @@
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_svg.html">pyvista_vector.save_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_pdf.html">pyvista_vector.save_pdf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_vector.html">pyvista_vector.save_vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.animate_mode_shape.html">pyvista_vector.animate_mode_shape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.register.html">pyvista_vector.register</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
@@ -264,6 +269,22 @@
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphic.bands.html">pyvista_vector.VectorGraphic.bands</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphic.shade_bands.html">pyvista_vector.VectorGraphic.shade_bands</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphic.summary.html">pyvista_vector.VectorGraphic.summary</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.html">pyvista_vector.AnimatedVectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.__init__.html">pyvista_vector.AnimatedVectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.size_bytes.html">pyvista_vector.AnimatedVectorGraphic.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.size_kb.html">pyvista_vector.AnimatedVectorGraphic.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.svg.html">pyvista_vector.AnimatedVectorGraphic.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.n_playback_frames.html">pyvista_vector.AnimatedVectorGraphic.n_playback_frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.n_unique_states.html">pyvista_vector.AnimatedVectorGraphic.n_unique_states</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -299,16 +320,20 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="current reference internal" href="#">pyvista_vector.VectorGraphicsAccessor</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.__init__.html">pyvista_vector.VectorGraphicsAccessor.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
@@ -528,14 +553,20 @@
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html#pyvista_vector.VectorGraphicsAccessor.plot" title="pyvista_vector.VectorGraphicsAccessor.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot</span></code></a>(*[, vector_graphics_options])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.animate_mode.html#pyvista_vector.VectorGraphicsAccessor.animate_mode" title="pyvista_vector.VectorGraphicsAccessor.animate_mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">animate_mode</span></code></a>(mode, **kwargs)</p></td>
+<td><p>Render a 3D vibration mode shape into a compact pure-SMIL animated SVG.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html#pyvista_vector.VectorGraphicsAccessor.plot" title="pyvista_vector.VectorGraphicsAccessor.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot</span></code></a>(*[, vector_graphics_options])</p></td>
 <td><p>Plot this dataset with <code class="docutils literal notranslate"><span class="pre">enable_vector_graphics=True</span></code> via <a class="reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.plot.html#pyvista.plot" title="(in PyVista v0.49.2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista.plot()</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html#pyvista_vector.VectorGraphicsAccessor.render" title="pyvista_vector.VectorGraphicsAccessor.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a>(**kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html#pyvista_vector.VectorGraphicsAccessor.render" title="pyvista_vector.VectorGraphicsAccessor.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a>(**kwargs)</p></td>
 <td><p>Render this dataset into a pure-vector <a class="reference internal" href="pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><code class="xref py py-class docutils literal notranslate"><span class="pre">VectorGraphic</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html#pyvista_vector.VectorGraphicsAccessor.save" title="pyvista_vector.VectorGraphicsAccessor.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a>(path, **kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html#pyvista_vector.VectorGraphicsAccessor.save" title="pyvista_vector.VectorGraphicsAccessor.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a>(path, **kwargs)</p></td>
 <td><p>Export this dataset to <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> or <code class="docutils literal notranslate"><span class="pre">.svg</span></code> based on <em>path</em> suffix.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html#pyvista_vector.VectorGraphicsAccessor.save_mode_animation" title="pyvista_vector.VectorGraphicsAccessor.save_mode_animation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save_mode_animation</span></code></a>(path, mode, **kwargs)</p></td>
+<td><p>Write a compact pure-SMIL animated SVG of <em>mode</em> to <em>path</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_pdf.html#pyvista_vector.VectorGraphicsAccessor.save_pdf" title="pyvista_vector.VectorGraphicsAccessor.save_pdf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save_pdf</span></code></a>(path, **kwargs)</p></td>
 <td><p>Export this dataset to a standalone PDF 1.4 vector file.</p></td>
@@ -555,14 +586,20 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.__init__.html#pyvista_vector.VectorGraphicsAccessor.__init__" title="pyvista_vector.VectorGraphicsAccessor.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.__init__</span></code></a>(dataset)</p></td>
 <td><p>Bind accessor to <em>dataset</em>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html#pyvista_vector.VectorGraphicsAccessor.plot" title="pyvista_vector.VectorGraphicsAccessor.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.plot</span></code></a>(*[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.animate_mode.html#pyvista_vector.VectorGraphicsAccessor.animate_mode" title="pyvista_vector.VectorGraphicsAccessor.animate_mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.animate_mode</span></code></a>(mode, ...)</p></td>
+<td><p>Render a 3D vibration mode shape into a compact pure-SMIL animated SVG.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.plot.html#pyvista_vector.VectorGraphicsAccessor.plot" title="pyvista_vector.VectorGraphicsAccessor.plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.plot</span></code></a>(*[, ...])</p></td>
 <td><p>Plot this dataset with <code class="docutils literal notranslate"><span class="pre">enable_vector_graphics=True</span></code> via <a class="reference external" href="https://docs.pyvista.org/api/plotting/_autosummary/pyvista.plot.html#pyvista.plot" title="(in PyVista v0.49.2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista.plot()</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html#pyvista_vector.VectorGraphicsAccessor.render" title="pyvista_vector.VectorGraphicsAccessor.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.render</span></code></a>(**kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.render.html#pyvista_vector.VectorGraphicsAccessor.render" title="pyvista_vector.VectorGraphicsAccessor.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.render</span></code></a>(**kwargs)</p></td>
 <td><p>Render this dataset into a pure-vector <a class="reference internal" href="pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><code class="xref py py-class docutils literal notranslate"><span class="pre">VectorGraphic</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html#pyvista_vector.VectorGraphicsAccessor.save" title="pyvista_vector.VectorGraphicsAccessor.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.save</span></code></a>(path, **kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save.html#pyvista_vector.VectorGraphicsAccessor.save" title="pyvista_vector.VectorGraphicsAccessor.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.save</span></code></a>(path, **kwargs)</p></td>
 <td><p>Export this dataset to <code class="docutils literal notranslate"><span class="pre">.pdf</span></code> or <code class="docutils literal notranslate"><span class="pre">.svg</span></code> based on <em>path</em> suffix.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html#pyvista_vector.VectorGraphicsAccessor.save_mode_animation" title="pyvista_vector.VectorGraphicsAccessor.save_mode_animation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.save_mode_animation</span></code></a>(...)</p></td>
+<td><p>Write a compact pure-SMIL animated SVG of <em>mode</em> to <em>path</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pyvista_vector.VectorGraphicsAccessor.save_pdf.html#pyvista_vector.VectorGraphicsAccessor.save_pdf" title="pyvista_vector.VectorGraphicsAccessor.save_pdf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VectorGraphicsAccessor.save_pdf</span></code></a>(path, **kwargs)</p></td>
 <td><p>Export this dataset to a standalone PDF 1.4 vector file.</p></td>
