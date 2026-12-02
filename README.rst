@@ -28,7 +28,7 @@ rotor benchmarks. Every figure inside the PDF is stored as pure mathematical
 vector paths with zero raster bitmaps (zoom to ``3200%+`` in any PDF viewer to
 inspect).
 
-.. figure:: doc/images/gallery_showcase.png
+.. figure:: doc/images/gallery_showcase.svg
    :alt: Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes
 
    3D aerospace structural FEA, cooled gas-turbine blade modes, structural
@@ -68,7 +68,7 @@ fundamental fronts:
    masking (``mask=...``) that separates observed scalar contours from shadowed
    geometry with razor-sharp vector boundaries.
 
-.. figure:: doc/images/research_rotor_modes_1p83m.png
+.. figure:: doc/images/research_rotor_modes_1p83m.svg
    :alt: 1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes
 
    **Motivating turbomachinery research application (mode shapes):** Ten views
@@ -76,10 +76,10 @@ fundamental fronts:
    comparing full-rotor reference deflections against partial line-of-sight 3D
    SLDV back-projections (grey optical shadow mask) and Subset of Nominal Modes
    (SNM) reconstructions across front oblique and aft unobserved views —
-   exported as a single **1.2 MB pure-vector PDF** rather than an 800+ MB
+   exported as a single **1.2 MB pure-vector PDF / SVG** rather than an 800+ MB
    per-triangle polygon soup.
 
-.. figure:: doc/images/research_rotor_strain_reconstruction.png
+.. figure:: doc/images/research_rotor_strain_reconstruction.svg
    :alt: Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures
 
    **Motivating turbomachinery research application (vibratory strain):**
@@ -117,7 +117,7 @@ topological contour extraction** inside a multi-threaded C++17 engine
 Benchmarks on ``pyvista.examples`` Datasets
 -------------------------------------------
 
-.. figure:: doc/images/benchmark_gl2ps_comparison.png
+.. figure:: doc/images/benchmark_gl2ps_comparison.svg
    :alt: Vector PDF File Size Comparison Across pyvista.examples
 
    Output PDF size and end-to-end C++ render time across ``pyvista.examples``
