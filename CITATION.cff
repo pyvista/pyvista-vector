@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "pyvista-vector: Compact Pure-Vector 2D Contours and Animated Mode Shapes from 3D PyVista Meshes"
+message: "If you use pyvista-vector in scientific publications or engineering reports, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Kaszynski
+    given-names: Alexander A.
+    orcid: "https://orcid.org/0000-0002-8232-7212"
+    affiliation: "Advanced Engineering Analysis LLC"
+repository-code: "https://github.com/pyvista/pyvista-vector"
+url: "https://pyvista.github.io/pyvista-vector/"
+license: MIT
+version: 0.2.0
+date-released: "2026-12-02"
+keywords:
+  - Python
+  - C++
+  - PyVista
+  - VTK
+  - vector graphics
+  - SVG
+  - PDF
+  - scientific visualization
+  - finite-element analysis
+  - structural dynamics
