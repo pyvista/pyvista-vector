@@ -31,10 +31,10 @@ import pyvista_vector as pvvec
 
 ###############################################################################
 # Synthesize a coupled first-flapwise-bending / first-torsion (1F/1T) vibration
-# mode shape on the cooled gas-turbine blade dataset (lightly decimated here for
-# fast Sphinx-Gallery builds; the full 199k-triangle mesh produces an ~87 KB SVG):
+# mode shape directly on the full 199,034-triangle cooled gas-turbine blade CAD
+# surface mesh (producing an ~87 KB animated SVG in ~1 second):
 
-blade = examples.download_turbine_blade().decimate_pro(0.85, preserve_topology=True)
+blade = examples.download_turbine_blade()
 pts = blade.points
 z_min, z_ptp = float(pts[:, 2].min()), float(np.ptp(pts[:, 2]))
 u_span = np.clip(((pts[:, 2] - z_min) / z_ptp - 0.30) / 0.70, 0.0, 1.0)
@@ -86,7 +86,7 @@ plt.show()
 # :func:`pyvista_vector.animate_mode_shape` (also available via the PyVista
 # accessor ``blade.vector_graphics.animate_mode(...)``). Returning ``anim`` as
 # the final expression displays the live looping vector animation directly in
-# Jupyter and Sphinx-Gallery via ``_repr_svg_()``:
+# Jupyter and Sphinx-Gallery via ``_repr_svg_()`` / ``_repr_html_()``:
 
 anim = pvvec.animate_mode_shape(
     blade,
@@ -101,7 +101,9 @@ anim = pvvec.animate_mode_shape(
     camera_position=(1.15, 0.95, 0.62),
     width_pt=560.0,
     height_pt=395.0,
-    title="Coupled 1F/1T Mode Shape (Pure-SMIL Vector Animation)",
+    grid_size=(460, 340),
+    simplify_tol_pt=0.42,
+    title="Coupled 1F/1T Mode Shape (199k Tris, Pure-SMIL Vector Animation)",
     scalar_bar_title="u / u_0",
     frequency_hz=1854.0,
     compact=True,

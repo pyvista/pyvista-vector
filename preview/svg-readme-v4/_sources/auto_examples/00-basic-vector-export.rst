@@ -144,7 +144,7 @@ Preview the exact standalone vector composition via ``graphic.to_rgba()``
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.726 seconds)
+   **Total running time of the script:** (0 minutes 0.740 seconds)
 
 
 .. _sphx_glr_download_auto_examples_00-basic-vector-export.py:
