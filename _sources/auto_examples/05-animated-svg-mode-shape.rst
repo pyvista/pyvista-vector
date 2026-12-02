@@ -446,7 +446,7 @@ Jupyter and Sphinx-Gallery via ``_repr_svg_()`` / ``_repr_html_()``:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.082 seconds)
+   **Total running time of the script:** (0 minutes 6.441 seconds)
 
 
 .. _sphx_glr_download_auto_examples_05-animated-svg-mode-shape.py:
