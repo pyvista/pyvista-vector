@@ -21,6 +21,7 @@ all modern browsers with zero JavaScript and zero CSS ``@keyframes``:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from dataclasses import field
 import math
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -564,7 +565,7 @@ class AnimatedVectorGraphic:
     and modern browsers without JavaScript or CSS ``@keyframes``.
     """
 
-    svg: str
+    svg: str = field(repr=False)
     n_playback_frames: int
     n_unique_states: int
     duration_s: float
@@ -596,8 +597,18 @@ class AnimatedVectorGraphic:
         return out
 
     def _repr_svg_(self) -> str:
-        """Display inline as a live animated SVG in Jupyter and Sphinx-Gallery."""
+        """Display inline as a live animated SVG in IPython and Jupyter."""
         return self.svg
+
+    def _repr_html_(self) -> str:
+        """Display inline as a live animated SVG in Sphinx-Gallery and HTML notebooks."""
+        body = self.svg
+        if body.startswith("<?xml"):
+            _, _, body = body.partition("?>")
+        return (
+            '<div class="pvvec-animated-svg" style="text-align:center;max-width:100%;overflow-x:auto;">'
+            f"{body.lstrip()}</div>"
+        )
 
 
 def render_animated_svg(  # noqa: C901, PLR0912, PLR0915

@@ -45,6 +45,9 @@ def test_animate_mode_shape_deduplication_and_pure_smil_structure(tmp_path: Path
     assert anim.size_bytes == len(anim.to_svg().encode("utf-8"))
     assert 0.0 < anim.size_kb < 90.0
     assert anim._repr_svg_() == anim.to_svg()
+    assert "<svg " in anim._repr_html_()
+    assert "<?xml" not in anim._repr_html_()
+    assert "<?xml" not in repr(anim)
 
     svg_text = anim.to_svg()
     assert "<animate " in svg_text
