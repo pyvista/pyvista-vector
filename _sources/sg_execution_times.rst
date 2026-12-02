@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:50.671** total execution time for 6 files **from all galleries**:
+**01:07.191** total execution time for 6 files **from all galleries**:
 
 .. container::
 
@@ -32,21 +32,21 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_auto_examples_01-compare-gl2ps.py` (``../examples/01-compare-gl2ps.py``)
-     - 00:12.221
-     - 0.0
    * - :ref:`sphx_glr_auto_examples_03-live-vectorized-mode.py` (``../examples/03-live-vectorized-mode.py``)
-     - 00:12.124
+     - 00:26.897
      - 0.0
-   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
-     - 00:09.654
+   * - :ref:`sphx_glr_auto_examples_01-compare-gl2ps.py` (``../examples/01-compare-gl2ps.py``)
+     - 00:11.395
      - 0.0
    * - :ref:`sphx_glr_auto_examples_02-pyvista-examples-gallery.py` (``../examples/02-pyvista-examples-gallery.py``)
-     - 00:08.013
+     - 00:10.211
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
+     - 00:09.962
      - 0.0
    * - :ref:`sphx_glr_auto_examples_05-animated-svg-mode-shape.py` (``../examples/05-animated-svg-mode-shape.py``)
-     - 00:06.441
+     - 00:06.599
      - 0.0
    * - :ref:`sphx_glr_auto_examples_00-basic-vector-export.py` (``../examples/00-basic-vector-export.py``)
-     - 00:02.218
+     - 00:02.127
      - 0.0
