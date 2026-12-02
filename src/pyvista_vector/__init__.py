@@ -31,6 +31,11 @@ from pyvista_vector._plugin import VectorGraphicsPlotterComponent
 from pyvista_vector._plugin import VectorGraphicsTheme
 from pyvista_vector._plugin import register
 from pyvista_vector._plugin import unregister
+from pyvista_vector.animation import AnimatedVectorGraphic
+from pyvista_vector.animation import animate_mode_shape
+from pyvista_vector.animation import render_animated_svg
+from pyvista_vector.animation import save_animated_svg
+from pyvista_vector.animation import save_mode_animation
 from pyvista_vector.mpl import add_to_axes
 from pyvista_vector.render import VectorGraphic
 from pyvista_vector.render import render
@@ -48,6 +53,7 @@ __all__ = [
     "LINE_PATCH_BORDER",
     "LINE_SILHOUETTE",
     "THREADS_AUTO",
+    "AnimatedVectorGraphic",
     "BandInfo",
     "CoreSummary",
     "CoreUnavailableError",
@@ -62,11 +68,15 @@ __all__ = [
     "VectorGraphicsTheme",
     "__version__",
     "add_to_axes",
+    "animate_mode_shape",
     "library_path",
     "register",
     "render",
+    "render_animated_svg",
     "render_pdf",
     "render_svg",
+    "save_animated_svg",
+    "save_mode_animation",
     "save_pdf",
     "save_svg",
     "save_vector",

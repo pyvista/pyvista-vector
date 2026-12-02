@@ -35,6 +35,9 @@ import pyvista as pv
 from pyvista import _vtk
 from pyvista.plotting.themes import Theme
 
+from pyvista_vector.animation import AnimatedVectorGraphic
+from pyvista_vector.animation import animate_mode_shape
+from pyvista_vector.animation import save_mode_animation
 from pyvista_vector.datasets import PreparedSurface
 from pyvista_vector.datasets import extract_plotter_scene
 from pyvista_vector.mpl import add_to_axes
@@ -571,6 +574,23 @@ class VectorGraphicsAccessor:
     def to_axes(self, ax: Axes, **kwargs: Any) -> ScalarMappable:  # noqa: ANN401
         """Add pure-vector contours of this dataset onto a Matplotlib ``Axes``."""
         return add_to_axes(ax, self._dataset, **kwargs)
+
+    def animate_mode(
+        self,
+        mode: str | Any,  # noqa: ANN401
+        **kwargs: Any,  # noqa: ANN401
+    ) -> AnimatedVectorGraphic:
+        """Render a 3D vibration mode shape into a compact pure-SMIL animated SVG."""
+        return animate_mode_shape(self._dataset, mode, **kwargs)
+
+    def save_mode_animation(
+        self,
+        path: Path | str,
+        mode: str | Any,  # noqa: ANN401
+        **kwargs: Any,  # noqa: ANN401
+    ) -> Path:
+        """Write a compact pure-SMIL animated SVG of *mode* to *path*."""
+        return save_mode_animation(self._dataset, path, mode, **kwargs)
 
     def plot(
         self,

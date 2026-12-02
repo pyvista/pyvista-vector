@@ -25,11 +25,11 @@ from pyvista import examples
 import pyvista_vector as pvvec
 
 ###############################################################################
-# Construct a 16-sector bladed disk from the PyVista turbine blade mesh (lightly
-# decimated for fast gallery execution) and assign a localized mistuned bending-
-# torsion deflection field along with a line-of-sight visibility mask:
+# Construct a 20-sector bladed disk directly from the full 199,034-triangle
+# PyVista turbine blade mesh (~3.98M total triangles) and assign a localized
+# mistuned bending-torsion deflection field plus a line-of-sight visibility mask:
 
-raw_blade = examples.download_turbine_blade().decimate_pro(0.92, preserve_topology=True)
+raw_blade = examples.download_turbine_blade()
 bpts = raw_blade.points.copy()
 # Center chord/axial coordinates and orient blade span radially along +r
 bpts[:, 0] -= bpts[:, 0].mean()

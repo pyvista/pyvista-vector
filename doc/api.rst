@@ -19,6 +19,10 @@ in memory.
    pyvista_vector.save_svg
    pyvista_vector.save_pdf
    pyvista_vector.save_vector
+   pyvista_vector.animate_mode_shape
+   pyvista_vector.save_mode_animation
+   pyvista_vector.render_animated_svg
+   pyvista_vector.save_animated_svg
    pyvista_vector.add_to_axes
    pyvista_vector.register
    pyvista_vector.unregister
@@ -35,6 +39,7 @@ glazes, silhouette clip rings, feature polylines, and inline Jupyter
    :toctree: _autosummary
 
    pyvista_vector.VectorGraphic
+   pyvista_vector.AnimatedVectorGraphic
    pyvista_vector.VectorGraphicsPlotterComponent
    pyvista_vector.EnableVectorGraphicsMethod
    pyvista_vector.DisableVectorGraphicsMethod

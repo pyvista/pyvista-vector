@@ -28,7 +28,7 @@ rotor benchmarks. Every figure inside the PDF is stored as pure mathematical
 vector paths with zero raster bitmaps (zoom to ``3200%+`` in any PDF viewer to
 inspect).
 
-.. figure:: doc/images/gallery_showcase.png
+.. figure:: doc/images/gallery_showcase.svg
    :alt: Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes
 
    3D aerospace structural FEA, cooled gas-turbine blade modes, structural
@@ -68,7 +68,7 @@ fundamental fronts:
    masking (``mask=...``) that separates observed scalar contours from shadowed
    geometry with razor-sharp vector boundaries.
 
-.. figure:: doc/images/research_rotor_modes_1p83m.png
+.. figure:: doc/images/research_rotor_modes_1p83m.svg
    :alt: 1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes
 
    **Motivating turbomachinery research application (mode shapes):** Ten views
@@ -76,10 +76,10 @@ fundamental fronts:
    comparing full-rotor reference deflections against partial line-of-sight 3D
    SLDV back-projections (grey optical shadow mask) and Subset of Nominal Modes
    (SNM) reconstructions across front oblique and aft unobserved views —
-   exported as a single **1.2 MB pure-vector PDF** rather than an 800+ MB
+   exported as a single **1.2 MB pure-vector PDF / SVG** rather than an 800+ MB
    per-triangle polygon soup.
 
-.. figure:: doc/images/research_rotor_strain_reconstruction.png
+.. figure:: doc/images/research_rotor_strain_reconstruction.svg
    :alt: Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures
 
    **Motivating turbomachinery research application (vibratory strain):**
@@ -117,7 +117,7 @@ topological contour extraction** inside a multi-threaded C++17 engine
 Benchmarks on ``pyvista.examples`` Datasets
 -------------------------------------------
 
-.. figure:: doc/images/benchmark_gl2ps_comparison.png
+.. figure:: doc/images/benchmark_gl2ps_comparison.svg
    :alt: Vector PDF File Size Comparison Across pyvista.examples
 
    Output PDF size and end-to-end C++ render time across ``pyvista.examples``
@@ -255,6 +255,70 @@ figures:
     fig.colorbar(m1, ax=ax1, fraction=0.042)
     fig.colorbar(m2, ax=ax2, fraction=0.042, label="MPa")
     fig.savefig("composite_figure.pdf")
+
+
+Animated Pure-Vector SVGs (Mode Shapes & Transient Fields)
+----------------------------------------------------------
+
+Export structural vibration mode shapes or arbitrary multi-frame 3D transient
+sequences to **pure-SMIL animated SVGs** that loop natively inside GitHub
+READMEs, Sphinx docs, Jupyter notebooks, and modern browsers—with zero
+JavaScript, zero CSS ``@keyframes``, and zero raster bitmaps (following the
+inline SMIL patterns documented in `svg-motion-cookbook
+<https://github.com/WaterTian/svg-motion-cookbook>`_):
+
+.. figure:: doc/images/animated_turbine_blade_mode.svg
+   :alt: Pure-SMIL animated SVG of a 199k-triangle gas-turbine blade coupled bending-torsion mode shape
+   :align: center
+   :width: 82%
+
+   Coupled 1F/1T flapwise-bending + airfoil-torsion vibration mode on a
+   199,034-triangle cooled gas-turbine blade (16 playback frames, studio
+   lighting glazes, and live phase HUD in an **87 KB** pure-SMIL vector SVG).
+
+.. code-block:: python
+
+    import numpy as np
+    from pyvista import examples
+    import pyvista_vector as pvvec
+
+    blade = examples.download_turbine_blade()
+    pts = blade.points
+    span = np.clip((pts[:, 2] - pts[:, 2].min()) / np.ptp(pts[:, 2]), 0.0, 1.0)
+    chord = (pts[:, 0] - pts[:, 0].mean()) / np.ptp(pts[:, 0])
+    blade.point_data["Mode_1F1T"] = np.column_stack(
+        [0.25 * (span**1.6) * chord, (span**1.85) + 0.9 * (span**1.3) * chord, np.zeros(len(pts))]
+    )
+
+    # One-line pure-SMIL mode animation (or via blade.vector_graphics.save_mode_animation(...))
+    pvvec.save_mode_animation(
+        blade,
+        "blade_mode.svg",
+        mode="Mode_1F1T",
+        cmap="turbo",
+        n_frames=16,
+        duration=2.2,
+        frequency_hz=1854.0,
+        compact=True,
+    )
+
+    # General transient / multi-step sequence export:
+    # pvvec.save_animated_svg([step_0, step_1, step_2, ...], "transient.svg", duration=2.0)
+
+How ``pyvista-vector`` keeps multi-frame 3D vector animations under ~100 KB
+(well below GitHub Camo's ~200 KB live-SVG proxy ceiling):
+
+- **Harmonic time-reversal deduplication:** Exploiting
+  ``sin(pi - theta) = sin(theta)`` renders and stores only ``2M + 1 = 9``
+  unique vector states for a smooth ``4M = 16``-frame oscillation cycle.
+- **Drift-free fixed-point relative paths:** Contours, studio glazes, creases,
+  and silhouettes are quantized to 0.1-pt integer grids first and emitted as
+  telescoping relative deltas (``M x0 y0 l dx dy ... Z``), cutting path syntax
+  by ~3x with zero cumulative rounding drift.
+- **Shared static chrome + inline child SMIL:** The scalar bar, title, and
+  bounding-box camera are locked once across all frames, while inline child
+  ``<animate attributeName="opacity" calcMode="discrete" .../>`` tags drive
+  both the 3D vector frames and the live sine-wave phase HUD.
 
 
 Zero-Dependency C++ Core & C ABI
