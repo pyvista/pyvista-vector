@@ -108,7 +108,7 @@ Save both ``.svg`` and ``.pdf`` vector files without Matplotlib or GL2PS:
 
  .. code-block:: none
 
-    SVG size: 139.0 KB
+    SVG size: 139.1 KB
     PDF size: 157.1 KB
 
 
@@ -144,7 +144,7 @@ Preview the exact standalone vector composition via ``graphic.to_rgba()``
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.286 seconds)
+   **Total running time of the script:** (0 minutes 2.354 seconds)
 
 
 .. _sphx_glr_download_auto_examples_00-basic-vector-export.py:

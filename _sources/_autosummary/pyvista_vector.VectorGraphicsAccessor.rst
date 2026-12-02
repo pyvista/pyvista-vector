@@ -20,6 +20,11 @@
       
       
         
+          VectorGraphicsAccessor.animate_mode
+        
+      
+      
+        
           VectorGraphicsAccessor.plot
         
       
@@ -31,6 +36,11 @@
       
         
           VectorGraphicsAccessor.save
+        
+      
+      
+        
+          VectorGraphicsAccessor.save_mode_animation
         
       
       

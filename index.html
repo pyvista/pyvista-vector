@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyvista-vector &#8212; pyvista-vector 0.1.1.dev2+g4cde0f3 documentation</title>
+    <title>pyvista-vector &#8212; pyvista-vector 0.1.1.dev3+g7b87600 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=0f0fe3d3"></script>
+    <script src="_static/documentation_options.js?v=2c3780c5"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
     <link rel="next" title="Examples" href="auto_examples/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.1.dev2+g4cde0f3" />
+  <meta name="docsearch:version" content="0.1.1.dev3+g7b87600" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -189,8 +189,8 @@
       
     
     
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev2+g4cde0f3 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev3+g7b87600 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev3+g7b87600 documentation - Home"/>
   
   
 </a></div>
@@ -225,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/03-live-vectorized-mode.html">Real-Time Vector Graphics in PyVista Plotter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/00-basic-vector-export.html">Basic Pure-Vector SVG &amp; PDF Export</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="auto_examples/05-animated-svg-mode-shape.html">Animated Pure-SMIL SVG Mode Shapes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
 </ul>
@@ -238,6 +239,10 @@
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_svg.html">pyvista_vector.save_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_pdf.html">pyvista_vector.save_pdf</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_vector.html">pyvista_vector.save_vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.animate_mode_shape.html">pyvista_vector.animate_mode_shape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.register.html">pyvista_vector.register</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
@@ -265,6 +270,22 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphic.bands.html">pyvista_vector.VectorGraphic.bands</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphic.shade_bands.html">pyvista_vector.VectorGraphic.shade_bands</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphic.summary.html">pyvista_vector.VectorGraphic.summary</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.html">pyvista_vector.AnimatedVectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.__init__.html">pyvista_vector.AnimatedVectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.size_bytes.html">pyvista_vector.AnimatedVectorGraphic.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.size_kb.html">pyvista_vector.AnimatedVectorGraphic.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.svg.html">pyvista_vector.AnimatedVectorGraphic.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.n_playback_frames.html">pyvista_vector.AnimatedVectorGraphic.n_playback_frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.n_unique_states.html">pyvista_vector.AnimatedVectorGraphic.n_unique_states</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -300,16 +321,20 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.html">pyvista_vector.VectorGraphicsAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.__init__.html">pyvista_vector.VectorGraphicsAccessor.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
@@ -516,6 +541,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick Start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-time-vector-graphics-in-plotter-mesh-plot">Real-Time Vector Graphics in <code class="docutils literal notranslate"><span class="pre">Plotter</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">mesh.plot()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-panel-matplotlib-integration">Multi-Panel Matplotlib Integration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#animated-pure-vector-svgs-mode-shapes-transient-fields">Animated Pure-Vector SVGs (Mode Shapes &amp; Transient Fields)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-dependency-c-core-c-abi">Zero-Dependency C++ Core &amp; C ABI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#license">License</a><ul class="nav section-nav flex-column">
 </ul>
@@ -546,7 +572,7 @@ rotor benchmarks. Every figure inside the PDF is stored as pure mathematical
 vector paths with zero raster bitmaps (zoom to <code class="docutils literal notranslate"><span class="pre">3200%+</span></code> in any PDF viewer to
 inspect).</p>
 <figure class="align-default" id="id1">
-<img alt="Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes" src="_images/gallery_showcase.png" />
+<img alt="Pure-Vector 2D Contours from 3D Structural FEA, Turbomachinery, and Scan Meshes" src="_images/gallery_showcase.svg" />
 <figcaption>
 <p><span class="caption-text">3D aerospace structural FEA, cooled gas-turbine blade modes, structural
 vibration modes, LiDAR terrain, and dense 3D scans rendered into watertight
@@ -584,19 +610,19 @@ masking (<code class="docutils literal notranslate"><span class="pre">mask=...</
 geometry with razor-sharp vector boundaries.</p></li>
 </ol>
 <figure class="align-default" id="id2">
-<img alt="1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes" src="_images/research_rotor_modes_1p83m.png" />
+<img alt="1.83M-Node 20-Sector Integrally Bladed Rotor Pure-Vector Mode Shapes" src="_images/research_rotor_modes_1p83m.svg" />
 <figcaption>
 <p><span class="caption-text"><strong>Motivating turbomachinery research application (mode shapes):</strong> Ten views
 of a <strong>1.83-million-node</strong>, 20-sector mistuned integrally bladed rotor
 comparing full-rotor reference deflections against partial line-of-sight 3D
 SLDV back-projections (grey optical shadow mask) and Subset of Nominal Modes
 (SNM) reconstructions across front oblique and aft unobserved views —
-exported as a single <strong>1.2 MB pure-vector PDF</strong> rather than an 800+ MB
+exported as a single <strong>1.2 MB pure-vector PDF / SVG</strong> rather than an 800+ MB
 per-triangle polygon soup.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id3">
-<img alt="Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures" src="_images/research_rotor_strain_reconstruction.png" />
+<img alt="Full-Rotor and Blade-Level Vibratory Strain Pure-Vector Figures" src="_images/research_rotor_strain_reconstruction.svg" />
 <figcaption>
 <p><span class="caption-text"><strong>Motivating turbomachinery research application (vibratory strain):</strong>
 <strong>(a)</strong> Full 20-blade rotor blade-to-blade vibratory strain reconstruction
@@ -634,7 +660,7 @@ from C++ without Cairo, VTK, zlib, or Matplotlib.</p></li>
 <section id="benchmarks-on-pyvista-examples-datasets">
 <h2>Benchmarks on <code class="docutils literal notranslate"><span class="pre">pyvista.examples</span></code> Datasets<a class="headerlink" href="#benchmarks-on-pyvista-examples-datasets" title="Link to this heading">#</a></h2>
 <figure class="align-default" id="id4">
-<img alt="Vector PDF File Size Comparison Across pyvista.examples" src="_images/benchmark_gl2ps_comparison.png" />
+<img alt="Vector PDF File Size Comparison Across pyvista.examples" src="_images/benchmark_gl2ps_comparison.svg" />
 <figcaption>
 <p><span class="caption-text">Output PDF size and end-to-end C++ render time across <code class="docutils literal notranslate"><span class="pre">pyvista.examples</span></code>
 datasets up to 871,414 triangles.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
@@ -802,6 +828,66 @@ figures:</p>
 </pre></div>
 </div>
 </section>
+<section id="animated-pure-vector-svgs-mode-shapes-transient-fields">
+<h2>Animated Pure-Vector SVGs (Mode Shapes &amp; Transient Fields)<a class="headerlink" href="#animated-pure-vector-svgs-mode-shapes-transient-fields" title="Link to this heading">#</a></h2>
+<p>Export structural vibration mode shapes or arbitrary multi-frame 3D transient
+sequences to <strong>pure-SMIL animated SVGs</strong> that loop natively inside GitHub
+READMEs, Sphinx docs, Jupyter notebooks, and modern browsers—with zero
+JavaScript, zero CSS <code class="docutils literal notranslate"><span class="pre">&#64;keyframes</span></code>, and zero raster bitmaps (following the
+inline SMIL patterns documented in <a class="reference external" href="https://github.com/WaterTian/svg-motion-cookbook">svg-motion-cookbook</a>):</p>
+<figure class="align-center" id="id8">
+<a class="reference internal image-reference" href="_images/animated_turbine_blade_mode.svg"><img alt="Pure-SMIL animated SVG of a 199k-triangle gas-turbine blade coupled bending-torsion mode shape" src="_images/animated_turbine_blade_mode.svg" style="width: 82%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Coupled 1F/1T flapwise-bending + airfoil-torsion vibration mode on a
+199,034-triangle cooled gas-turbine blade (16 playback frames, studio
+lighting glazes, and live phase HUD in an <strong>87 KB</strong> pure-SMIL vector SVG).</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pyvista_vector</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pvvec</span>
+
+<span class="n">blade</span> <span class="o">=</span> <span class="n">examples</span><span class="o">.</span><span class="n">download_turbine_blade</span><span class="p">()</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">blade</span><span class="o">.</span><span class="n">points</span>
+<span class="n">span</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">pts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="n">chord</span> <span class="o">=</span> <span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">pts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">blade</span><span class="o">.</span><span class="n">point_data</span><span class="p">[</span><span class="s2">"Mode_1F1T"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+    <span class="p">[</span><span class="mf">0.25</span> <span class="o">*</span> <span class="p">(</span><span class="n">span</span><span class="o">**</span><span class="mf">1.6</span><span class="p">)</span> <span class="o">*</span> <span class="n">chord</span><span class="p">,</span> <span class="p">(</span><span class="n">span</span><span class="o">**</span><span class="mf">1.85</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="p">(</span><span class="n">span</span><span class="o">**</span><span class="mf">1.3</span><span class="p">)</span> <span class="o">*</span> <span class="n">chord</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">))]</span>
+<span class="p">)</span>
+
+<span class="c1"># One-line pure-SMIL mode animation (or via blade.vector_graphics.save_mode_animation(...))</span>
+<span class="n">pvvec</span><span class="o">.</span><span class="n">save_mode_animation</span><span class="p">(</span>
+    <span class="n">blade</span><span class="p">,</span>
+    <span class="s2">"blade_mode.svg"</span><span class="p">,</span>
+    <span class="n">mode</span><span class="o">=</span><span class="s2">"Mode_1F1T"</span><span class="p">,</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s2">"turbo"</span><span class="p">,</span>
+    <span class="n">n_frames</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span>
+    <span class="n">frequency_hz</span><span class="o">=</span><span class="mf">1854.0</span><span class="p">,</span>
+    <span class="n">compact</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># General transient / multi-step sequence export:</span>
+<span class="c1"># pvvec.save_animated_svg([step_0, step_1, step_2, ...], "transient.svg", duration=2.0)</span>
+</pre></div>
+</div>
+<p>How <code class="docutils literal notranslate"><span class="pre">pyvista-vector</span></code> keeps multi-frame 3D vector animations under ~100 KB
+(well below GitHub Camo’s ~200 KB live-SVG proxy ceiling):</p>
+<ul class="simple">
+<li><p><strong>Harmonic time-reversal deduplication:</strong> Exploiting
+<code class="docutils literal notranslate"><span class="pre">sin(pi</span> <span class="pre">-</span> <span class="pre">theta)</span> <span class="pre">=</span> <span class="pre">sin(theta)</span></code> renders and stores only <code class="docutils literal notranslate"><span class="pre">2M</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">=</span> <span class="pre">9</span></code>
+unique vector states for a smooth <code class="docutils literal notranslate"><span class="pre">4M</span> <span class="pre">=</span> <span class="pre">16</span></code>-frame oscillation cycle.</p></li>
+<li><p><strong>Drift-free fixed-point relative paths:</strong> Contours, studio glazes, creases,
+and silhouettes are quantized to 0.1-pt integer grids first and emitted as
+telescoping relative deltas (<code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">x0</span> <span class="pre">y0</span> <span class="pre">l</span> <span class="pre">dx</span> <span class="pre">dy</span> <span class="pre">...</span> <span class="pre">Z</span></code>), cutting path syntax
+by ~3x with zero cumulative rounding drift.</p></li>
+<li><p><strong>Shared static chrome + inline child SMIL:</strong> The scalar bar, title, and
+bounding-box camera are locked once across all frames, while inline child
+<code class="docutils literal notranslate"><span class="pre">&lt;animate</span> <span class="pre">attributeName=&quot;opacity&quot;</span> <span class="pre">calcMode=&quot;discrete&quot;</span> <span class="pre">.../&gt;</span></code> tags drive
+both the 3D vector frames and the live sine-wave phase HUD.</p></li>
+</ul>
+</section>
 <section id="zero-dependency-c-core-c-abi">
 <h2>Zero-Dependency C++ Core &amp; C ABI<a class="headerlink" href="#zero-dependency-c-core-c-abi" title="Link to this heading">#</a></h2>
 <p>The entire rendering engine lives in <code class="docutils literal notranslate"><span class="pre">cpp/</span></code> as standard C++17 with <strong>zero
@@ -884,6 +970,7 @@ architecture of <a class="reference external" href="https://github.com/pyvista/p
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick Start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-time-vector-graphics-in-plotter-mesh-plot">Real-Time Vector Graphics in <code class="docutils literal notranslate"><span class="pre">Plotter</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">mesh.plot()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-panel-matplotlib-integration">Multi-Panel Matplotlib Integration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#animated-pure-vector-svgs-mode-shapes-transient-fields">Animated Pure-Vector SVGs (Mode Shapes &amp; Transient Fields)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-dependency-c-core-c-abi">Zero-Dependency C++ Core &amp; C ABI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#license">License</a><ul class="nav section-nav flex-column">
 </ul>

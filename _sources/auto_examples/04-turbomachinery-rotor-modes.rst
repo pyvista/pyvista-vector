@@ -56,16 +56,16 @@ renders a publication comparison onto Matplotlib ``Axes``.
 
 .. GENERATED FROM PYTHON SOURCE LINES 28-31
 
-Construct a 16-sector bladed disk from the PyVista turbine blade mesh (lightly
-decimated for fast gallery execution) and assign a localized mistuned bending-
-torsion deflection field along with a line-of-sight visibility mask:
+Construct a 20-sector bladed disk directly from the full 199,034-triangle
+PyVista turbine blade mesh (~3.98M total triangles) and assign a localized
+mistuned bending-torsion deflection field plus a line-of-sight visibility mask:
 
 .. GENERATED FROM PYTHON SOURCE LINES 31-89
 
 .. code-block:: Python
 
 
-    raw_blade = examples.download_turbine_blade().decimate_pro(0.92, preserve_topology=True)
+    raw_blade = examples.download_turbine_blade()
     bpts = raw_blade.points.copy()
     # Center chord/axial coordinates and orient blade span radially along +r
     bpts[:, 0] -= bpts[:, 0].mean()
@@ -184,7 +184,7 @@ grey via ``mask=obs_mask``) against the full-rotor mistuned modal reconstruction
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.816 seconds)
+   **Total running time of the script:** (0 minutes 11.103 seconds)
 
 
 .. _sphx_glr_download_auto_examples_04-turbomachinery-rotor-modes.py:

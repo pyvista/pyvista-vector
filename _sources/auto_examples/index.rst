@@ -71,6 +71,23 @@ and ``pyvista.examples`` datasets.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="pyvista-vector can export structural vibration mode shapes and transient 3D dataset sequences to compact pure-SMIL animated SVGs that loop natively in GitHub READMEs, Sphinx documentation, Jupyter notebooks, and modern web browsers without JavaScript, CSS @keyframes, or embedded bitmaps.">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_05-animated-svg-mode-shape_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05-animated-svg-mode-shape`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Animated Pure-SMIL SVG Mode Shapes</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Compare output vector file sizes and export times between pyvista-vector and VTK&#x27;s GL2PS exporter (``Plotter.save_graphic``) as mesh density grows.">
 
 .. only:: html
@@ -116,6 +133,7 @@ and ``pyvista.examples`` datasets.
    /auto_examples/03-live-vectorized-mode
    /auto_examples/00-basic-vector-export
    /auto_examples/02-pyvista-examples-gallery
+   /auto_examples/05-animated-svg-mode-shape
    /auto_examples/01-compare-gl2ps
    /auto_examples/04-turbomachinery-rotor-modes
 

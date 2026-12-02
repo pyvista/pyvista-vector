@@ -12,7 +12,7 @@ built-in ``GL2PS`` vector exporter (``pyvista.Plotter.save_graphic``) across
    closed compound iso-band paths clipped to an exact silhouette mask rather
    than one polygon shard per visible triangle.
 
-.. figure:: ../images/benchmark_gl2ps_comparison.png
+.. figure:: ../images/benchmark_gl2ps_comparison.svg
    :alt: Vector PDF File Size Comparison Across pyvista.examples
 
    Output PDF size and end-to-end C++ render time across ``pyvista.examples``
