@@ -344,6 +344,55 @@ def main() -> None:
         f"  wrote benchmark_gl2ps_comparison.svg ({(IMG_DIR / 'benchmark_gl2ps_comparison.svg').stat().st_size / 1024:.1f} KB)"
     )
 
+    # 4. Compact pure-SMIL animated SVG mode shape (199k-triangle turbine blade)
+    blade_anim = blade.copy(deep=False)
+    pts = blade_anim.points
+    z_min, z_ptp = float(pts[:, 2].min()), float(np.ptp(pts[:, 2]))
+    z_norm = (pts[:, 2] - z_min) / z_ptp
+    u_span = np.clip((z_norm - 0.30) / 0.70, 0.0, 1.0)
+
+    xy = pts[:, :2] - pts[:, :2].mean(axis=0)
+    cov = (xy.T @ xy) / len(xy)
+    _, eigvecs = np.linalg.eigh(cov)
+    e_thick = eigvecs[:, 0]
+    e_chord = eigvecs[:, 1]
+
+    chord_coord = (xy @ e_chord) / max(float(np.ptp(xy @ e_chord)), 1e-9)
+    bend = u_span**1.85
+    twist = (u_span**1.30) * chord_coord * 1.15
+
+    disp_xy = np.outer(bend + twist, e_thick) - np.outer(0.28 * (u_span**1.5) * chord_coord, e_chord)
+    disp_z = -0.10 * (u_span**2.0) * z_ptp / max(float(np.ptp(pts[:, 0])), 1.0)
+    mode_vec = np.column_stack([disp_xy[:, 0], disp_xy[:, 1], disp_z])
+    blade_anim.point_data["Mode_1F1T"] = mode_vec
+
+    signed_defl = bend + 0.85 * twist
+    signed_defl /= float(np.max(np.abs(signed_defl)))
+    blade_anim.point_data["Coupled Mode"] = signed_defl
+
+    anim = pvvec.animate_mode_shape(
+        blade_anim,
+        "Mode_1F1T",
+        scalars="Coupled Mode",
+        modulate_scalars="signed",
+        cmap="turbo",
+        n_bands=13,
+        n_frames=16,
+        duration=2.2,
+        scale=0.16 * z_ptp / float(np.max(np.linalg.norm(mode_vec, axis=1))),
+        camera_position=(1.15, 0.95, 0.62),
+        width_pt=560.0,
+        height_pt=395.0,
+        grid_size=(460, 340),
+        simplify_tol_pt=0.42,
+        title="Coupled Bending-Torsion Mode Shape (199k Tris, 87 KB Pure-SMIL SVG)",
+        scalar_bar_title="u / u_0",
+        frequency_hz=1854.0,
+        compact=True,
+    )
+    anim_out = anim.save(IMG_DIR / "animated_turbine_blade_mode.svg")
+    print(f"  wrote {anim_out.name} ({anim.size_kb:.1f} KB)")
+
 
 if __name__ == "__main__":
     main()
