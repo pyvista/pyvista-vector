@@ -103,7 +103,7 @@ Prepare four representative engineering and scientific meshes from
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.818 seconds)
+   **Total running time of the script:** (0 minutes 9.026 seconds)
 
 
 .. _sphx_glr_download_auto_examples_02-pyvista-examples-gallery.py:

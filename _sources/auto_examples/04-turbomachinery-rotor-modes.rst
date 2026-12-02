@@ -184,7 +184,7 @@ grey via ``mask=obs_mask``) against the full-rotor mistuned modal reconstruction
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.103 seconds)
+   **Total running time of the script:** (0 minutes 11.043 seconds)
 
 
 .. _sphx_glr_download_auto_examples_04-turbomachinery-rotor-modes.py:
