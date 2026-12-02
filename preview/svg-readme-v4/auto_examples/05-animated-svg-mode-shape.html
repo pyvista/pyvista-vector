@@ -1,0 +1,977 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Animated Pure-SMIL SVG Mode Shapes &#8212; pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=56400821"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=49e1bf35"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'auto_examples/05-animated-svg-mode-shape';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Size &amp; Seam Comparison Against VTK GL2PS" href="01-compare-gl2ps.html" />
+    <link rel="prev" title="PyVista Example Dataset Gallery" href="02-pyvista-examples-gallery.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.1.dev3+gee499b2.d20261202" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.1.1.dev3+gee499b2.d20261202 documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/pyvista/pyvista-vector" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../index.html">pyvista-vector</a></li>
+</ul>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="03-live-vectorized-mode.html">Real-Time Vector Graphics in PyVista Plotter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="00-basic-vector-export.html">Basic Pure-Vector SVG &amp; PDF Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02-pyvista-examples-gallery.html">PyVista Example Dataset Gallery</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Animated Pure-SMIL SVG Mode Shapes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
+</ul>
+</details></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api.html">API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render.html">pyvista_vector.render</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_svg.html">pyvista_vector.render_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_pdf.html">pyvista_vector.render_pdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_svg.html">pyvista_vector.save_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_pdf.html">pyvista_vector.save_pdf</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_vector.html">pyvista_vector.save_vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.animate_mode_shape.html">pyvista_vector.animate_mode_shape</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.register.html">pyvista_vector.register</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../_autosummary/pyvista_vector.library_path.html">pyvista_vector.library_path</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.html">pyvista_vector.VectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.inactive_rings.html">pyvista_vector.VectorGraphic.inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.iso_rings.html">pyvista_vector.VectorGraphic.iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.polylines.html">pyvista_vector.VectorGraphic.polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html">pyvista_vector.VectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_rings.html">pyvista_vector.VectorGraphic.shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.silhouette_rings.html">pyvista_vector.VectorGraphic.silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_pdf.html">pyvista_vector.VectorGraphic.to_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_rgba.html">pyvista_vector.VectorGraphic.to_rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_svg.html">pyvista_vector.VectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.__init__.html">pyvista_vector.VectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.inactive_rings.html">pyvista_vector.VectorGraphic.inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.iso_rings.html">pyvista_vector.VectorGraphic.iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.polylines.html">pyvista_vector.VectorGraphic.polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.save.html">pyvista_vector.VectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_rings.html">pyvista_vector.VectorGraphic.shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.silhouette_rings.html">pyvista_vector.VectorGraphic.silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_pdf.html">pyvista_vector.VectorGraphic.to_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_rgba.html">pyvista_vector.VectorGraphic.to_rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.to_svg.html">pyvista_vector.VectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.bands.html">pyvista_vector.VectorGraphic.bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.shade_bands.html">pyvista_vector.VectorGraphic.shade_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphic.summary.html">pyvista_vector.VectorGraphic.summary</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.html">pyvista_vector.AnimatedVectorGraphic</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.__init__.html">pyvista_vector.AnimatedVectorGraphic.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.save.html">pyvista_vector.AnimatedVectorGraphic.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.to_svg.html">pyvista_vector.AnimatedVectorGraphic.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.size_bytes.html">pyvista_vector.AnimatedVectorGraphic.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.size_kb.html">pyvista_vector.AnimatedVectorGraphic.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.svg.html">pyvista_vector.AnimatedVectorGraphic.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.n_playback_frames.html">pyvista_vector.AnimatedVectorGraphic.n_playback_frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.n_unique_states.html">pyvista_vector.AnimatedVectorGraphic.n_unique_states</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.configure.html">pyvista_vector.VectorGraphicsPlotterComponent.configure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.refresh.html">pyvista_vector.VectorGraphicsPlotterComponent.refresh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.render.html">pyvista_vector.VectorGraphicsPlotterComponent.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save.html">pyvista_vector.VectorGraphicsPlotterComponent.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_pdf.html">pyvista_vector.VectorGraphicsPlotterComponent.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_svg.html">pyvista_vector.VectorGraphicsPlotterComponent.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.to_axes.html">pyvista_vector.VectorGraphicsPlotterComponent.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.toggle.html">pyvista_vector.VectorGraphicsPlotterComponent.toggle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.__init__.html">pyvista_vector.VectorGraphicsPlotterComponent.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.configure.html">pyvista_vector.VectorGraphicsPlotterComponent.configure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.refresh.html">pyvista_vector.VectorGraphicsPlotterComponent.refresh</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.render.html">pyvista_vector.VectorGraphicsPlotterComponent.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save.html">pyvista_vector.VectorGraphicsPlotterComponent.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_pdf.html">pyvista_vector.VectorGraphicsPlotterComponent.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.save_svg.html">pyvista_vector.VectorGraphicsPlotterComponent.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.to_axes.html">pyvista_vector.VectorGraphicsPlotterComponent.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.toggle.html">pyvista_vector.VectorGraphicsPlotterComponent.toggle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.enabled.html">pyvista_vector.VectorGraphicsPlotterComponent.enabled</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.last_graphic.html">pyvista_vector.VectorGraphicsPlotterComponent.last_graphic</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.options.html">pyvista_vector.VectorGraphicsPlotterComponent.options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.visible.html">pyvista_vector.VectorGraphicsPlotterComponent.visible</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.EnableVectorGraphicsMethod.html">pyvista_vector.EnableVectorGraphicsMethod</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.EnableVectorGraphicsMethod.__init__.html">pyvista_vector.EnableVectorGraphicsMethod.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.DisableVectorGraphicsMethod.html">pyvista_vector.DisableVectorGraphicsMethod</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.DisableVectorGraphicsMethod.__init__.html">pyvista_vector.DisableVectorGraphicsMethod.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.html">pyvista_vector.VectorGraphicsAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.__init__.html">pyvista_vector.VectorGraphicsAccessor.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.animate_mode.html">pyvista_vector.VectorGraphicsAccessor.animate_mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.plot.html">pyvista_vector.VectorGraphicsAccessor.plot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.render.html">pyvista_vector.VectorGraphicsAccessor.render</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save.html">pyvista_vector.VectorGraphicsAccessor.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_mode_animation.html">pyvista_vector.VectorGraphicsAccessor.save_mode_animation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_pdf.html">pyvista_vector.VectorGraphicsAccessor.save_pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.save_svg.html">pyvista_vector.VectorGraphicsAccessor.save_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsAccessor.to_axes.html">pyvista_vector.VectorGraphicsAccessor.to_axes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsTheme.html">pyvista_vector.VectorGraphicsTheme</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsTheme.__init__.html">pyvista_vector.VectorGraphicsTheme.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPaperTheme.html">pyvista_vector.VectorGraphicsPaperTheme</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.VectorGraphicsPaperTheme.__init__.html">pyvista_vector.VectorGraphicsPaperTheme.__init__</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.html">pyvista_vector.CoreSummary</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.__init__.html">pyvista_vector.CoreSummary.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.clim_min.html">pyvista_vector.CoreSummary.clim_min</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.clim_max.html">pyvista_vector.CoreSummary.clim_max</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.plot_bounds.html">pyvista_vector.CoreSummary.plot_bounds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_bands.html">pyvista_vector.CoreSummary.n_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_iso_rings.html">pyvista_vector.CoreSummary.n_iso_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_shade_bands.html">pyvista_vector.CoreSummary.n_shade_bands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_shade_rings.html">pyvista_vector.CoreSummary.n_shade_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_inactive_rings.html">pyvista_vector.CoreSummary.n_inactive_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_silhouette_rings.html">pyvista_vector.CoreSummary.n_silhouette_rings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_polylines.html">pyvista_vector.CoreSummary.n_polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.n_visible_triangles.html">pyvista_vector.CoreSummary.n_visible_triangles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.CoreSummary.total_output_vertices.html">pyvista_vector.CoreSummary.total_output_vertices</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.html">pyvista_vector.BandInfo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.__init__.html">pyvista_vector.BandInfo.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.level_lo.html">pyvista_vector.BandInfo.level_lo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.level_hi.html">pyvista_vector.BandInfo.level_hi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.rgba.html">pyvista_vector.BandInfo.rgba</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.first_ring.html">pyvista_vector.BandInfo.first_ring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_autosummary/pyvista_vector.BandInfo.ring_count.html">pyvista_vector.BandInfo.ring_count</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../c_api.html">The C Library</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../benchmarks/index.html">Benchmarks</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/auto_examples/05-animated-svg-mode-shape.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Animated Pure-SMIL SVG Mode Shapes</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-auto-examples-05-animated-svg-mode-shape-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code.</p>
+</div>
+<section class="sphx-glr-example-title" id="animated-pure-smil-svg-mode-shapes">
+<span id="sphx-glr-auto-examples-05-animated-svg-mode-shape-py"></span><h1>Animated Pure-SMIL SVG Mode Shapes<a class="headerlink" href="#animated-pure-smil-svg-mode-shapes" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">pyvista-vector</span></code> can export structural vibration mode shapes and transient 3D
+dataset sequences to compact <strong>pure-SMIL animated SVGs</strong> that loop natively in
+GitHub READMEs, Sphinx documentation, Jupyter notebooks, and modern web
+browsers without JavaScript, CSS <code class="docutils literal notranslate"><span class="pre">&#64;keyframes</span></code>, or embedded bitmaps.</p>
+<p>To keep multi-frame 3D vector animations lightweight (typically <code class="docutils literal notranslate"><span class="pre">50-95</span> <span class="pre">KB</span></code>,
+well under GitHub’s ~200 KB proxy ceiling), <a class="reference internal" href="../_autosummary/pyvista_vector.animate_mode_shape.html#pyvista_vector.animate_mode_shape" title="pyvista_vector.animate_mode_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.animate_mode_shape()</span></code></a>
+combines:</p>
+<ol class="arabic simple">
+<li><p><strong>Harmonic symmetry deduplication</strong> (<code class="docutils literal notranslate"><span class="pre">sin(pi</span> <span class="pre">-</span> <span class="pre">theta)</span> <span class="pre">==</span> <span class="pre">sin(theta)</span></code>),
+representing <code class="docutils literal notranslate"><span class="pre">16</span></code> smooth oscillation frames with only <code class="docutils literal notranslate"><span class="pre">9</span></code> unique C++
+vector contour states.</p></li>
+<li><p><strong>Telescoping fixed-point relative SVG paths</strong> (<code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">x0</span> <span class="pre">y0</span> <span class="pre">l</span> <span class="pre">dx</span> <span class="pre">dy</span> <span class="pre">...</span> <span class="pre">Z</span></code>),
+shrinking path text ~3x with zero cumulative rounding drift.</p></li>
+<li><p><strong>Locked envelope frustum + shared static colorbar &amp; pure-SMIL phase HUD</strong>
+following the inline <code class="docutils literal notranslate"><span class="pre">&lt;animate&gt;</span></code> patterns of <a class="reference external" href="https://github.com/WaterTian/svg-motion-cookbook">svg-motion-cookbook</a>.</p></li>
+</ol>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span><span class="w">
+</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">pyvista_vector</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pvvec</span><span class="w">
+</span></pre></div></div>
+<p>Synthesize a coupled first-flapwise-bending / first-torsion (1F/1T) vibration
+mode shape on the cooled gas-turbine blade dataset (lightly decimated here for
+fast Sphinx-Gallery builds; the full 199k-triangle mesh produces an ~87 KB SVG):</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.PolyData.html#pyvista.PolyData" title="pyvista.PolyData"><span class="n">blade</span></a> <span class="o">=</span> <span class="n">examples</span><span class="o">.</span><span class="n">download_turbine_blade</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">decimate_pro</span><span class="p">(</span><span class="mf">0.85</span><span class="p">,</span> <span class="n">preserve_topology</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.points.html#pyvista.DataSet.points" title="pyvista.DataSet.points"><span class="n">blade</span><span class="o">.</span><span class="n">points</span></a><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_min</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_ptp</span></a> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">u_span</span></a> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="p">(</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_min</span></a><span class="p">)</span> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_ptp</span></a> <span class="o">-</span> <span class="mf">0.30</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.70</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="w">
+</span><span class="n">_</span><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">eigvecs</span></a> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span><span class="o">.</span><span class="n">T</span></a> <span class="o">&#64;</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span></a><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span></a><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_thick</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_chord</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">eigvecs</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">eigvecs</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">chord</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span></a> <span class="o">&#64;</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_chord</span></a><span class="p">)</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">xy</span></a> <span class="o">&#64;</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_chord</span></a><span class="p">)</span><span class="p">)</span><span class="p">,</span> <span class="mf">1e-9</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">bend</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">u_span</span></a><span class="o">*</span><span class="o">*</span><span class="mf">1.85</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">twist</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">u_span</span></a><span class="o">*</span><span class="o">*</span><span class="mf">1.30</span><span class="p">)</span> <span class="o">*</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">chord</span></a> <span class="o">*</span> <span class="mf">1.15</span><span class="w">
+</span><span class="n">disp_xy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">bend</span></a> <span class="o">+</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">twist</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_thick</span></a><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="mf">0.28</span> <span class="o">*</span> <span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">u_span</span></a><span class="o">*</span><span class="o">*</span><span class="mf">1.5</span><span class="p">)</span> <span class="o">*</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">chord</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">e_chord</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">disp_z</span></a> <span class="o">=</span> <span class="o">-</span><span class="mf">0.10</span> <span class="o">*</span> <span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">u_span</span></a><span class="o">*</span><span class="o">*</span><span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_ptp</span></a> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">pts</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="w">
+</span><span class="n">mode_vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="p">[</span><span class="n">disp_xy</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="n">disp_xy</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">disp_z</span></a><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.point_data.html#pyvista.DataSet.point_data" title="pyvista.DataSet.point_data"><span class="n">blade</span><span class="o">.</span><span class="n">point_data</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Mode_1F1T</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">mode_vec</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">signed_defl</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">bend</span></a> <span class="o">+</span> <span class="mf">0.85</span> <span class="o">*</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">twist</span></a><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">bend</span></a> <span class="o">+</span> <span class="mf">0.85</span> <span class="o">*</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">twist</span></a><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.point_data.html#pyvista.DataSet.point_data" title="pyvista.DataSet.point_data"><span class="n">blade</span><span class="o">.</span><span class="n">point_data</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Coupled Mode</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">signed_defl</span></a><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">peak_scale</span></a> <span class="o">=</span> <span class="mf">0.16</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">z_ptp</span></a> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">mode_vec</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<p>First, plot four discrete harmonic phase snapshots onto Matplotlib <code class="docutils literal notranslate"><span class="pre">Axes</span></code>
+using <a class="reference internal" href="../_autosummary/pyvista_vector.add_to_axes.html#pyvista_vector.add_to_axes" title="pyvista_vector.add_to_axes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.add_to_axes()</span></code></a>:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">11.2</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">mappable</span> <span class="o">=</span> <span class="kc">None</span><span class="w">
+</span><span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#int" title="int"><span class="n">deg</span></a> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">270</span><span class="p">)</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">amp</span></a> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#int" title="int"><span class="n">deg</span></a><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.PolyData.html#pyvista.PolyData" title="pyvista.PolyData"><span class="n">frame_mesh</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-method reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataObject.copy.html#pyvista.DataObject.copy" title="pyvista.DataObject.copy"><span class="n">blade</span><span class="o">.</span><span class="n">copy</span></a><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.points.html#pyvista.DataSet.points" title="pyvista.DataSet.points"><span class="n">frame_mesh</span><span class="o">.</span><span class="n">points</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.points.html#pyvista.DataSet.points" title="pyvista.DataSet.points"><span class="n">blade</span><span class="o">.</span><span class="n">points</span></a> <span class="o">+</span> <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">peak_scale</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">amp</span></a><span class="p">)</span> <span class="o">*</span> <span class="n">mode_vec</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-property reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.DataSet.point_data.html#pyvista.DataSet.point_data" title="pyvista.DataSet.point_data"><span class="n">frame_mesh</span><span class="o">.</span><span class="n">point_data</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Phase Deflection</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">amp</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/utilities/_autosummary/pyvista.pyvista_ndarray.html#pyvista.pyvista_ndarray" title="pyvista.pyvista_ndarray"><span class="n">signed_defl</span></a><span class="w">
+</span>    <span class="n">mappable</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-function reference internal" href="../_autosummary/pyvista_vector.add_to_axes.html#pyvista_vector.add_to_axes" title="pyvista_vector.add_to_axes"><span class="n">pvvec</span><span class="o">.</span><span class="n">add_to_axes</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">ax</span><span class="p">,</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.PolyData.html#pyvista.PolyData" title="pyvista.PolyData"><span class="n">frame_mesh</span></a><span class="p">,</span><span class="w">
+</span>        <span class="n">scalars</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Phase Deflection</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">turbo</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">clim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>        <span class="n">n_bands</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span><span class="w">
+</span>        <span class="n">camera_position</span><span class="o">=</span><span class="p">(</span><span class="mf">1.15</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.62</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">$</span><span class="se">\\</span><span class="s2">varphi = </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#int" title="int"><span class="n">deg</span></a><span class="si">}</span><span class="s2">^</span><span class="se">\\</span><span class="s2">circ$ (</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">amp</span></a><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mf">9.5</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">bold</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="k">if</span> <span class="n">mappable</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
+</span>    <span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">mappable</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">axes</span><span class="p">)</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mf">0.018</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">$u / u_0$</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../_images/sphx_glr_05-animated-svg-mode-shape_001.png" srcset="../_images/sphx_glr_05-animated-svg-mode-shape_001.png" alt="$\varphi = 0^\circ$ (+0.00), $\varphi = 45^\circ$ (+0.71), $\varphi = 90^\circ$ (+1.00), $\varphi = 270^\circ$ (-1.00)" class = "sphx-glr-single-img"/><p>Now generate the standalone pure-SMIL animated SVG with
+<a class="reference internal" href="../_autosummary/pyvista_vector.animate_mode_shape.html#pyvista_vector.animate_mode_shape" title="pyvista_vector.animate_mode_shape"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.animate_mode_shape()</span></code></a> (also available via the PyVista
+accessor <code class="docutils literal notranslate"><span class="pre">blade.vector_graphics.animate_mode(...)</span></code>). Returning <code class="docutils literal notranslate"><span class="pre">anim</span></code> as
+the final expression displays the live looping vector animation directly in
+Jupyter and Sphinx-Gallery via <code class="docutils literal notranslate"><span class="pre">_repr_svg_()</span></code>:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.html#pyvista_vector.AnimatedVectorGraphic" title="pyvista_vector.AnimatedVectorGraphic"><span class="n">anim</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-function reference internal" href="../_autosummary/pyvista_vector.animate_mode_shape.html#pyvista_vector.animate_mode_shape" title="pyvista_vector.animate_mode_shape"><span class="n">pvvec</span><span class="o">.</span><span class="n">animate_mode_shape</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-pyvista sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pyvista.org/api/core/_autosummary/pyvista.PolyData.html#pyvista.PolyData" title="pyvista.PolyData"><span class="n">blade</span></a><span class="p">,</span><span class="w">
+</span>    <span class="s2">&quot;</span><span class="s2">Mode_1F1T</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">scalars</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Coupled Mode</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">modulate_scalars</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">signed</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">turbo</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">n_bands</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span><span class="w">
+</span>    <span class="n">n_frames</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span><span class="w">
+</span>    <span class="n">duration</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span><span class="w">
+</span>    <span class="n">scale</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#float" title="float"><span class="n">peak_scale</span></a><span class="p">,</span><span class="w">
+</span>    <span class="n">camera_position</span><span class="o">=</span><span class="p">(</span><span class="mf">1.15</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.62</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">width_pt</span><span class="o">=</span><span class="mf">560.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">height_pt</span><span class="o">=</span><span class="mf">395.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Coupled 1F/1T Mode Shape (Pure-SMIL Vector Animation)</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">scalar_bar_title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">u / u_0</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">frequency_hz</span><span class="o">=</span><span class="mf">1854.0</span><span class="p">,</span><span class="w">
+</span>    <span class="n">compact</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="w">
+</span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Animated SVG: </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#int" title="int"><span class="n">anim</span><span class="o">.</span><span class="n">n_playback_frames</span></a><span class="si">}</span><span class="s2"> playback frames from </span><span class="s2">&quot;</span><span class="w">
+</span>    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3.11/library/functions.html#int" title="int"><span class="n">anim</span><span class="o">.</span><span class="n">n_unique_states</span></a><span class="si">}</span><span class="s2"> unique vector states (</span><span class="si">{</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-property reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.size_kb.html#pyvista_vector.AnimatedVectorGraphic.size_kb" title="pyvista_vector.AnimatedVectorGraphic.size_kb"><span class="n">anim</span><span class="o">.</span><span class="n">size_kb</span></a><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> KB)</span><span class="s2">&quot;</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-pyvista_vector sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../_autosummary/pyvista_vector.AnimatedVectorGraphic.html#pyvista_vector.AnimatedVectorGraphic" title="pyvista_vector.AnimatedVectorGraphic"><span class="n">anim</span></a><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Animated SVG: 16 playback frames from 9 unique vector states (103.2 KB)
+</pre></div>
+</div>
+<div class="output_subarea output_html rendered_html output_result">
+<div class="pvvec-animated-svg" style="text-align:center;max-width:100%;overflow-x:auto;"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="560pt" height="395pt" viewBox="0 0 560 395" xml:space="preserve" text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
+  <title>Coupled 1F/1T Mode Shape (Pure-SMIL Vector Animation)</title>
+  <rect x="0" y="0" width="560" height="395" rx="6" fill="#ffffff"/>
+  <g id="pv-f0" opacity="1">
+    <animate attributeName="opacity" calcMode="discrete" values="1;0;1;0;1" keyTimes="0;0.0625;0.5;0.5625;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s0"><path fill-rule="evenodd" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-4-25 4-6 0-21-10-13-49-20-66-20-81-32-28-6-14-8-14-1-62-23-14-1-42-14-12-7 0-121 4-16 0-192 5-17 5-274 5-14 4-228 5-14 5-213 4-11 1-93 4-15 0-96 5-12 0-112-11-13-23-6-17 6-26 36-28 28-52 29-58 20-24 13-114 38-212 48-61 5-29 9-31 1-9 4-43 0-7 4-41 1-9 4-47 1-7 4-19 1-6 5-1 38-4 8 3 8-4 9 0 60-4 11 0 76-5 14-5 158-5 13 0 75-4 15-5 162-5 13 0 71-4 14-1 71-4 14 0 76-5 12 0 72-5 11 0 71-4 14 0 71-5 14 0 71-5 11 4 8-4 10 0 64-5 12 0 75-10 11-135 64Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s0)">
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 24 4 19 10 38 37 10 19 3 25 8 11 0 48-11 26-44 42-10 19-2 93 21 46 16 3 13 15 15 4 19 19 0 15-18 20 0 115 27 30 4 16 38 18 27 1 75 30 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-18-1-11-8-25-4-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-26-3-2-7 1-380 10-18-1-238 10-18-1-228 11-18-1-181 10-18-1-191 11-18 0-105-11-26-92 0-19 19-3 15-29 29-94 47-25 4-23 15-24 4-4 6-25 3-3 6-25 4-4 6-25 3-10 8-30-1-18 11-20-1-17 10-20-1-11 8-27 2-18 10-48-1-18 11-39-1-18 10-58-1-18 11-86-1-18 10-46 1-1 94-11 18 1 143-10 18 1 152-10 18 1 162-11 18 1 153-10 18 1 152-11 18 1 162-10 18 1 153-11 18 1 115-2 7-15 3-23 16-25 3-60 34-16 4Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2902 2086l6 75 2-21 26-21 0-172-26-7ZM2913 1698l32 30 0-106-29 2ZM2921 1446l33 27 1-62-28 1ZM2933 1196l31 30 0-79-28-1ZM2943 972l2 23 29 3 0-41-27 6ZM2952 792l30 27 1-33-28-10Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2422 3075l3 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 14 46-25 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-32-33 3-20 20 0 31 35 14-1 2-57-28-2-29 18-38 8-36 45-33-5-16 33-9-6-44 18-11 15 7 0-2 9-17-9-77 30-29 18-6 9 8 0-1 8-10 9-57 29-15 0-11-18-12 10 1 27-19 9-25 4-49 27-17-10 7-26-34 20-26 6-39 28-6 37-37 11-20 17-16 0-1-8-20-7-25 16 0 10 7 0-12 17-45 2-19-10-21 29ZM2906 2184l2-7 0 15ZM2798 1745l13 452 30 45 19 9 45-12 27-36-7-36-19-11-4-66 6-149 28 6 5-217-28-29 1-56 4-24 27 1 2-148-28-28 8 0 0-10-8 0 8-24 28-1 0-174 6-9-28-29 0-31 3-22 28 1 0-109 10-18 0-22-29 0 0-26-6 0 35-15 3-137-29-28 7 0 0-17 28 11 0-42-27 6-37 54-49 35-35 42-20 290 8 114-9 142-12 47 14 66ZM2908 2156l28-37-26 21ZM2587 2646l9 9 11-6-11-14Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-1-7-18-7ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 7-47-14-68 37-17 2ZM2509 2677l1 28 17 8 12-17-8 0 1-10 16-13 20-3 18 18 19-11 0-9-7 0 7-7 0 7 19 0 19-10 0-9-10 0 19-10 7-21 37-26 26-6 34-20-2 26 12 10 49-27 44-13 1-18-7 0 17-19 19 21 64-32 15-31 72-34 40-9 30-26 15 1 10-8 9 6 16-33 31 6 38-46 38-8 29-18 28 2-2-64-9-1-25 37-21 15-207 91-124 70-121 44-295 140ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3080 2449l5 0 2-9-9 0ZM3252 2351l31 41 25-18-31-35-20 0ZM2664 1559l17 85-7 57 9 48-10 189 18 104-11 162 48 53 19 7 19 29 100-18 61-23 21-39-7-28-14-15 5 33-9 20-24 19-39 9-21-10-28-47-13-455 18-199-14-66 12-47 9-142-8-114 13-114-5-38 16-151 71-55 46-63 27-6-1-46-31 24-5 32-38 48-67 42-122 53-32 28-12 37-5 76 24 57-24 66 9 237ZM2911 2156l19-19 6-12ZM2587 2646l9-11 11 14-11 6ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1976 2440l21 21 24 6 177 1 152-14 94 7 19-21 177-29 98-39 39-7-11-11-31 8-102-5-75 13-66-10-86 25-12-11 2-44-27 25-19-1-82-37-17-38-33-21 20-26 4-66 14-29-23-57 5-114 11-37-25-114 26-44-4-70-27-57 14-31-10-53 14-29-6-63 6-89-11-75 17-102-9-20-45-21-4-9 13-20 31 1-16-72 28-51-24-4-6-15 6-9 18-1 12 28 37-17 17-21 20-7 28 3 59-22-11-9-38 0-38 11-66-3-37-31-96 2-15 10 26 28-20 9-15-9 0-28-40 1-2 53 29-5 8 18-17 9-20-2 1 27 25 25 2 16 17 22-4 8-19 5-2 51-29-5 0 42 53 56-28 20-3 40-31-5 0 55 26 26 7 26-14 38-29 1 1 88 30 34 0 50-8 20-33 14-3 59 34 46 1 33-19 24 21 19-43 10 1 31 33 38-11 114-4 7-28 2 0 20 27 27 5 58-13 50-29 13 1 22 27 34 5 66-13 21-27-2-3 9 24 38 43-10 410 30-73 24-255 21-120-7-10-10 1-38-18 12 6 8ZM2710 792l-1 0 1 0 1 0ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1923 2469l48 47 85 39 10-1-4-32 29 8 23-4 103 47 63 14 20-4 31 23 94 28 63 28 14-13-29-20-49-11-55-27-57-18-16 6-31-23-57-9-38-19-171-52-46-2-19-10ZM1882 2459l14 14 11-14-11-6ZM2818 2374l5 5 4-5ZM3039 2364l1 2 1-2ZM2019 2213M2042 1669l5-7 1 12ZM2124 1123l8-12 13 13-13 13ZM2448 934l15 6 13-6ZM2680 887l8 0 3 0ZM2737 820l0 1 1-1ZM2727 810l1 1ZM2718 800l0 2 2-1Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2440l29 13 217-1 148-17 64-23-420-30-35 12-2 18 7 0ZM2097 950l16 12 20-9-26-28-9 0Z"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M1977 2433l-37-6 37 6M2033 1843l74-5M2033 1843l35 62-35-62M2034 2499l44 60M2046 1645l24 28-24-28M2048 2863l21 67M2048 2863l38 98 11 4M2057 2514l32 57M2074 1087l0-5 68 50M2105 3112l44 71M2111 2535l30 66M2112 2536l29 65M2113 2629l-44-14 44 14M2117 952l25 41-25-41M2118 3007l94-82-93 81M2142 1132l-68-41 68 41M2150 2603l83-18M2154 2599l79-14M2186 2543l47 42M2233 2585l32 54 17 6M2233 2585l65-2M2340 2617l21 53-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2404 2375l-4 13 30-165M2506 2557l67 63M2517 2567l56 47M2603 918l-5-3 27 17-22-14M2603 2670l17-68M2615 2254l76 80-68-71M2762 870l36-6-36 6M2768 2544l25 38-25-38M2788 2459l47 37M2840 772l48 39M2864 2507l-37-5 37 5M2869 2430l68 15M2991 2354l70 16M3003 2176l90 91M3007 2177l86 90M3036 2207l57 60M3071 2198l22 69M3237 2374l12-6 41-47M2016 2340l60-27-60 27M2026 2034l30-16-30 16M2314 1343l91 10-91-10M2440 2287l83 0-83 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-4-25 4-6 0-21-10-13-49-20-66-20-81-32-28-6-14-8-14-1-62-23-14-1-42-14-12-7 0-121 4-16 0-192 5-17 5-274 5-14 4-228 5-14 5-213 4-11 1-93 4-15 0-96 5-12 0-112-11-13-23-6-17 6-26 36-28 28-52 29-58 20-24 13-114 38-212 48-61 5-29 9-31 1-9 4-43 0-7 4-41 1-9 4-47 1-7 4-19 1-6 5-1 38-4 8 3 8-4 9 0 60-4 11 0 76-5 14-5 158-5 13 0 75-4 15-5 162-5 13 0 71-4 14-1 71-4 14 0 76-5 12 0 72-5 11 0 71-4 14 0 71-5 14 0 71-5 11 4 8-4 10 0 64-5 12 0 75-10 11-135 64-1 8M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f1" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0;0" keyTimes="0;0.0625;0.125;0.4375;0.5;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s1"><path fill-rule="evenodd" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-34 5-19-10-12-49-20-66-20-81-32-28-6-14-8-14-1-62-23-14-1-42-14-12-7 0-58-5-15 4-15-4-13-5-410-5-15 0-123-4-14-5-232-5-14 0-81-4-14 0-76-5-12 0-78-5-12 0-68-5-12 0-62-4-10-1-66-4-7-1-28-5-15-9-10-18-6-23 6-30 55-19 19-38 23-49 25-10 1-18 13-109 39-14 8-14 1-19 9-19 1-71 23-23 0-24 9-24 1-28 8-24 1-5 4-23 1-33 8-5-3-7 4-31 1-6 4-32 0-6 4-39 1-22 6-1 162-5 16 0 266-5 16 0 175-4 15-5 236-5 15 0 94-5 15 0 89-4 15 0 71-5 14 0 71-5 12 0 67-4 9-1 71-5 8-22 7-35 21-25 7-49 24-9 10Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s1)">
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-18-1-11-8-25-4-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-25-3-10-10-1-387-10-18 0-39-75 8-70-4-82-14-113-32-228-89-292-149-38-4 0 238-10 18 1 228-11 18 1 172-10 18 1 171-11 18 1 87-2 7-15 3-23 16-25 3-60 34-16 4Z"/>
+      <path fill="#d5de3b" stroke="#d5de3b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2018 1275l1 113 38 4 302 153 170 69 161 48 142 19 85-9 1-265-11-18 1-200-10-18 0-71-47-1-42-9-175-62-257-122-12-29-35 0-18 10-29-1-18 11-39-1-18 10-48-1-18 11-58-1-18 10-29-1-8 2-2 8 2 323Z"/>
+      <path fill="#f2b432" stroke="#f2b432" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2365 877l12 29 257 122 175 62 42 9 47 1 1-110-11-17 1-134-10-18 1-115-8-10-4-25-9-10-92 0-3 25-25 23-3 15-10 9-15 4-13 15-76 38-25 4-41 25-25 3-3 6-25 4-4 6-25 3-3 6-25 4-11 8-20-1-18 10-20-1Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2550 2704l6 0 0-7-6 0ZM2908 2156M2893 1752l5 139 14 0-14 15 0 42 29 0-2-226-12 4ZM2887 1512l2 23 28-2 0-41-28-1ZM2882 1427l7 0-6 9 5 17 29 8-2-62-8 0ZM2876 1237l4 57 28 2 0-57-29-13ZM2865 1038l5 52 28 4-1-111-9-1-21 24ZM2854 862l6 73 29 4-2-108-10-4ZM2850 783l1 11 21-2-21-19Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2421 3075l4 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 14 46-25 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-25-22-12-33-19 5-36 44-32-4-16 32-30 0-22 10-13 16 5 8-18 2-2 8-7-8-19 0-50 21-31 20 4 14-10 9-64 32-19-21-12 10 1 27-44 13-49 27-17-10 11-19-6-8-32 21-30 7-33 24-8 40-37 11-1 8-27 12-18-18-20 1-18 15 7 18-17 11-38 0-19-10-21 29ZM2550 2704l0-7 6 0 0 7ZM3059 2450l9 0 0-9ZM3270 2336l38 38 14-1 2-58-29 1ZM2769 858l4 294 17 246-8 70 18 72-8 38 7 57-8 85 10 57 7 354 8 73 29 37 15 6 59-13 12-31-6-36-8-1-9 26-8-8 8 0 1-17 8-1-9-19-8 0 27-31 0-168-29 2-2-12 2-32 14-15-14 0-5-139 26-32-2-187-28 2-2-26 2-18 28 1 0-31-29-8-7-17 8 0 0-9-8 0 27-29 0-102-28-2-4-53 3-15 29 13 0-50-10-18 0-77-29-7-6-68 7 0 0-9-7 0 26-29 0-42-29-4-6-73 25-36-1-129-28 28-14 44-55 61ZM2908 2156l5 0ZM2850 783l1-10 21 19-21 2ZM2586 2647l10 8 11-6-11-15Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-19-14ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 7-47-14-68 37-17 2ZM2509 2677l1 28 17 8 12-17-9 0 0-10 18-15 20-1 18 18 19-11 0-9-6 0 6-7 0 7 19 0 19-10 0-9-10 0 19-10 7-22 35-25 28-6 32-21 6 8-6 19 12 10 49-27 44-13 1-18-7 0 17-19 19 21 64-32 10-9-4-14 31-20 78-30 0 9 18-2 1-8-7 0 14-16 22-10 28 1 18-33 29 5 28-39 17-9 13-2 12 33 25 22 22-18-38-38 25-20 29-1-1-63-21-1-13 31-19 19-82 41-101 41-151 81-121 44-295 140ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3061 2458l5 0 2-8-9 0ZM2907 2174l1 10 8-1 1-17ZM2908 2184l-5 0 2 4 3 3ZM2630 1013l3 26 27 37-18 66 10 38-5 48 17 57-5 56 10 143-7 75 32 167-13 61 0 151 20 95-7 123-11 38 64 61 18 34 10 0 89-14 57-21 15-13 11-28-9-31-20-23 13 44-12 31-21 8-50 2-33-44-7-72-7-351-10-57 8-85-7-57 8-38-18-72 8-70-17-246-4-294 12-28 55-61 14-44 28-28-9 0-23 24-14 39-25 35-153 94-19 54ZM2900 2147l20-20 7-11ZM2586 2647l10-13 11 15-11 6ZM2908 2153l8 3 2-10ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1976 2440l21 21 24 6 177 2 152-15 94 7 19-21 177-29 98-40 38-6-10-11-32 8-101-6-75 13-67-10-86 25-11-20 3-41-38 32-84-39-14-37-29-19 21-22 6-69 21-41-1-25-23-51 13-48-1-47 21-41-9-82-13-35 11-37-2-143 12-41-25-37 9-38-1-212 7-69 14-42-26-47-9-82 28-70 72-37-10-8-54 8-10-7-47-1-19 13-28-2-17-6-21-26-67 0-14 10 29 28-14 12-28-12-21-27-7 0-1 336 32 42-9 19 6 38-20 28 10 3 6 16-3 75-3 11-29-2 1 27 28 1 6 11-6 10-29-1 1 91 32 42-8 101-5 10-28-1-1 32 35 13 7 12-13 21-29 11 32 44-13 124-29 12 1 13 30 41 2 40-13 96-29-13 0 21 27 32 7 44-13 21-28 1-3 6 24 38 43-10 410 30-73 24-255 21-120-7-10-9 1-39-18 12 7 8ZM2907 2147l1 0ZM2936 2118l-1 0 0 1 1 0ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1923 2469l48 47 85 39 10-1-4-32 52 6 105 44 206 62 39 19 27 5 5-10-24-19-48-11-110-47-52-16-30 2-61-30-20 1-104-39-53-14-41-1-19-10ZM1882 2459l14 14 11-14-11-6ZM2818 2374l5 5 4-5ZM3039 2364l1 2 1-2ZM2032 2327l13-9 9 8-7 7ZM2917 2137l0 1 1-1ZM2926 2128l1 0 1 0ZM2051 1247l15-11 10 11-10 7ZM2046 1076l12-1 1 13-12-2ZM2049 988l8-5 3 8ZM2198 963l0-1 1 1ZM2362 942l24 1 7-9-27-1Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2441l29 12 217-1 148-17 64-23-420-29-35 11-2 18 7 0ZM2034 925l23 28 28 12 13-8-28-32Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M2917 1672l-75 8-70-4-82-14-113-32-228-89-292-149-38-4M2898 1100l-89-10-175-62-257-122-12-29"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M1977 2434l-37-7 37 7M2032 1844l73-5-73 5M2032 1844l35 62-35-62M2034 2499l44 60M2042 1646l24 28-24-28M2048 2863l21 67M2048 2863l38 98 11 4M2050 1082l68 49M2057 2514l32 57M2105 3112l44 71M2111 2535l30 66M2112 2536l29 65M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2150 2603l84-18M2154 2599l80-14M2186 2543l48 42M2234 2585l31 54 17 6M2234 2585l64-2M2340 2618l21 52-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2404 2375l-4 13 29-165M2506 2557l67 63M2540 910l-4-3 26 17-22-14M2580 891l-47-28 47 28M2603 2670l17-68M2614 2254l76 80-76-80M2745 757l66 21M2768 2544l25 38-25-38M2787 2459l48 37M2864 2507l-37-5 37 5M2991 2354l70 16M3002 2175l91 92M3006 2177l87 90M3036 2207l57 60M3070 2198l23 69M3237 2374l12-6 40-47M2017 2341l60-28-60 28M2027 2034l29-15-29 15M2292 1341l88 9-88-9M2440 2287l83 0-83 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-34 5-19-10-12-49-20-66-20-81-32-28-6-14-8-14-1-62-23-14-1-42-14-12-7 0-58-5-15 4-15-4-13-5-410-5-15 0-123-4-14-5-232-5-14 0-81-4-14 0-76-5-12 0-78-5-12 0-68-5-12 0-62-4-10-1-66-4-7-1-28-5-15-9-10-18-6-23 6-30 55-19 19-38 23-49 25-10 1-18 13-109 39-14 8-14 1-19 9-19 1-71 23-23 0-24 9-24 1-28 8-24 1-5 4-23 1-33 8-5-3-7 4-31 1-6 4-32 0-6 4-39 1-22 6-1 162-5 16 0 266-5 16 0 175-4 15-5 236-5 15 0 94-5 15 0 89-4 15 0 71-5 14 0 71-5 12 0 67-4 9-1 71-5 8-22 7-35 21-25 7-49 24-9 10-1 7M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f2" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0;0" keyTimes="0;0.125;0.1875;0.375;0.4375;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s2"><path fill-rule="evenodd" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 14-19 6-17 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-28 5-22-10-15-49-20-66-20-81-32-32-6-10-8-14-1-135-45 0-99-5-15-5-172-4-9 0-62-5-9 0-54-5-11 0-58-4-10-1-52-4-9-10-144-4-8-1-44-4-8 0-34-4-7-1-36-4-8-6-77-9-42-5-72-8-40-1-31-9-40-1-28-4-5-1-28-3-5-1-28-4-5-1-28-9-34 0-28-9-33-1-29-14-56-15-21-28-1-8 6-5 6-6 25-19 33-33 28-74 41-7 7-10 1-9 8-10 2-76 37-14 1-29 13-61 15-14 9-24 1-19 8-23 1-24 9-99 15-5 4-99 10-16 7-5 9 4 10 0 132 5 16 0 196 3 11-3 28 4 24-4 11 4 10-3 7 3 10 0 102-4 16 3 19-3 26 3 12-3 11 0 210-5 16 0 128-5 23 0 86-4 14-5 172-4 8-1 45-5 12 0 64-5 8-22 7-35 21-34 11-9 8-31 12-9 10Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s2)">
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-104-11-16-44-14-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-25-3-12-17 1-143-10-18 0-88-28 0-47 19-67 4-91-6-123-27-70-19-112-41-160-71-173-87-37-3 1 243-11 18 1 200-10 18 1 153-11 18 1 77-2 7-15 3-23 16-25 3-60 34-16 4Z"/>
+      <path fill="#d5de3b" stroke="#d5de3b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2009 1629l37 3 173 87 160 71 112 41 70 19 123 27 91 6 67-4 47-19 28 0 1-55-11-18 1-124-10-18 1-96-11-18 0-94-37 20-47 2-86-15-104-28-123-46-122-55-335-176-25 0Z"/>
+      <path fill="#f2b432" stroke="#f2b432" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1999 934l0 114 11 18-1 73 38 3 198 111 124 62 122 55 123 46 104 28 86 15 47-2 32-21-3-86-11-18 1-67-10-18 1-67-10-20-48 0-47-8-179-62-105-46-236-119-28-33-29 4-18 10-39-1-18 11-58-1-17 10-28 1Z"/>
+      <path fill="#fb7e21" stroke="#fb7e21" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2208 892l28 33 236 119 105 46 179 62 47 8 48 0 0-56-10-18 1-58-11-18 1-48-10-18-2-57-32 25-41-7-204-78-33-32-1 6-16 2-41 25-25 4-4 6-24 3-4 6-25 4-10 8-20-1-47 20-29-1-18 10-29-1Z"/>
+      <path fill="#de490e" stroke="#de490e" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2510 795l33 32 204 78 41 7 32-25-6-2-1-7 1-49-11-18 1-38-10-18 1-39-11-18 0-28-7-1-30 20-38-15-28-27-10 12-1 27-16 13-4 15-9 10-15 4-13 15-16 3-13 16Z"/>
+      <path fill="#b32104" stroke="#b32104" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2681 647l28 27 38 15 30-20-3-17-17-12-68 0Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2550 2704l6 0 0-7-6 0ZM2907 2166l8 8 2-18-9 0ZM2892 1986l6 0-5 9 5 96 29-3-2-130-8-2ZM2883 1828l6 58 28 3-1-92-13 3ZM2872 1682l7 0 0 10-7 0 7 48 29 4-2-88-11-5ZM2865 1572l5 58 28-1-1-87-13 2ZM2858 1493l2 25 29-3 0-42-29 3ZM2849 1408l2 12 28-3 0-11-17-9-11-2ZM2839 1313l2 20 29-2 0-67-29 22ZM2829 1221l3 22 28 0-9-16-19-11ZM2788 934l9 47 7 0-6 10 5 36 11 2-8 1-1 18 8 0 0 9-7 0 6 31 21 6-17 23 7 16-9 0 1 10 7 29 19-1 10-8 0-59-10-18 1-58-11-18-8-102-22 4ZM2764 766l3 26 8 0 0 10-8 0 10 47 8 0-8 16 9 42 32-20-4-58-11-18-1-46-36-12Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2421 3075l4 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 14 46-25 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-25-22-13-30-18 3-39 46-28-6-16 32-31-1-24 12-10 14 4 8-18 2-8 10-20-9-50 21-30 19 3 14-10 9-64 32-19-21-12 10 1 27-44 13-49 27-17-10 11-19-6-8-32 21-31 6-32 25-8 40-37 11-1 8-27 12-18-19-21 1-17 14-2 30-46 1-19-10-21 29ZM2550 2704l0-7 6 0 0 7ZM3068 2450l0-8-4 3-4 5ZM3274 2336l35 38 13-1 2-33ZM2705 839l51 455 0 57 10 28-3 76 23 76-9 47 9 48-1 94 11 48 18 417 37 57 38 1 29-10 12-30-4-19-6 0 7 0-2-17-16 7-9-28 27-29 0-29-29 5-7-98 7 0 0-9-7 0 26-30 0-67-29-6-5-58 25-29 0-52-28-2-8-50 7 0-6-13 25-31 0-19-28 1-2-14-3-47 24-29 0-25-29 3-2-16 2-26 29-3 0-28-10-29-28 4-2-12 2-13 28 11 1-56-10-19-29 2-1-39-5 0 35-30-10-21-28 0-3-15 3-12 28 19 1-55-10-17-9 8-20 0-8-38 9 0 0-9-8 0 18-30-21-6-7-31 8 0 0-9-8 0 1-18 8-1-11-2-7-36 8 0 0-10-8 0 5-9-14-47 36-17-1-20-37 19-8-49 8 0 0-9-8 0-10-47 8 0 0-10-8 0-1-39 28 7-1-52-32 27-52 85ZM2586 2649l10 6 12-6-12-15Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-19-14ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 7-47-14-68 37-17 2ZM2509 2677l1 29 18 8 1-18-6 0 6 0 6-19 30-9 21 20 19-11 0-9-6 0 6-7 0 7 27-2 11-8 0-9-10 0 19-10 4-19 35-28 31-6 32-21 6 8-6 19 12 10 49-27 25-4 19-9 1-18-7 0 17-19 19 21 64-32 10-9-3-14 30-19 50-21 10-1 0 9 17-1 1-8-8 0 8-8 0 8 18-2 1-8-7 0 12-14 24-12 31 1 16-32 28 6 39-46 18-3 13 30 25 22 23-18-35-38 50 4-1-79-56 42-269 123-62 38-121 44-295 140ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM2592 953l3 48 27 59-9 64 20 56-12 45 21 43 16 291 37 158-13 60 5 164 20 82-5 133-13 38 58 53 19 34 94-7 66-23 20-47-29-48 13 47-11 28-21 10-38 3-18-12-27-41-19-423-11-48 1-94-9-48 9-47-23-76 3-76-10-28 0-57-50-451 8-32 49-78 26-26-6-3-24 24-40 62-113 79-9 18ZM2901 2147l22-23 7-5ZM2586 2649l10-15 12 15-12 6ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1977 2440l20 21 24 6 177 2 152-15 94 7 25-23 171-27 98-40 38-6-10-11-32 8-101-6-75 12-67-9-85 25-12-20 3-44-29 30-28-5-61-33-9-33-19-19 16-19 8-74 16-29 8-45-17-51 14-31-14-61 21-40 6-76-15-47-6-137 3-37 21-44-21-48 12-56-18-38 13-86-24-66 22-104-20-76 3-44-10-47 3-22 23-27 28-12 2-9-13-6-104 6-38 22-32-12-24-30-68 1-17 10-28 1-2 8 1 50 28-13-3 20 10 31-27 34 1 120 29-6 5 10-15 12-19-6 0 32 29 11 16 18-45 28 29 9 11 29-40 11 0 9 30 6 4 18-4 15-30 6 0 9 32 12-1 217 6 29-8 74-29-5 0 101 42 15 7 14-11 14-38 14 32 47-9 38-1 98-32 8 1 31 26 27 5 19-9 101-32 3-1 26 37 49 25 7-23 20-48 9 24 37 43-10 409 30-72 24-255 21-120-7-10-10 1-38-18 12 7 8ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1881 2459l15 15 24-3 51 45 85 39 11-1-6-32 53 6 103 44 76 18 171 63 28 6 5-10-25-19-103-39-104-35-80-16-43-24-148-41-42-1-19-11-17 5-14-16ZM2818 2374l5 5 4-5ZM3039 2364l1 2 1-2ZM2906 2336l2 1 1-1ZM2082 991l3-3 3 3ZM2346 934l14 1 4-10ZM2547 868l1 0 3 0ZM2033 938l4-7 20 12 13 23-23 1Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2440l29 13 217-1 148-17 63-23-419-29-35 11-2 18 7 0ZM2033 938l14 29 23-1-13-23-20-12Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M2917 1860l-28 0-47 19-67 4-91-6-123-27-182-60-160-71-173-87-37-3M2883 1436l-32 21-47 2-190-43-123-46-122-55-322-173-38-3M2851 1160l-95-8-179-62-341-165-28-33M2820 887l-32 25-41-7-204-78-33-32M2777 669l-30 20-38-15-28-27"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M1978 2434l-38-7 38 7M2032 1845l71-6-71 6M2032 1845l35 62-35-62M2034 2499l44 60M2038 1646l24 29-24-29M2048 2863l21 67M2048 2863l38 98 11 4M2058 2514l31 57M2095 2725l59 62M2097 2730l47 47M2105 3112l44 71M2112 2535l29 66M2112 2536l29 65M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2150 2603l84-18M2154 2599l80-14M2186 2544l48 41M2234 2585l31 54 17 6M2234 2585l64-2M2340 2618l21 52-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2405 2375l-4 13 28-165M2506 2557l67 63-9 4M2603 2670l17-68M2613 2254l77 80M2613 2254l58 60M2768 2544l25 38-25-38M2787 2459l48 37M2864 2507l-38-5 38 5M3006 2177l86 90M3012 2185l80 82M3035 2207l57 60M3070 2198l22 69M3237 2374l12-6 40-47M2018 2341l60-27-60 27M2273 1340l85 8-85-8M2440 2287l82-1-82 1M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 14-19 6-17 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-28 5-22-10-15-49-20-66-20-81-32-32-6-10-8-14-1-135-45 0-99-5-15-5-172-4-9 0-62-5-9 0-54-5-11 0-58-4-10-1-52-4-9-10-144-4-8-1-44-4-8 0-34-4-7-1-36-4-8-6-77-9-42-5-72-8-40-1-31-9-40-1-28-4-5-1-28-3-5-1-28-4-5-1-28-9-34 0-28-9-33-1-29-14-56-15-21-28-1-8 6-5 6-6 25-19 33-33 28-74 41-7 7-10 1-9 8-10 2-76 37-14 1-29 13-61 15-14 9-24 1-19 8-23 1-24 9-99 15-5 4-99 10-16 7-5 9 4 10 0 132 5 16 0 196 3 11-3 28 4 24-4 11 4 10-3 7 3 10 0 102-4 16 3 19-3 26 3 12-3 11 0 210-5 16 0 128-5 23 0 86-4 14-5 172-4 8-1 45-5 12 0 64-5 8-22 7-35 21-34 11-9 8-31 12-9 10-1 7M2037 2568l464 147 136-58 364-171 35-21 56-20M2425 3065l10 5 24-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f3" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0;0" keyTimes="0;0.1875;0.25;0.3125;0.375;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s3"><path fill-rule="evenodd" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 15-20 5-16 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-28 4-17-5-16-15-10-170-58-15-8-14-1-28-13-14-1-135-45 0-58-5-11 0-63-4-12-1-55-4-11-5-110-4-8-6-84-4-6 0-44-4-7-1-36-4-8-1-34-4-9-1-29-4-9 0-29-4-7-6-61-4-5-10-99-9-34-1-28-3-5-6-56-13-58-6-51-18-81-1-24-18-76-15-89-9-24-10-66-19-71-10-21-11-10-19-4-20 14-7 36-19 33-12 7-2 7-71 48-91 48-113 38-15 9-18 1-57 18-24 1-19 8-42 6-5 4-24 1-35 9-31 0-44 12 4 120 5 12 0 76 4 24 0 80 5 11-4 8 4 12 0 173 5 25 0 281-5 16 4 24-4 9-5 261-4 12-5 177-5 11 0 32-4 6-1 58-5 8-31 12-26 16-34 11-9 8-31 12-9 10Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s3)">
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-104-11-16-44-14-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-25-3-12-17 1-86-10-18-1-114-45 45-58 16-104 1-129-20-184-55-169-72-181-89-37-4 1 150-11 18 1 219-10 18 1 143-11 18 1 77-2 7-15 3-23 16-25 3-60 34-16 4Z"/>
+      <path fill="#d5de3b" stroke="#d5de3b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1999 1370l11 18-1 325 37 4 181 89 169 72 181 54 132 21 95 0 64-16 46-40 2-6-7-2-2-7 1-96-10-18 1-77-11-18 1-76-10-21-72 6-60-4-184-43-210-84-325-167-28 0Z"/>
+      <path fill="#f2b432" stroke="#f2b432" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1990 1134l10 17 0 133 38 4 315 163 214 85 180 42 60 4 72-6 1-55-11-18 1-48-10-18 1-58-11-18-1-47-55 8-60-7-82-21-122-43-174-78-338-186-28 6Z"/>
+      <path fill="#fb7e21" stroke="#fb7e21" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1980 982l10 11 22-6 16 5 328 181 174 78 122 43 86 21 66 7 19-1 18-9 1-56-11-18 1-39-10-18 1-39-10-18-1-48-30 29-7 0 0 7 0-5-51-7-102-32-121-50-221-107-26-34-28 0-18 10-20-1-18 11-29-1-18 10-39-1-18 11-55 1-29 19Z"/>
+      <path fill="#de490e" stroke="#de490e" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2254 877l26 34 219 106 117 49 99 31 51 10 19-5 26-23-8-12 1-29-10-18 1-39-11-18 1-29-9-19-58-1-113-37-123-52-28-29-2 5-15 2-13 16-25 3-23 16-25 3-3 6-25 4-4 6-24 3-11 8-28 2Z"/>
+      <path fill="#b32104" stroke="#b32104" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2454 796l28 29 123 52 113 37 58 1 0-29-11-18 1-29-8-11-1-27-11-18 1-29-10-14-19 7-26-4-68-25-23-21-36 36-15 4-41 34Z"/>
+      <path fill="#7a0403" stroke="#7a0403" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2601 697l23 21 68 25 26 4 19-7 1-34-8-10-4-25-6-4-3-25-10-9-81 0-10 9Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2550 2704l6 0 0-7-6 0ZM2907 2166l8 8 2-18-9 0ZM2891 2042l7 0-6 44 5 24 30-1-2-93-11-5ZM2882 1926l7 44 28 4-2-82-13 3ZM2873 1809l6 46 29-2-2-74-9-3ZM2866 1726l3 20 29 2 0-66-28 29ZM2854 1635l7 33 28 0 0-71-10-18-24 37 5 10ZM2708 754l1 19 7 0-7 0 0 19 10 28 9 0-6 20 6 18 9 0 0 19-7 0 9 48 8 28 9 0-8 19 9 28 9 0-8 17 19 88 8 0-8 16 11 56 6 19 11 2-8 27 6 30 11 1-8 19 7 0-6 10 5 30 13 7-6 32 3 14 20 2-7 1-10 27 7 0 0 10-7 0 7 34 21 3-17 29 5 39 14 4-10 23 3 23 6 12 25 3 1-57-11-18 1-48-10-18 1-58-11-18-8-105-11-18 1-39-10-18 1-39-10-18 1-39-20-65-9-86-10-33-21 2-7 10-8-7 33-29-15-76-11-18-10-86-28 28ZM2857 1514l3-2Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2420 3075l5 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 14 46-25 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-25-22-11-27-21 1-37 45-30-4-15 30-12-6-39 15-14 16 4 8-18 2-8 10-20-9-51 21-29 19 3 14-10 9-64 32-19-21-12 10 1 27-44 13-49 27-17-10 11-19-5-9-33 22-31 6-15 19-18 6-7 11 0 29-37 11-1 8-27 12-21-20-23 4-14 13 0 29-46 1-19-10-21 29ZM2550 2704l0-7 6 0 0 7ZM3068 2450l0-7-4 3-3 4ZM3280 2336l29 38 13-1 2-32ZM2660 823l75 465 1 54 13 28-1 76 27 85-9 38 36 303 12 313 39 55 36 2 29-10 11-29-3-19-6 0 7 0-2-17-16 7-8-28 26-37-30 1-6-49 7 0-6-22 25-30 0-35-28-4-7-35 2-21 24-24 0-37-29 2-6-40 2-14 23-26 0-27-29-2-6-26 7 0 0-9-7 0 35-29-8-1-1-13-28 0-6-20-2-22 7 0 0-10-7 0 26-38-25-3-6-12-3-23 10-23-14-4-5-39 17-29-21-3-8-34 8 0 0-10-8 0 11-27 7-1-20-2-4-17 7-29-13-7-6-30 7 0 0-10-8 0 9-19-11-1-6-30 8-27-11-2-7-25-10-57 8 0 0-9-8 0-18-85 7-20-9 0-9-28 8-19-9 0-15-63 5-32-9 0-8-28 8 0 0-10-9 0-10-28-1-57-7 0ZM2741 906l34-5 0-22ZM2857 1514l4-2-1 0ZM2703 726l12-3 21-26ZM2585 2649l10 6 13-6-12-16Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-19-14ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 7-47-14-68 37-17 2ZM2509 2677l1 29 10 9 8-1 1-18-6 0 6 0 2-17 17-10 17-1 13 17 16 0 11-8-6-9 6-7 0 7 19 0 19-10 0-9-10 0 18-10 5-19 20-9 15-19 31-6 33-22 5 9-6 19 12 10 49-27 25-4 19-9 1-18-7 0 17-19 19 21 64-32 10-9-3-14 29-19 51-21 27 7 1-8-7 0 7-8 0 8 18-2 1-8-7 0 16-16 39-15 12 6 15-30 30 4 37-45 21-1 11 27 25 22 23-18-29-38 44 5-1-80-56 42-179 80-148 79-125 46-295 140ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM2558 877l4 99 30 71-1 71 24 53-14 47 22 41 2 70 17 79 19 199 31 111-11 50 16 104-6 85 18 57-1 142-10 38 76 86 86-6 67-25 18-46-28-47 12 47-11 29-58 11-17-13-29-45-12-313-36-303 9-38-27-85 1-76-13-28-1-54-75-458 5-29 36-66 8 0 0-9-7 0 27-29-1-27-20 17 11 10-47 77-57 53-49 31ZM2901 2147l23-22 6-6ZM2585 2649l11-16 12 16-13 6ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5ZM2698 697l2 3 4-3Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1977 2440l13 16 28 11 180 2 152-15 94 7 25-23 171-28 98-39 38-7-10-10-35 8-98-7-75 13-67-10-85 26-11-20 2-47-29 31-20-2-66-37-17-48 12-20 8-72 26-89 0-76-22-56 17-29 17-66-13-57 6-66-20-85 2-29 21-57-16-47 3-54-17-35 10-88-31-60 21-142-17-47 7-54-19-50 14-29 19-17-13-7-100 2-60 29-43-47-67 4-4 8 26 33 21 5-9 7-25-12-29-30-10 15 10 98 29 1 7 15-7 16-29 13 0 48 10 17-1 78 29 3 15 15-31 18-3 10 21 8 10 30-5 38-27 28 1 444 38 7 9 14-16 28-16 9 16 29-8 122-4 11-29 9 1 52 30 39-8 22 2 73-5 10-29 11 25 33 11 27 23 7-21 19-48 10 24 37 43-10 409 30-72 24-255 21-120-7-10-10 1-38-18 12 7 8ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1881 2459l15 15 24-2 40 24 11 20 85 39 11-1 0-10-11-19 13-6 418 142 14-12-28-19-104-39-104-35-80-16-43-24-148-40-77-10-15-14ZM2818 2374l5 5 4-5ZM3039 2364l1 2 1-2ZM2906 2336l2 1 1-1ZM2307 925l14 11 9-9-9-7ZM2612 773l2 2 3-2Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2440l29 13 217-1 148-17 63-23-409-30-45 12-2 18 7 0ZM1990 928l38 37 23 2-1-7-18-2-26-33Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M2916 1891l-45 45-58 16-104 1-129-20-184-55-169-72-181-89-37-4M2879 1576l-72 6-60-4-180-42-214-85-315-163-38-4M2841 1312l-37 10-61-5-91-23-114-40-179-79-331-183-16-5-22 6M2775 1107l-110-24-151-59-234-113-26-34M2779 1105l33-29M2775 915l-57-1-113-37-123-52-28-29M2737 740l-19 7-26-4-68-25-23-21"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M1978 2434l-38-7 38 7M2031 1845l71-5-71 5M2035 2499l43 60M2036 1647l24 29-24-29M2048 2863l21 67M2048 2863l38 98 11 4M2058 2514l31 57M2084 1131l-66-40 66 40M2095 2725l59 62M2097 2730l47 47M2105 3112l44 71M2112 2535l29 66M2113 2536l28 65M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2150 2603l84-17M2154 2599l80-13M2187 2544l47 42M2234 2586l31 53 17 6M2234 2586l65-3M2340 2618l21 52-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2405 2375l-4 13 27-165M2506 2557l67 63-9 4M2518 2567l56 47M2603 2670l17-68M2612 2253l78 81M2612 2253l68 71M2768 2544l25 38-25-38M2787 2459l48 37M2864 2507l-38-5 38 5M3005 2177l87 90M3011 2185l81 82M3025 2197l67 70M3069 2198l23 69M3237 2374l12-6 40-47M2018 2341l61-27-61 27M2440 2287l82-1-82 1M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 15-20 5-16 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-45-66-15-44-5-66 10-42 201-94 6-8-5-28 4-17-5-16-15-10-170-58-15-8-14-1-28-13-14-1-135-45 0-58-5-11 0-63-4-12-1-55-4-11-5-110-4-8-6-84-4-6 0-44-4-7-1-36-4-8-1-34-4-9-1-29-4-9 0-29-4-7-6-61-4-5-10-99-9-34-1-28-3-5-6-56-13-58-6-51-18-81-1-24-18-76-15-89-9-24-10-66-19-71-10-21-11-10-19-4-20 14-7 36-19 33-12 7-2 7-71 48-91 48-113 38-15 9-18 1-57 18-24 1-19 8-42 6-5 4-24 1-35 9-31 0-44 12 4 120 5 12 0 76 4 24 0 80 5 11-4 8 4 12 0 173 5 25 0 281-5 16 4 24-4 9-5 261-4 12-5 177-5 11 0 32-4 6-1 58-5 8-31 12-26 16-34 11-9 8-31 12-9 10-1 7M2037 2568l464 147 136-58 364-171 35-21 56-20M2425 3065l10 5 24-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f4" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.25;0.3125;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s4"><path fill-rule="evenodd" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 15-20 5-16 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-12-4-19-1-36-16-12-170-58-15-8-14-1-28-13-14-1-135-45-5-116-5-12 0-55-4-8-5-101-4-8-1-39-4-7-1-36-4-6 0-32-5-8 0-39-4-8-1-30-4-8-1-30-4-8-10-97-9-34-5-61-4-5-25-166-13-52-1-23-8-29-30-161-32-128-1-19-13-43-1-18-19-71-10-21-16-15-29 1-11 44-15 30-28 28-85 57-12 2-42 27-9 1-48 23-28 5-14 9-23 5-15 9-19 1-19 9-56 10-19 8-99 16-6 3-56 6-16 7 4 120 5 12 0 64 5 12 0 71 3 10-3 9 4 10 0 94 5 24 0 178 4 11-4 10 4 11-4 10 4 12-4 9 5 15 0 102-5 16 4 14-4 12 0 190-5 16 5 13-5 9 0 82-4 15-1 78-4 12 0 85-9 44-1 58-5 8-31 12-26 16-34 11-9 8-31 12-9 10Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s4)">
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-104-11-16-44-14-23-15-138-41-4-6-24-4-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-25-3-12-17 1-67-10-18-2-114-36 39-47 18-76 7-141-14-89-20-136-41-122-50-221-109-38-4 1 117-11 18 1 238-10 18 1 143-11 18 1 68-2 7-15 3-23 16-25 3-60 34-16 4Z"/>
+      <path fill="#d5de3b" stroke="#d5de3b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1999 1475l11 17-1 244 38 4 221 109 122 50 131 40 90 20 102 13 103-2 26-4 37-17 34-34 2-5-6-2-2-7 1-96-10-18 1-67-11-18 1-67-8-11-2-18-66 10-66-3-85-15-114-32-217-87-303-154-28-1Z"/>
+      <path fill="#f2b432" stroke="#f2b432" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1981 1065l10 11-1 133 10 18 0 97 37 4 294 151 132 57 95 33 114 31 84 14 57 2 66-10 1-47-11-18 1-49-10-17 1-39-11-18 1-49-10-12-41 9-47-3-101-21-75-25-104-40-114-53-340-184-11-1Z"/>
+      <path fill="#fb7e21" stroke="#fb7e21" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1980 934l1 131 27-26 11 1 340 184 114 53 104 40 75 25 101 21 47 3 41-9 1-44-11-18 1-39-10-18 1-39-10-18-1-37-37 15-28-2-76-18-103-35-134-58-237-120-27-33-38 3-18 10-39-1-18 11-39-1-11 8-25 3Z"/>
+      <path fill="#de490e" stroke="#de490e" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2170 893l27 33 237 120 133 58 104 35 76 18 34 1 25-15-2-39-10-18 1-29-11-18 1-30-10-18-3-38-24 21-14 4-101-27-224-94-31-31-21 12-25 3-3 6-25 4-3 6-25 3-4 6-25 4-10 8-20-1-18 10-28 1Z"/>
+      <path fill="#b32104" stroke="#b32104" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2378 826l31 31 224 94 101 27 14-4 24-21-5-1-1-37-10-18 1-20-11-18 1-30-10-18 0-25-28 25 0 7 0-7-9 0 0 7 0-5-139-49-24-29-19 17-15 4-13 15Z"/>
+      <path fill="#7a0403" stroke="#7a0403" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2540 735l21 29 13 6 116 41 21 0 26-25-10-12 1-20-10-18 1-20-10-18-2-27-18-39-27-11-55 2-10 10-3 25-6 3-13 44Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2550 2704l6 0 0-7-6 0ZM2907 2166l8 8 2-18-9 0ZM2892 2061l6 0 0 19-6 0 5 31 18 7 12-9-2-75-10-4ZM2882 1941l6 51 29 1-2-82-10-4ZM2872 1825l7 0-6 9 7 42 28 3 0-74-10-16ZM2865 1749l5 28 28 4 1-61-10-16ZM2688 757l3 35 9 21 8-1-5 24 6 18 8-4 2 8-1 10-8 0 8 39 10 27 9 0 0 10-8 0 1 15 7 30 0-8 8 2 2 8-9 0 22 75 6 67 20 85 8 0 0 10-8 0 11 47 7 0 0 10-7 0 9 57 8 23 10 3-8 18 1 22 5 20 16 4-11 23 7 57 7 0-5 16 6 16 20 5-18 29 7 0 0 19-6 0 5 31 12 5-9 40 7 25 29 2-9-141-11-18 1-49-10-17 1-39-11-18 1-49-10-18 1-38-11-18-8-96-10-18 1-30-11-17 1-30-10-18 1-29-11-18 1-30-10-18 1-29-11-18 1-29-20-56 1-30-20-55 1-20-10-18 0-29-29 28Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2420 3075l5 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 14 46-25 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-25-22-11-26-21 1-37 45-29-4-16 29-12-6-39 15-14 16 4 8-18 2-8 10-20-8-51 20-29 19 3 14-10 9-64 32-19-21-12 10 1 27-44 13-49 27-17-10 11-19-5-9-33 22-32 6-14 19-22 11-3 35-37 11-1 8-27 12-20-20-24 3-13 11-1 32-8 2-38-1-19-10-21 29ZM2550 2704l0-7 6 0 0 7ZM3068 2450l0-7-3 3-4 4ZM3282 2336l27 38 13-1 2-32ZM2643 820l84 464 3 58 13 28 1 75 26 82-8 45 39 300 13 313 39 55 36 2 28-10 12-29-3-19-6 0 7 0-2-17-16 7-8-28 26-37-12 9-17-4-7-34 7 0 0-19-7 0 26-32 0-36-29-1-6-51 26-36 0-26-28-3-8-42 7 0 0-9-7 0 26-44-28-4-8-28 8 0 0-10-8 0 27-39-29-2-7-25 9-40-12-5-7-31 8 0 0-19-8 0 19-29-20-5-8-23 7 0 0-9-7 0-7-57 11-23-16-4-5-20-1-22 8-18-10-3-8-23-10-57 8 0 0-10-8 0-10-47 8 0 0-10-8 0-26-152-30-107-1-15 8 0 0-10-9 0-8-21-10-45 8 0 1-10-10-9 0 7-19-65-1-56 29-28-38 28ZM2737 991l10 0-2-8-8-2ZM2700 820l9 0-1-8-8-1ZM2838 1493l4 0ZM2585 2649l10 6 13-6-12-16Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-19-14ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 7-47-14-68 37-17 2ZM2509 2677l1 38 18-1 1-18-6 0 6 0 2-17 17-10 18-1 12 17 16 0 11-8-6-9 6-7 0 7 19 0 19-10 0-9-10 0 18-10 5-19 20-9 14-19 32-6 33-22 5 9-6 19 12 10 49-27 25-4 19-9 1-18-7 0 17-19 19 21 64-32 10-9-3-14 29-19 51-20 27 6 1-8-7 0 7-8 0 8 18-2 1-8-7 0 16-16 39-15 12 6 16-29 29 4 37-45 21-1 11 26 25 22 23-18-27-38 42 5-1-80-56 43-180 79-147 79-125 46-295 140ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM2544 877l6 95 30 72 1 70 26 57-13 47 22 38 43 350 31 105-9 57 18 94-7 95 18 57 0 142-10 35 75 89 85-6 67-25 18-46-28-47 12 41-12 35-57 11-46-58-13-313-39-300 8-45-26-82-1-75-13-28-3-58-83-454 2-29 34-66 30-27-3-11-30 25-34 61-92 75ZM2901 2147l23-22 6-6ZM2687 691l22 3 0-24ZM2585 2649l11-16 12 16-13 6ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5ZM2679 697l2 3 5-3Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1977 2440l13 16 28 11 180 2 152-15 94 7 25-23 171-28 98-39 38-7-10-10-35 8-98-7-75 13-67-10-85 26-11-20 2-48-38 33-76-41-14-48 44-170 4-57-5-48-20-37 16-29 19-66-12-54 9-41-2-38-23-85 21-83-14-43 1-48-18-40 10-86-34-60 22-145-18-45 7-56-20-47 25-45-26-11-85 6-47 12-33-7-24-22-55 2-5 11 38 34-7 12-18-17-38-13 0 79 28 1 5 14-25 28 2 72 27-1 5 49-26 31 2 124 29 0 5 19-5 11-28-5-1 33 29 2 9 45-4 15-25 22 1 246 28 1 6 9-6 12-28-3 0 79 47 4 10 12-10 12-40 4 24 41-7 124-5 21-29 6 1 63 29 33-8 19 7 18-9 67 6 22-17 15 18 32 21 7-37 26-30 2 24 37 43-10 409 30-72 24-255 21-120-7-10-10 1-38-18 12 7 8ZM2000 2402l9 0 0-9-8 1ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1881 2459l10 14 26-2 43 25 11 20 85 39 11-1 0-10-11-19 13-6 418 142 14-12-28-19-104-39-104-35-80-16-43-23-148-41-77-10-15-14ZM2818 2374l5 5 4-5ZM3039 2364l1 2 1-2ZM2906 2336l2 1 1-1ZM2033 1247l4-4 4 4ZM2299 925l13 10 7-8-7-6ZM2339 917l10 3 4-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2440l29 13 217-1 148-17 63-23-409-30-47 20 0 10 7 0ZM1980 934l1 10 38 13 18 17 7-5-40-44-22 1Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M2915 1910l-36 39-47 18-76 7-141-14-225-61-122-50-221-109-38-4M2879 1606l-66 10-57-2-84-14-114-31-227-90-294-151-37-4M2841 1357l-41 9-47-3-101-21-75-25-218-93-340-184-11-1-27 26M2806 1143l-25 15-34-1-76-18-104-35-133-58-237-120-27-33M2772 953l-38 25-101-27-224-94-31-31M2700 813l-126-43-13-6-21-29M2709 811l28-25"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M1978 2434l-38-7 38 7M2014 1087l65 44M2034 1853l33 54-36-61 70-6-66 4M2035 2499l43 60M2035 1647l24 29-24-29M2048 2863l21 67M2048 2863l38 98 11 4M2058 2514l31 57M2095 2725l59 62M2097 2730l47 47M2105 3112l44 71M2112 2535l29 66M2113 2536l28 65M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2150 2603l84-17M2154 2599l80-13M2187 2544l47 42M2234 2586l31 53 17 6M2234 2586l65-3M2340 2618l21 52-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2405 2375l-4 13 27-165M2506 2557l67 63-9 4M2518 2567l56 47M2603 2670l17-68M2612 2253l78 81M2612 2253l68 71M2768 2544l25 38-25-38M2787 2459l48 37M2864 2507l-38-5 38 5M3005 2177l87 90M3025 2197l67 70M3069 2198l23 69M3237 2374l12-6 40-47M2019 2341l60-27-60 27M2256 1339l83 7-83-7M2439 2287l83-1-83 1M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2463l0 44 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 15-20 5-16 0-36-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-12-4-19-1-36-16-12-170-58-15-8-14-1-28-13-14-1-135-45-5-116-5-12 0-55-4-8-5-101-4-8-1-39-4-7-1-36-4-6 0-32-5-8 0-39-4-8-1-30-4-8-1-30-4-8-10-97-9-34-5-61-4-5-25-166-13-52-1-23-8-29-30-161-32-128-1-19-13-43-1-18-19-71-10-21-16-15-29 1-11 44-15 30-28 28-85 57-12 2-42 27-9 1-48 23-28 5-14 9-23 5-15 9-19 1-19 9-56 10-19 8-99 16-6 3-56 6-16 7 4 120 5 12 0 64 5 12 0 71 3 10-3 9 4 10 0 94 5 24 0 178 4 11-4 10 4 11-4 10 4 12-4 9 5 15 0 102-5 16 4 14-4 12 0 190-5 16 5 13-5 9 0 82-4 15-1 78-4 12 0 85-9 44-1 58-5 8-31 12-26 16-34 11-9 8-31 12-9 10-1 7M2037 2568l464 147 136-58 364-171 35-21 56-20M2425 3065l10 5 24-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f5" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0" keyTimes="0;0.5625;0.625;0.9375;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s5"><path fill-rule="evenodd" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-4-25 4-23-1-8-20-15-170-58-15-8-28-6-14-8-14-1-62-23-14-1-42-14-7-7-1-104 5-12 0-67 5-9 0-65 4-10 6-119 4-9 0-44 5-8 9-134 5-8 5-82 4-6 1-36 9-42 5-72 4-7 5-64 5-8 0-36 9-34 0-31 5-7 0-26 4-7 6-56 4-5 5-57 4-5 1-28 9-33 1-28 3-6 1-23 4-5 1-23 4-5 1-24 8-35 0-29-5-13-16-5-17-1-22 11-11 17-38 33-68 34-80 24-14 9-19 1-15 8-32 6-34 13-18 1-20 9-18 0-76 19-80 10-5 4-28 1-7 4-105 10-8 4-35 0-8 5-57 0-9 4-101 6-7 5-2 38-4 6-1 31-4 9 0 39-5 8 0 39-4 8-1 40-3 6 2 5-3 6-1 31-4 7 0 49-4 6-1 41-4 8-1 49-4 7 0 45-5 9 0 57-4 9-6 100-4 10 0 52-5 9 0 52-4 10-1 56-4 9-5 133-4 9-1 60-4 24-1 58-4 13 0 68-5 12-5 189-10 16-120 57-10 2Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s5)">
+      <path fill="#2fe0b4" stroke="#2fe0b4" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2477 887l3 29 276 131 189 67 86 9 1-17 9-10-1-39 10-18-1-49 10-17-1-39 11-18-1-49 10-18-1-39 11-17-2-94-101 0-51 53-75 38-25 4-4 6-25 3-3 6-25 4-4 6-24 3-11 8-20-1-46 20-20-1-18 11-30-1-17 10-30-1-18 11-29-1-18 10Z"/>
+      <path fill="#58f579" stroke="#58f579" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2046 1284l1 100 38 9 190 99 178 83 161 61 133 36 129 17 88-9 0-17 10-18-1-77 11-18-1-67 10-18-1-58 11-18-1-58 10-17-1-68 11-18-1-39 10-18 0-48-86-9-189-67-276-131-3-29-33-1-18 11-49-1-17 10-58-1-18 11-105-1-18 10-67-1-8 2-1 56-10 18 1 67-11 18 1 86-10 18 1 77Z"/>
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-18-1-11-8-25-4-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-26-3-1-103 10-18-1-124 10-18-1-105 11-18-1-60-82 9-69-6-85-15-114-32-227-90-302-153-38-9-10 14 1 95-10 18 1 96-11 18 1 115-10 18 1 114-11 18 1 134-10 18 1 143-11 18 1 153-2 7-44 13-79 43-16 4Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2913 1985l32 28 0-73-28 1ZM2922 1843l32 28 1-57-29 4ZM2942 1626l31 27 1-50-28 1ZM2952 1531l31 27 0-46-26 0ZM2962 1446l30 27 1-42-26-3ZM2982 1294l29 27 1-32-29-4ZM2998 1152l18 24 13 3 2-41-29 4ZM3010 1076l30 27 0-24ZM3037 896l31 27 0-45-28-2Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2422 3075l3 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 13 46-24 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-33-37 15-20-10-6-27 8-39 47-34-5-14 26-19-5 0 13-16 1-26 17 2 18-16-11-82 33-26 17-5 9 8 0-1 8-10 9-57 29-15 0-11-18-12 10 1 27-19 9-25 4-49 27-17-10 7-25-59 25-39 28-7 37-37 11-20 17-16 0-1-8-20-6-21 12 1 21-10 9-45 2-19-10-21 29ZM3283 2345l26 29 13-1 2-32-29-3ZM2797 1872l12 331 26 39 25 11 43-12 30-35-8-39-15-11 26-32 3-110-26-32 4-41 28-1 3-68-26-32 4-22 29-4 12-160-29-28 7 0 0-19-6 0 35-4 5-44-27-31 5-16 26 0 6-38-26-27 0-11 4-8 26 3-1-24 11-18-1-58 7-9-19-25-13-3 6 0 0-9-6 0 35 4 10-109-27-28 7 0 0-9-6 0 35-5 1-32 6-1-27-30 29 4 0-22 10-18-1-49 10-17 4-48-30-29 7 0 0-9-7 0 7-11 28 2 10-29-1-39 10-8-18-18-20 2-41 39-91 52-12 10-17 47-21 114 6 28-8 61-12 37-1 120-18 104 1 47-13 38 8 57-28 228ZM2588 2646l7 8 12-5-11-14Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-1-7-18-7ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 6-47-13-68 37-17 2ZM2509 2677l1 28 17 8 10-9 2-8-8 0 9-18 24-8 22 18 19-11 0-9-7 0 7-7 0 7 27-2 11-8 0-9-10 0 19-10 7-21 88-49 12 1-5 22 12 10 49-27 44-13 1-18-7 0 17-19 19 21 64-32 15-32 70-34 42-8 26-25 19-2 0-13 19 5 19-29 29 8 39-47 35-4-13 22 33 37 23-18-26-31 41-2-1-56-30 2-265 123-92 54-66 20-208 96-142 68ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3080 2449l5 0 2-9-9 0ZM2657 1679l17 108-9 154 14 111-4 126 6 35 20 18 18 32 27 7 19 26 151-37 21-17 12-29-18-42 3 32-8 19-26 21-40 10-27-13-25-46-11-319 5-107 28-225-8-60 13-38-1-47 18-104 1-120 19-89-5-37 21-114 17-47 103-62 41-39 20-2 18 18-1-48-29 7-25 33-54 39-70 34-123 38-80 44 13 165-21 57-15 85 3 165-15 88-4 130ZM2911 2156l19-19 6-13ZM3074 707l11 8 1-16ZM2588 2646l8-11 11 14-12 5ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5ZM3058 726l1 1 3-1ZM3066 716l2 4 7-4Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1981 2346l0 18 28 30 38-12 410 30-66 23-262 22-120-7-8-13 5-35-6-9-18 21 3 32 18 18 129 6 218-16 94 7 19-21 177-29 103-41 35-5-12-11-31 8-102-5-75 13-66-10-86 25-13-12-4-38-30 22-84-31-20-18-13-29-32-18 17-114-17-67 7-37-10-114-16-38 8-48-12-54 18-24-34-37 8-36-16-67 14-54-22-55 10-33-33-104 10-95-9-31-44 12-6 10 16 28-15 19 3 31-8 10-32 8 8 19 30 18-14 38-33 7 0 43 33 35-9 57 6 28-12 38-2 63-36 21 36 39-11 38 28 19-24 9-10 22-28 1 36 46-16 92 4 19-25 8 24 34-1 72-12 15-29 13 0 21 34 33-9 79 8 29-14 19ZM2084 934l1 36 28-1 19 22-4 15-16 4 11 13 18-23 154-37-22-48-52 1 2 27-15 4-36-32-11 10-67-1ZM2879 775l33 26-19-28ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1922 2469l49 47 85 38 10 0-3-31 25 7 25-5 104 48 79 13 35 20 94 27 63 29 14-13-29-20-49-11-55-27-57-19-12 3-35-19-57-9-37-19-52-9-44-22-81-24-32-1-19-13ZM1882 2459l14 14 11-14-11-6ZM2818 2374l5 5 5-5ZM3039 2364l1 2 1-2ZM2088 1199l13 22 42 18 3-36-6-11-27-5ZM2101 1104l15 26 33 2 10-8-5-13-22-3-16-15-13 1ZM2123 1057M2306 959l17 12 74-5 21-13-11-10-67-2-29 6ZM2542 934l14 2 3-2ZM2745 896l8 2 8-2ZM2128 953l13-24 10 24Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M2000 2402l9 0 0-9-9 0ZM2000 2431l5 14 14 7 176 2 198-19 64-23-420-30-28 11ZM2128 953l23 0-10-24Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M3031 1123l-86-9-189-67-276-131-3-29M2964 1680l-82 9-69-6-85-15-114-32-227-90-302-153-38-9"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M2033 2499l44 60M2034 1842l75-5M2034 1842l34 62-34-62M2048 2863l21 67M2048 2863l38 98 11 4M2050 1644l24 28-24-28M2097 1082l58 42M2105 3112l44 71M2112 2536l29 65M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2148 952l25 42-25-42M2150 2603l83-18M2154 2599l79-14M2163 2598l70-13M2185 2543l48 42M2233 2585l32 54 17 6M2233 2585l64-2M2340 2617l21 53-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2410 2356l-10 32 31-165M2423 3009l64-3-3 3M2506 2557l66 62M2517 2567l56 47M2603 2670l17-68M2616 2254l75 80-59-61M2768 2544l25 38-25-38M2788 2459l47 37M2840 881l39-5-39 5M2864 2507l-37-5 37 5M2869 2430l68 15M2934 788l46 38-46-38M2991 2355l71 15M3004 2176l90 91M3037 2207l57 60M3046 2217l48 50M3072 2198l22 69M3237 2374l12-6 41-47M2015 2340l60-27-60 27M2025 2033l30-16-30 16M2097 1090l69 42-69-42M2336 1344l94 11-94-11M2441 2287l83 0-83 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-8-4-25 4-23-1-8-20-15-170-58-15-8-28-6-14-8-14-1-62-23-14-1-42-14-7-7-1-104 5-12 0-67 5-9 0-65 4-10 6-119 4-9 0-44 5-8 9-134 5-8 5-82 4-6 1-36 9-42 5-72 4-7 5-64 5-8 0-36 9-34 0-31 5-7 0-26 4-7 6-56 4-5 5-57 4-5 1-28 9-33 1-28 3-6 1-23 4-5 1-23 4-5 1-24 8-35 0-29-5-13-16-5-17-1-22 11-11 17-38 33-68 34-80 24-14 9-19 1-15 8-32 6-34 13-18 1-20 9-18 0-76 19-80 10-5 4-28 1-7 4-105 10-8 4-35 0-8 5-57 0-9 4-101 6-7 5-2 38-4 6-1 31-4 9 0 39-5 8 0 39-4 8-1 40-3 6 2 5-3 6-1 31-4 7 0 49-4 6-1 41-4 8-1 49-4 7 0 45-5 9 0 57-4 9-6 100-4 10 0 52-5 9 0 52-4 10-1 56-4 9-5 133-4 9-1 60-4 24-1 58-4 13 0 68-5 12-5 189-10 16-120 57-10 2-6 13M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f6" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0;0" keyTimes="0;0.625;0.6875;0.875;0.9375;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s6"><path fill-rule="evenodd" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-11-4-20 4-10 0-26-10-6-101-35-14-9-66-20-15-8-28-6-14-8-14-1-62-23-14-1-42-14-7-9 9-162 4-8 1-39 4-8 10-120 4-7 6-70 8-34 1-28 9-33 1-29 3-5 20-137 18-76 11-70 18-72 1-23 22-86 1-18 23-81 1-19 33-132 8-20 11-51 13-39 0-31-5-8-23-5-22 5-15 10-11 16-33 24-63 29-118 38-19 1-19 9-38 5-38 14-71 10-28 9-90 10-19 8-12-4-42 9-81 6-10 4-42 0-10 5-198 10-13 10-1 34-9 34-1 28-4 5-1 28-3 5-1 28-9 40-10 110-4 7-6 61-4 7-5 77-4 6-1 31-4 9 0 48-5 9-10 124-4 8-10 153-4 9 0 48-5 9-5 119-4 9 0 73-5 12 0 71-5 12 0 77-4 10-1 53-4 11 4 16-3 17 2 5-4 19-5 6-130 59Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s6)">
+      <path fill="#3f4dab" stroke="#3f4dab" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M3087 716l27 30 41 16 18 13 9-2-2-46-19-19-65-2-7 2Z"/>
+      <path fill="#3c86e6" stroke="#3c86e6" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2812 839l17 28 12 8 161 65 123 36 10-13-1-20 11-18-1-20 10-18-1-20 20-46-1-20 8-11 2-17-9 2-18-13-41-16-27-30-9 0-68 55-25 4-22 15-25 4-4 6-25 3-3 6-25 4-11 8-20-1-10 8-26 4Z"/>
+      <path fill="#28bceb" stroke="#28bceb" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2395 906l1 28 283 143 191 80 104 32 76 13 27 15 0-37 9-11 1-27 10-18-1-29 11-18-1-20 8-11 1-27 11-18-1-25-10-6-109-29-165-66-12-8-17-28-37 0-47 20-29-1-18 10-29-1-18 11-48-1-18 10-30-1-18 11-67-1-18 10Z"/>
+      <path fill="#2fe0b4" stroke="#2fe0b4" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2084 1085l1 52 37 3 218 120 256 122 201 72 129 28 60 0 35 19 0-46 10-18-1-30 11-18-1-29 10-18-1-29 10-18-1-30 11-18 2-31-21-14-76-13-108-34-192-80-278-141-1-28-36-1-18 11-115-1-18 10-94 1-3 25-8 11 1 39-10 18 1 48Z"/>
+      <path fill="#58f579" stroke="#58f579" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2028 1568l0 58 38 3 255 125 205 82 202 49 133 6 72-15 12 1 17 14 2-76 10-18-1-58 11-18-1-39 10-18-1-39 11-18-1-48 10-18-1-30 7-9-32-20-60 0-129-28-189-67-268-127-218-120-37-3-10 24 1 58-11 18 1 58-10 18 1 57-11 18 1 77-10 18 1 67Z"/>
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-18-1-11-8-25-4-4-5-25-4-22-15-138-42-4-6-25-3-3-6-25-4-4-6-24-3-4-6-25-4-3-6-26-3-1-27 10-18-1-96 10-18-1-67 8-9-17-14-18-1-66 15-86-2-56-5-139-33-109-35-93-37-321-154-29 1 1 19-11 18 1 96-10 18 1 95-11 18 1 115-10 18 1 143-11 18 1 172-2 7-44 13-79 43-16 4Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2917 2184l10 0-2-17-8-1ZM2917 2184l0 4 1-3 0-1ZM2913 2061l31 27 1-54-28 8ZM2922 1948l32 27 1-49-26 3ZM2931 1862l25 29 7-2 1-46-28 4ZM2953 1784l19 22 2-24-17-4ZM2983 1661l9 12 1-13-8-5ZM2964 1645l2 0 2-1ZM2991 1604l10 12 1-16ZM2973 1588l1 1 3-1ZM3045 1190l19 24 13 3 1-41-28 1ZM3064 1105l19 24 13 3 1-38-29 0ZM3144 934M2945 1777l0 2 7-2ZM2973 1653l1 1 6 0ZM2982 1596l1 2 6-1ZM3135 925M3125 915M3116 906"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2422 3075l3 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 13 46-24 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-33-37 17-19-3-6-9-4-29 10-39 47-27-7-19 21-15-1-7 7 3 9-9-3-34 21 3 19-16-13-82 35-26 17-5 9 8 0-1 8-10 9-57 29-15 0-11-19-13 11 2 27-44 13-49 27-17-10 10-19-6-6-91 49-11 41-37 11-1 8-27 12-19-17-18 2-14 14 2 17-17 11-38 0-19-10-21 29ZM3282 2345l26 29 14-1 2-34-29-1ZM2796 1881l10 323 30 43 24 8 44-13 30-36-8-22-9 8-7-37 26-31 2-34-28-29 7 0 0-9-7 0 12-13 23-5 3-58-26-28 7-19 26-3 1-35-27-29 7 0 0-9-7 0 35-10 0-29 8-8-19-22 4-6 17 4 9-100 10-11-10-15 10 4-1-35 9-9-10-12 11-4 0-41 20-66-1-38 10-18 18-124 10-18-1-30 11-18 0-29-27-28 8 0 0-10-7 0 43-11 2-36-27-28 7 0 0-10-6 0 35-1 7-10 68-284-32-3-28 29-147 70-35 57-31 123 1 57-15 51 2 44-22 57-6 95-24 103 1 99-32 195ZM2958 1645l6-7 4 6ZM2967 1588l7-7 3 7ZM2945 1777l1-4 6 4ZM2973 1653l5-2 2 3ZM2982 1596l5-2 2 3ZM3135 925M3125 915M3116 906M2589 2646l6 8 12-5-11-14Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-1-7-18-7ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 6-47-13-68 37-17 2ZM2509 2677l1 28 17 8 18-39 22-3 19 17 19-11 0-9-7 0 7-7 0 7 27-2 11-8 0-9-10 0 19-10 10-23 85-47 11 1-4 22 12 10 49-27 44-13 1-18-7 0 17-20 19 22 64-32 15-32 68-35 33-11 10 4 11-16 26-15 9 3 0-14 19-1 16-21 30 7 28-39 31-17 18 3 3 6-17 19 33 37 22-18-26-29 13-7 29 1-1-54-30 2-265 123-92 54-121 44-232 110-63 31ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2643 2649l9 0 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3080 2449l5 0 2-9-9 0ZM2649 1664l3 66 19 66-10 48 5 18-9 82 20 268 41 64 28 0 19 23 152-39 21-17 11-30-19-42 2 42-34 32-38 10-19-4-35-47-10-320 8-107 32-195-1-99 24-103 6-95 22-57-2-44 15-51-1-57 31-123 27-48 155-79 28-29 32 3 10-17-2-56-8-2-24 29 10 29-24 8-27 27-174 72-177 44-44 28-6 23 4 44-12 28 18 73-35 173 3 133-21 66 3 85ZM2911 2156l18-19 7-13ZM2589 2646l7-11 11 14-12 5ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1980 2346l1 19 28 28 38-11 410 30-64 23-264 21-120-6-8-13 4-35-5-9-18 21 3 32 15 17 132 7 218-16 94 7 25-23 171-27 103-41 35-5-12-11-28 9-105-5-75 13-66-11-86 26-12-8-6-39-29 19-101-41-23-37-37-29 9-104-19-76 0-123-55-76 13-38 1-66-29-19-5-10 10-24-23-14 10-53-31-9-27 15 10 13 0 63-21 28 20 20-9 37 38 19-41 16-11 28-11 3 20 29-20 94 8 48-6 76-8 11-31 8 1 22 27 12 5 23-10 98 9 25-12 17ZM2047 1463l29 19 16-34-42 3ZM2075 1161l2 19 30 3-29-31ZM2108 954l24 20 51 11 31-17 14-34-10-14-71 5 0 28-34-22ZM2311 954l45 14 14-4 5-11-24-39-27 1 2 28ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1922 2469l49 47 85 38 10-2-3-29 25 8 25-6 89 35 15 14 75 13 196 74 9-9-5-10-46-23-22-1-55-28-104-34-114-27-57-28-132-29-19-13ZM2818 2374l5 5 5-5ZM3039 2364l1 2 1-2ZM2084 1550l1 1 1-3ZM2084 1521l10 22 4-21ZM2085 1438l7 8 22-5 1-26-15-2ZM2064 1377l21 15 15-9-13-14ZM2086 1319l9 17 18-4-3-14ZM2122 1104l11 14 12-1-4-12ZM2118 1057l5 6 6-5ZM2127 1000l9 0-4-5ZM2234 963l12 8 44-9-35-23ZM2381 953l15 10 48 2 41-12-41-10-47 2ZM2545 944l22 2 12-3Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M2000 2402l9 0 0-9-9 0ZM1999 2431l6 14 14 7 176 2 198-19 64-23-420-30-28 11ZM2113 931l28 23 11-10-5-19Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M3182 773l-9 2-59-29-27-30M3125 976l-123-36-161-65-12-8-17-28M3072 1218l-22-16-76-13-108-34-192-80-278-141-1-28M3018 1502l-32-20-60 0-129-28-189-67-268-127-218-120-37-3M2962 1891l-17-14-12-1-72 15-133-6-195-47-212-84-255-125-38-3"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M2033 2499l44 60M2035 1841l34 62-34-62M2048 2863l21 67M2048 2863l38 98 11 4M2054 1643l24 29-24-29M2105 3112l44 71M2105 2522l36 79M2113 2629l-44-14 44 14M2117 1082l58 42M2118 3007l94-82-93 81M2150 2603l83-18M2154 2599l79-14M2163 2598l70-13M2175 953l23 42-23-42M2185 2543l48 42M2233 2585l32 54 17 6M2233 2585l64-2M2340 2617l21 53-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2410 2356l-10 32 31-165M2423 3009l64-3-3 3M2505 2557l67 62M2517 2567l56 47M2603 2670l16-68M2617 2254l8 81-8-81M2617 2254l75 80-75-80M2788 2459l47 37M2845 2378l-70-15 111 25M2864 2507l-37-5 37 5M2869 2430l68 15M2992 2355l70 15M3002 2176l92 91M3004 2176l90 91M3015 801l70 25M3028 2198l66 69M3046 2217l48 50M3237 2374l12-6 41-47M2024 2032l30-15-30 15M2116 1090l70 42-70-42M2355 1346l97 11-97-11M2441 2287l83 0-83 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-21-1-31-5-20-45-66-15-44-5-66 10-42 201-94 6-11-4-20 4-10 0-26-10-6-101-35-14-9-66-20-15-8-28-6-14-8-14-1-62-23-14-1-42-14-7-9 9-162 4-8 1-39 4-8 10-120 4-7 6-70 8-34 1-28 9-33 1-29 3-5 20-137 18-76 11-70 18-72 1-23 22-86 1-18 23-81 1-19 33-132 8-20 11-51 13-39 0-31-5-8-23-5-22 5-15 10-11 16-33 24-63 29-118 38-19 1-19 9-38 5-38 14-71 10-28 9-90 10-19 8-12-4-42 9-81 6-10 4-42 0-10 5-198 10-13 10-1 34-9 34-1 28-4 5-1 28-3 5-1 28-9 40-10 110-4 7-6 61-4 7-5 77-4 6-1 31-4 9 0 48-5 9-10 124-4 8-10 153-4 9 0 48-5 9-5 119-4 9 0 73-5 12 0 71-5 12 0 77-4 10-1 53-4 11 4 16-3 17 2 5-4 19-5 6-130 59-6 13M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f7" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0;0" keyTimes="0;0.6875;0.75;0.8125;0.875;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s7"><path fill-rule="evenodd" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-8 0-17-4-6 4-10 0-26-21-12-170-58-15-8-28-6-14-8-14-1-62-23-14-1-42-14-6-6-1-7 4-10 0-58 5-8 0-39 4-8 1-35 4-8 1-34 4-9 10-97 8-34 11-85 13-52 1-23 4-5 15-90 9-24 5-42 18-62 1-19 28-114 14-38 1-18 13-34 24-99 33-95 1-14 70-204-1-29-13-6-31 0-20 10-16 17-43 28-49 20-42 14-33 6-19 8-95 24-18 1-43 13-24 1-24 9-28 1-33 8-99 11-5 3-28 1-38 9-13-4-8 4-41 1-6 4-49 0-8 5-58 0-9 4-160 5-9 6-1 20-9 24-6 57-8 28-1 24-4 5-1 23-4 5 0 27-9 35-6 56-4 5-10 100-9 39 0 30-9 41-1 40-4 6-5 65-4 8-1 34-4 8-1 40-4 8 0 39-5 8 0 39-4 7-1 41-4 8 0 49-5 8 0 48-4 9-6 119-4 10 0 68-5 12 0 73-4 12-1 68-4 17 0 24 3 7-4 33-5 6-57 28-73 31Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s7)">
+      <path fill="#30123b" stroke="#30123b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M3078 768l31 32 92 30 19 13 7-5 4-25 8-11 0-67-2-8-26-11-48 0-11 8-25 3-32 35Z"/>
+      <path fill="#3f4dab" stroke="#3f4dab" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2836 849l11 28 18 10 166 68 75 25 29 4 0 7 9 0 0-7 10 10 18 5 31-101 6-4 3-24 8-11 0-16-19-13-92-30-31-32-40 22-81 23-4 6-27 1-46 20-30-1Z"/>
+      <path fill="#3c86e6" stroke="#3c86e6" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2501 904l25 33 287 137 152 59 81 23 51 6 19 10 7-2 4-26 8-10-1-20 8-11 4-25 6-4 3-24 6-4 4-25 8-11-1-11-28-11-9 3 0-5-104-31-169-69-15-9-11-28-33-1-18 11-20-1-18 10-29-1-18 11-48-1-18 10-48-1-18 11-58-1-8 1Z"/>
+      <path fill="#28bceb" stroke="#28bceb" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2122 943l1 40 38 7 230 129 224 113 245 97 101 26 79 9 28 23 0-27 10-18 2-27 8-11-1-20 10-18-1-20 20-46 0-28-19-10-38-3-65-17-181-68-287-137-25-33-95 1-18 11-124-1-18 10-105-1Z"/>
+      <path fill="#2fe0b4" stroke="#2fe0b4" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2075 1227l0 52 37 7 281 146 203 90 132 45 138 33 60 7 86-1 7-11 2-27 10-18-1-29 11-18-1-29 10-18 1-28 8-10 1-28 7-1-27-25-76-8-100-26-176-66-225-107-308-169-32-5-8 10-1 36-11 18 1 49-10 18 1 38-11 18 1 39Z"/>
+      <path fill="#58f579" stroke="#58f579" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2018 1682l1 12 283 136 133 54 105 34 112 27 98 15 91 2 48-7 37-14 29 2 8-6 1-56 10-18-1-48 11-18-1-39 10-18-1-30 11-18-1-38 10-18 0-30-86 1-56-6-192-49-218-88-346-177-39-8-10 15 1 57-10 18 1 49-11 18 1 57-10 18 1 68-10 18 1 67Z"/>
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-26-3-22-15-27-2-30-17-25-4-3-6-25-3-4-6-25-4-3-6-25-3-4-6-24-4-4-6-25-3-3-6-25-4-4-6-72-22-2-94 10-18 0-71-26-3-49 17-82 6-89-8-105-19-128-38-91-34-366-170 0 65-10 18 1 95-11 18 1 106-10 17 1 134-11 18 1 191-2 7-44 13-79 43-16 4Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2916 2176l11 8-2-17-8-1ZM2915 2080l30 38 0-52-27 1ZM2922 1995l19 24 13 3 1-56-28 5ZM2999 1531l31 27 1-37-29-1ZM3103 1114l31 27 1-30-29-4Z"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2422 3075l3 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 13 46-24 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-33-37 18-19-4-10-40 10-35 45-29-8-37 21-46 36 5 19-16-15-38 14-66 36-9 13 8 0-1 8-10 9-64 32-19-22-13 11 2 27-44 13-49 27-17-10 9-22-10-1-86 47-11 41-18 1-20 18-27 12-19-16-18 1-13 14 1 17-17 11-38 0-19-10-21 29ZM3282 2345l26 29 14-1 2-34-29-2ZM2795 1891l9 313 31 44 25 8 45-14 29-32-24-55 35-37-35-28 7 0 0-10-7 0 8-13 27-1 1-43-27-28 8 0 0-9-8 0 11-16 25-4-1-19 11-18-1-48 10-18 9-105 20-66 8-86 11-18 2-29-29-28 7 0 0-10-6 0 35 0 10-18 8-67 10-18 37-172 30-84 1-21-28-27 7-8 29 5 7-8 31-93-1-20 58-160-1-16-8-4-20-4-67 46-135 54-44 66-40 123 0 50-13 44-2 48-30 76-9 104-22 76-1 95-19 91-1 57-13 44ZM2589 2645l6 9 12-5-11-14ZM3295 2308l1 0Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-1-7-18-7ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 6-47-13-68 37-17 2ZM2509 2677l1 28 17 8 19-38 21-3 19 16 19-11 0-9-7 0 7-7 0 7 27-2-4-18 24-9 10-23 86-47 10 1-4 22 12 10 49-27 44-13 1-18-7 0 17-20 19 22 64-32 15-33 68-35 33-12 9 6 2-10 81-56 31 7 26-37 30-18 19 0 4 10-18 19 33 37 22-18-26-29 13-8 29 2 0-53-28 1-48 21-60 34-160 68-92 54-121 44-232 110-63 31ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2644 2647l8 2 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3080 2449l5 0 2-9-9 0ZM2643 1654l0 76 23 72-16 42 13 18-11 86 12 218 11 47 41 69 31-3 19 21 151-39 21-17 12-31-19-42-4 13 8 19-8 20-25 21-38 11-27-4-33-47-9-313 10-111 13-44 1-57 19-91 1-95 22-76 9-104 30-76 2-48 13-44 0-50 40-123 34-57 29-18 116-45 67-46 28 8 10-12 0-31-28-2-2 24-73 48-86 33-313 79-11 10-26 65 10 86-8 121-29 97 1 113-22 67 10 76ZM2577 889l22 20-1-22ZM2589 2645l7-10 11 14-12 5ZM3295 2308l0-1 1 1ZM2911 2156l34-35-11 4ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5ZM2602 912l2 5 3 0Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1980 2364l29 29 38-11 410 30-64 23-264 21-120-6-9-12 5-36-5-9-18 21 3 32 15 17 132 7 218-16 94 7 19-21 177-29 103-41 35-5-12-11-28 9-105-5-75 13-66-10-86 25-12-8-6-38-29 19-95-33-34-47-36-29 0-126-4-26-19-30-8-63 6-48-54-69-11-36-10-5-39 4-15 37 10 22-25 101 11 14-8 103-7 11-28-1-3 8 33 42-12 117 11 22-13 16-28-4ZM2128 935l32 34 20 7 10-2 8-32 10 1 9 22 15-12 0-28-68 0 8 28-9 2-25-27ZM2255 919l7 46 50-2-21-8-16-40ZM2348 944l24 19 18 0-19-47-14 0ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1922 2469l49 47 85 38 10-2-4-29 26 8 26-7 88 36 15 14 80 14 170 66 22 3 7-9-23-19-49-11-55-28-250-71-25-18-132-30-19-12ZM2119 2563l4 6 5-5ZM2818 2374l5 5 5-5ZM3039 2364l1 2 1-2ZM2053 1806l3 10 10 1 15-11-21-13ZM2062 1749l5 11 11-21-3-10ZM2063 1689l6 9 16-9 9-35-16-8-13 8 5 19ZM2097 1434l16 8 14-15-14-14ZM2101 1322l12 15 12-15-12-8ZM2140 1105l2 3 4-3ZM2432 953l40 10 40-10-30-8ZM2602 944l10 1 4-1ZM2707 934l2 0 1 0Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2431l6 14 14 7 176 2 198-19 64-23-420-30-37 11 0 9 7 0ZM2132 926l28 29 12-2-8-28Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M3220 843l-19-13-92-30-31-32M3172 999l-28-11M3135 986l-104-31-169-69-15-9-11-28M3116 1172l-19-10-51-6-81-23-152-59-287-137-25-33M3067 1389l-27-25-76-8-100-26-180-68-221-105-303-167-37-7M3012 1606l-142-5-192-49-218-88-346-177-39-8M2955 1943l-26-3-49 17-82 6-89-8-105-19-219-72-366-170"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M2033 2499l44 60M2035 1841l34 62-34-62M2048 2863l21 67M2048 2863l38 98 11 4M2057 1642l23 29-23-29M2105 3112l44 71M2105 2522l36 79M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2130 1086l0-4 58 42M2150 2603l83-18M2154 2599l79-14M2163 2598l70-13M2185 2543l48 42M2193 953l23 42-23-42M2233 2585l32 54 17 6M2233 2585l64-3M2340 2617l21 53-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2410 2356l-10 32 32-165M2423 3009l64-3-3 3M2505 2557l67 62M2516 2567l57 47M2603 2670l16-68M2618 2254l74 80-51-52M2845 2378l-70-15 111 25M2864 2507l-37-5 37 5M2869 2430l68 15M2992 2355l70 15M3003 2176l91 91M3005 2176l89 91M3019 2188l75 79M3037 2208l57 59M3068 809l46 37M3237 2374l12-6 41-47M2023 2031l31-15-31 15M2129 1090l8 9 63 33-71-42M2367 1347l99 12-99-12M2441 2287l84 0-84 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-8 0-17-4-6 4-10 0-26-21-12-170-58-15-8-28-6-14-8-14-1-62-23-14-1-42-14-6-6-1-7 4-10 0-58 5-8 0-39 4-8 1-35 4-8 1-34 4-9 10-97 8-34 11-85 13-52 1-23 4-5 15-90 9-24 5-42 18-62 1-19 28-114 14-38 1-18 13-34 24-99 33-95 1-14 70-204-1-29-13-6-31 0-20 10-16 17-43 28-49 20-42 14-33 6-19 8-95 24-18 1-43 13-24 1-24 9-28 1-33 8-99 11-5 3-28 1-38 9-13-4-8 4-41 1-6 4-49 0-8 5-58 0-9 4-160 5-9 6-1 20-9 24-6 57-8 28-1 24-4 5-1 23-4 5 0 27-9 35-6 56-4 5-10 100-9 39 0 30-9 41-1 40-4 6-5 65-4 8-1 34-4 8-1 40-4 8 0 39-5 8 0 39-4 7-1 41-4 8 0 49-5 8 0 48-4 9-6 119-4 10 0 68-5 12 0 73-4 12-1 68-4 17 0 24 3 7-4 33-5 6-57 28-73 31-6 13M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pv-f8" opacity="0">
+    <animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.75;0.8125;1" dur="2.2s" repeatCount="indefinite"/>
+    <defs><clipPath id="pv-s8"><path fill-rule="evenodd" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-8 0-17-4-6 4-10 0-26-21-12-170-58-15-8-28-6-14-8-14-1-62-23-14-1-44-15-5-6 4-7 0-56 5-10 0-39 4-8 1-34 4-7 1-31 8-40 1-28 4-5 1-28 4-5 15-109 23-100 5-42 9-24 1-19 8-24 1-18 43-171 8-19 20-85 18-48 10-47 42-118 1-14 14-43 9-14 24-81 33-81 4-28-10-10-39-1-20 10-7 12-47 28-87 34-71 15-33 14-23 1-109 27-52 6-30 8-35 1-6 4-28 1-40 9-69 5-7 4-39 1-6 3-12-3-9 4-34 0-12 5-59 0-12 5-173 5-12 10-11 67-4 5-1 24-8 28-25 166-4 5-5 56-4 6-6 64-9 35 0 31-4 7-10 102-5 8 0 30-4 8-6 77-4 9 0 39-4 6-6 84-4 8 0 49-5 8 0 48-4 9-6 119-4 10 0 63-5 14 0 71-4 13-6 153-5 6-57 28-73 31Z"/></clipPath></defs>
+    <g transform="scale(0.1)" clip-path="url(#pv-s8)">
+      <path fill="#30123b" stroke="#30123b" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M3011 809l29 36 152 54 26 26 4-27 15-23 3-24 6-4 4-25 8-11-2-84-101 0-22 25-15 4-14 15-37 19-54 13Z"/>
+      <path fill="#3f4dab" stroke="#3f4dab" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2737 874l28 33 237 102 143 41 21 17 6-2 2-25 16-32 3-25 6-3 4-25 6-4 2-25 7-1-26-26-152-54-29-34-28-1-46 20-20-1-11 9-27 1-18 10-30-1-17 11-20-1-18 10-37 1Z"/>
+      <path fill="#3c86e6" stroke="#3c86e6" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2415 913l26 36 191 100 172 79 134 51 83 25 66 12 19 13 10 1 7-13 4-25 8-11-1-20 8-11 4-25 6-3 3-25 6-4 4-28-23-16-140-40-237-102-28-33-57 3-18 10-48-1-18 11-67-1-18 10-86-1Z"/>
+      <path fill="#28bceb" stroke="#28bceb" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2119 1019l325 179 212 102 204 76 110 26 63 4 35 19 0-27 10-18-1-20 9-11 3-25 8-10-1-20 11-18-1-20 10-26-29-14-75-14-105-33-188-79-278-141-26-34-123 0-18 10-131 1-11 17 1 20-11 18Z"/>
+      <path fill="#2fe0b4" stroke="#2fe0b4" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2072 1304l255 135 241 110 179 60 148 30 117-1 10-21-1-20 10-18-1-30 11-18-1-20 10-18-1-19 8-11 3-35 4-1-31-21-63-4-113-27-201-75-212-102-325-179-6 9 1 39-11 18 1 30-10 18 1 38-11 18 1 49-10 18Z"/>
+      <path fill="#58f579" stroke="#58f579" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M2018 1691l1 37 38 4 236 117 129 53 135 42 95 22 95 13 76 3 57-6 46-18 29 3 8-5 1-56 10-18-1-49 11-17-1-39 10-18-1-30 11-18-1-29 10-18 0-26-29-4-66 7-76-10-119-29-116-39-228-99-284-145-22-15-7 8 1 49-10 18 1 48-11 18 1 58-10 18 1 67-10 18 1 67Z"/>
+      <path fill="#a4fc3c" stroke="#a4fc3c" stroke-width="1.8" stroke-linejoin="round" fill-rule="evenodd" d="M1838 2430l2 113 28 1 10 8 25 4 4 6 25 3 3 6 25 4 4 5 43 14 38 37 21 55-2 55-9 19-44 42-12 26 0 86 21 46 16 3 13 15 15 4 22 27-21 27 3 122 24 23 4 16 45 20 20-1 11 9 24 3 4 6 25 4 11 8 20-1 74 29 96 0 143-74 25-4 98-53 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-103-8-11-2-18 12-16 34-14 19-18 3-25 8-11 0-48-10-18-1-28-16-13-3-15-16-13-18-38-4-25-8-11 0-19 21-36 95-47 24-4 61-34 15-3 2-113-1-8-26-3-22-15-27-2-30-17-25-4-3-6-25-3-4-6-25-4-3-6-25-3-4-6-24-4-4-6-25-3-3-6-25-4-4-6-72-22-2-84 10-18 0-63-29-3-46 18-76 6-105-8-100-19-183-55-123-51-236-117-38-4 0 40-10 18 1 86-11 18 1 106-10 17 1 134-11 18 1 191-2 7-44 13-79 43-16 4Z"/>
+      <path fill="#000000" fill-opacity="0.129" fill-rule="evenodd" d="M2916 2176l11 8-2-17-8-1ZM2922 2004l19 24 13 4 1-51-29 4ZM2934 1929l30 27 0-37-28 0ZM2942 1862l31 27 1-40-28 1ZM2991 1652l20 20 1-19ZM3059 1464l0 1ZM2917 2080l0 2 3-2ZM2983 1645l0 1 5-2ZM3049 1455l1 0ZM3040 1446M3031 1436"/>
+      <path fill="#000000" fill-opacity="0.078" fill-rule="evenodd" d="M2421 3236l14 34 257-127 25-4 117-62 25-4 98-53 25-4 113-57 19-18 2-43-31-1-45 15-492 229-101 49ZM2422 3075l3 3 5-3ZM2484 3046l14 9 24-16 25-3 11-18 28 0 2-8 94-47 25-4 76-37 2-8 17-2 2-8 27-1 1-8 17-2 2-8 17-1 61-35 25-3 1-8 17-1 2-8 74-31 11-14 0 6 47 13 46-24 19-18 3-26 7-3-27-25-47 18-595 275-11 9ZM2438 2778l6 9 29-5 109-53 40-6 109-63 53-19 29-25 161-60 81-44 23 10 28-5 2-28 19-28 95-47 64-22-33-37 18-19-4-10-19 0-25 13-31 42-29-8-38 20-9 15-36 22 5 19-16-15-38 14-67 36-8 13 8 0-1 8-10 9-64 32-19-22-13 11 2 27-44 13-49 27-17-10 9-22-11-1-85 47-11 41-18 1-20 18-27 12-19-16-18 2-13 13 1 17-17 11-38 0-19-10-21 29ZM3282 2345l26 29 14-1 2-35-29-1ZM2796 1891l7 313 31 45 26 7 46-14 28-32-24-55 35-33 1-89-27-29 8 0 0-9-8 0 7-10 29-4 4-24-25-28 2-10 28 0 3-28-29-29 7 0 0-9-6 0 35-4 10-33-1-39 10-18 10-85 7-1-19-21 21 1 9-56 10-18-1-30 20-56 1-27 8-1-1-29 39-122 9-58 116-358 27-58 0-20-20-13-138 76-75 23-22 20-32 56-42 122 0 48-19 94-30 76-8 104-22 67-3 95-19 91 0 57-13 44ZM2917 2080l0-2 3 2ZM2983 1645l1-3 4 2ZM3049 1455l1 0ZM3040 1446l0-1 0 1ZM3031 1436M2589 2645l6 9 12-5-11-14ZM3295 2308l2 0Z"/>
+      <path fill="#000000" fill-opacity="0.035" fill-rule="evenodd" d="M2397 3255l2 19 34-1-12-37 31-49 587-274 42-15 35 0 0-49-148 77-70 25-94 54-359 161ZM2226 3240l31 5 1-31ZM2132 3215l24 1 2-19-7-2ZM2395 3075l10 20 20-1 130-66-57 27-16-9-11 18-26-2-20 16-1-7-18-7ZM2473 3056l-1-6-2 2-1 3ZM2475 3044l9 2 17-37 11-9 595-275 47-18 27 27-1-65-669 309-12 9ZM2558 3018l0 7 15-7ZM2580 3018l151-64 46-31-70 36-25 4ZM2785 2914l0 5 4-1 3-3ZM2803 2913l25-8-24-1ZM2832 2895l2 8 14-8ZM2851 2894l19-3 72-43-91 37ZM2955 2838l3 6 12-6ZM2974 2837l72-30 41-10 19 6-47-13-68 37-17 2ZM2509 2677l1 28 17 8 19-38 21-3 19 16 19-11 0-9-7 0 7-7 0 7 27-2-4-18 24-9 10-23 85-47 11 1-4 22 12 10 49-27 44-13 1-18-7 0 17-20 19 22 64-32 11-17-8 0 2-6 10-10 68-36 33-11 9 6 2-10 76-54 36 5 28-40 28-15 19 0 4 10-18 19 33 37 22-18-26-29 13-8 29 1 0-52-29 1-47 21-60 34-160 68-92 54-121 44-232 110-64 31ZM2421 2791l26 40 102-34 142-76 235-98 96-49 55-16 34-31-5-10-28 5-23-10-81 44-161 60-29 25-53 19-109 63-36 5-86 43-52 16-9-6 0-34 24-42-10 0-23 29ZM2379 2685l6 1 2-9-8 2ZM2387 2677l2 0 0-1-1 0ZM2322 2666l7 1 2-9-9 2ZM2285 2657l6 0 2-8-9 2ZM2331 2658l2 0-1-2-1 0ZM2293 2649l3-1-1-2-2-1ZM2644 2647l8 2 0-10-9 0ZM2199 2628l7 1 2-9-9 2ZM2208 2620l4 0-1-3-3-1ZM2010 2601l2 0 0-3-2 0ZM1933 2568l24 4 8-31ZM2035 2573l2 2 2-1ZM3090 2579l11 8 24-14-1-18ZM3080 2449l5 0 2-9-9 0ZM2641 1730l23 73-17 40 15 29-13 82 14 212 13 51 42 69 27-6 21 21 151-40 21-17 12-31-19-42-4 12 8 20-8 20-25 21-38 11-28-4-33-47-7-313 10-111 13-44 0-57 19-91 3-95 22-67 10-114 30-75 17-85 0-48 43-125 39-64 151-62 67-47 37 13 0-21-28-9-36 33-106 51-142 32-66 23-132 25-20 19-27 57 6 85-6 132-30 95-1 107-19 64 10 76-18 56ZM2589 2645l7-10 11 14-12 5ZM3295 2308l0-1 2 1ZM2911 2156l34-34-21 13ZM2157 3193l6-1-1-5ZM2015 2592l3 3 3-6ZM2025 2583l3 2 2-5Z"/>
+      <path fill="#ffffff" fill-opacity="0.051" fill-rule="evenodd" d="M2037 2970l29 10 15-25-2-17-12 2ZM2018 2792l41 34 28-23 3-31-30-29-5 17ZM1980 2364l29 29 38-11 411 30-65 23-264 21-120-6-9-12 0-45-18 21 3 32 15 17 132 7 218-16 94 7 19-21 177-29 103-40 35-6-12-11-28 9-105-5-75 13-66-10-86 25-12-8-6-38-29 19-95-32-35-47-38-33-2-139-24-38 0-41-13-27 1-54-48-60-10-35-26-3-14 2-13 35 9 23-24 102 11 12-11 104-6 11-31 0 1 11 32 38-12 117 12 22-14 15-28-3ZM2133 937l31 31 31 10 13-1 6-10-17-13 11-16 9 25 20-10-11-29-56 1 8 26-5 4-31-28ZM2352 951l26 15 22-4-7-46-39 0ZM3155 726l-1 2 3 0 2-2ZM2382 3116l18 54 16 10-6-57-23-20ZM2375 3094l6 4-3-14ZM2386 2980l11 8 53-13 15 15-14 14 2 11 24-7 5-47-11-48-18-10-45-55-2-24-6 8 21 82ZM2065 2914l1 1 1 0ZM2098 2734l6 4 4-4ZM1922 2469l49 47 85 38 10-2-3-29 25 9 26-8 16 13 72 23 15 14 85 12 29 20 94 27 42 21 22 3 7-9-23-19-49-11-55-28-67-12-37-22-29-1-117-36-24-19-133-29-19-12ZM2119 2563l4 6 5-5ZM2818 2374l5 5 5-5ZM3039 2364l1 2 2-2ZM2046 1796l10 19 14 0 6-9-16-12ZM2060 1692l10 3 15-12 6-17-5-13-16 1 2 22ZM2074 1550l9 8 6-8ZM2097 1430l16 11 12-14-12-13ZM2083 1377l11 9 8-7-7-9ZM2097 1322l16 14 11-14-14-6ZM2271 953l2 10 9-1 11-18-11-11ZM2298 962l11 3 8-2ZM2439 953l15 12 70-12-70-8ZM2613 944l1 1 3-2ZM3029 839l2 1 1-1ZM3180 754l2 1 1-1ZM3170 744l3 2 1-1ZM3161 732l1 4 3 1Z"/>
+      <path fill="#ffffff" fill-opacity="0.094" fill-rule="evenodd" d="M1999 2431l6 14 14 7 176 2 198-19 65-23-421-30-37 11 0 9 7 0ZM2142 927l26 28 9-1-7-29Z"/>
+      <path fill="none" stroke="#000000" stroke-width="2.4" stroke-opacity="0.25" stroke-linecap="round" stroke-linejoin="round" d="M3218 925l-26-26-152-54-28-34M3166 1067l-21-17-143-41-237-102-28-33M3116 1230l-29-14-75-14-105-33-188-79-278-141-26-34M3064 1427l-31-21-63-4-113-27-201-75-212-102-325-179M3012 1638l-95 3-76-10-119-29-116-39-228-99-306-160M2955 1961l-29-3-46 18-76 6-105-8-100-19-183-55-123-51-236-117-38-4"/>
+    </g>
+    <g transform="scale(0.1)">
+      <path fill="none" stroke="#18181b" stroke-width="5.2" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M2033 2499l44 60M2035 1840l34 63-34-63M2048 2863l21 67M2048 2863l38 98 11 4M2058 1642l23 29-23-29M2105 2522l36 79M2105 3112l44 71M2113 2629l-44-14 44 14M2118 3007l94-82-93 81M2135 1082l58 42M2150 2603l83-18M2154 2599l79-14M2163 2598l70-13M2185 2543l48 42M2199 953l23 42-23-42M2233 2585l32 54 17 6M2233 2585l64-3M2340 2617l21 53-4-2 10 1M2348 3022l53 42M2349 2706l37 122M2386 2828l37 45-37-45M2410 2356l-10 32 32-165M2423 3009l64-3-3 3M2505 2557l67 62M2516 2566l57 48M2603 2670l22-78M2618 2254l74 80-51-52M2822 923l-42-27 42 27M2845 2378l-70-15 111 25M2864 2507l-37-5 37 5M2869 2430l68 15M2992 2355l70 15M3003 2176l92 91M3005 2176l90 91M3009 837l74 10M3019 2188l76 79M3037 2208l58 59M3060 831l73 18M3237 2374l12-6 41-47M2023 2031l31-15-31 15M2134 1090l7 9 64 34-71-43M2372 1347l99 12-99-12M2441 2287l84 0-84 0M2573 2843l16 37-16-37M2810 2723l35-48-35 48"/>
+      <path fill="none" stroke="#0f172a" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round" d="M1858 2459l0 48 6 8 43 11 15 8 28 6 62 23 15 1 9 5 3 7 21 22 15 25 19 61 0 57-10 28-15 25-26 21-14 19-5 18 0 36 19 44 12 7 3 7 44 26 11 15 5 16-1 22-27 38-5 16 0 31 15 35 17 16 2 7 35 20 13 1 81 27 14 1 104 37 19 0 58-24 60-32 11-1 141-70 61-24 52-28 11-1 70-37 61-24 52-28 9-1 62-32 11-1 28-15 9-9 11-25 0-38-11-30-22-36 0-10 6-6 64-30 19-19 6-22-1-30-5-20-14-26-17-16-24-49-10-52 0-36 4-6 1-19 5-16 201-92 6-8 0-17-4-6 4-10 0-26-21-12-170-58-15-8-28-6-14-8-14-1-62-23-14-1-44-15-5-6 4-7 0-56 5-10 0-39 4-8 1-34 4-7 1-31 8-40 1-28 4-5 1-28 4-5 15-109 23-100 5-42 9-24 1-19 8-24 1-18 43-171 8-19 20-85 18-48 10-47 42-118 1-14 14-43 9-14 24-81 33-81 4-28-10-10-39-1-20 10-7 12-47 28-87 34-71 15-33 14-23 1-109 27-52 6-30 8-35 1-6 4-28 1-40 9-69 5-7 4-39 1-6 3-12-3-9 4-34 0-12 5-59 0-12 5-173 5-12 10-11 67-4 5-1 24-8 28-25 166-4 5-5 56-4 6-6 64-9 35 0 31-4 7-10 102-5 8 0 30-4 8-6 77-4 9 0 39-4 6-6 84-4 8 0 49-5 8 0 48-4 9-6 119-4 10 0 63-5 14 0 71-4 13-6 153-5 6-57 28-73 31-6 13M2037 2568l464 147 136-58 364-171 35-21 56-20M2430 3070l29-4 61-29M2525 3037l48-27 486-224"/>
+    </g>
+  </g>
+  <g id="pvvec-anim-cbar" font-family="DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif">
+    <rect x="492.00" y="338.77" width="11.50" height="24.41" fill="#30123b"/>
+    <rect x="492.00" y="314.54" width="11.50" height="24.41" fill="#3f4dab"/>
+    <rect x="492.00" y="290.31" width="11.50" height="24.41" fill="#3c86e6"/>
+    <rect x="492.00" y="266.08" width="11.50" height="24.41" fill="#28bceb"/>
+    <rect x="492.00" y="241.85" width="11.50" height="24.41" fill="#2fe0b4"/>
+    <rect x="492.00" y="217.62" width="11.50" height="24.41" fill="#58f579"/>
+    <rect x="492.00" y="193.38" width="11.50" height="24.41" fill="#a4fc3c"/>
+    <rect x="492.00" y="169.15" width="11.50" height="24.41" fill="#d5de3b"/>
+    <rect x="492.00" y="144.92" width="11.50" height="24.41" fill="#f2b432"/>
+    <rect x="492.00" y="120.69" width="11.50" height="24.41" fill="#fb7e21"/>
+    <rect x="492.00" y="96.46" width="11.50" height="24.41" fill="#de490e"/>
+    <rect x="492.00" y="72.23" width="11.50" height="24.41" fill="#b32104"/>
+    <rect x="492.00" y="48.00" width="11.50" height="24.41" fill="#7a0403"/>
+    <rect x="492.00" y="48.00" width="11.50" height="315.00" fill="none" stroke="#0f172a" stroke-width="0.65"/>
+    <line x1="503.50" y1="363.00" x2="506.70" y2="363.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="365.80" font-size="8.2" fill="#0f172a">-1.00</text>
+    <line x1="503.50" y1="300.00" x2="506.70" y2="300.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="302.80" font-size="8.2" fill="#0f172a">-0.60</text>
+    <line x1="503.50" y1="237.00" x2="506.70" y2="237.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="239.80" font-size="8.2" fill="#0f172a">-0.20</text>
+    <line x1="503.50" y1="174.00" x2="506.70" y2="174.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="176.80" font-size="8.2" fill="#0f172a">+0.20</text>
+    <line x1="503.50" y1="111.00" x2="506.70" y2="111.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="113.80" font-size="8.2" fill="#0f172a">+0.60</text>
+    <line x1="503.50" y1="48.00" x2="506.70" y2="48.00" stroke="#0f172a" stroke-width="0.65"/>
+    <text x="508.70" y="50.80" font-size="8.2" fill="#0f172a">+1.00</text>
+    <text x="492.00" y="38.50" font-size="8.6" font-weight="bold" fill="#0f172a">u / u_0</text>
+  </g>
+  <text x="249.0" y="22" text-anchor="middle" font-family="DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Coupled 1F/1T Mode Shape (Pure-SMIL Vector Animation)</text>
+  <g id="pvvec-smil-hud">
+    <rect x="14.0" y="341.0" width="214.0" height="40.0" rx="6" fill="#f8fafc" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.7"/>
+    <line x1="24.0" y1="364.0" x2="98.0" y2="364.0" stroke="#94a3b8" stroke-width="0.6" stroke-dasharray="2 2"/>
+    <path fill="none" stroke="#16385c" stroke-width="1.35" stroke-linecap="round" d="M24.0 364.0L26.3 362.0L28.6 360.0L30.9 358.2L33.2 356.6L35.6 355.3L37.9 354.3L40.2 353.7L42.5 353.5L44.8 353.7L47.1 354.3L49.4 355.3L51.8 356.6L54.1 358.2L56.4 360.0L58.7 362.0L61.0 364.0L63.3 366.0L65.6 368.0L67.9 369.8L70.2 371.4L72.6 372.7L74.9 373.7L77.2 374.3L79.5 374.5L81.8 374.3L84.1 373.7L86.4 372.7L88.8 371.4L91.1 369.8L93.4 368.0L95.7 366.0L98.0 364.0"/>
+    <circle cx="24.0" cy="364.0" r="3.1" fill="#dc2626" stroke="#ffffff" stroke-width="0.9">
+      <animate attributeName="cx" values="24.0;28.6;33.2;37.9;42.5;47.1;51.8;56.4;61.0;65.6;70.2;74.9;79.5;84.1;88.8;93.4;98.0" keyTimes="0;0.0625;0.125;0.1875;0.25;0.3125;0.375;0.4375;0.5;0.5625;0.625;0.6875;0.75;0.8125;0.875;0.9375;1" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="364.0;360.0;356.6;354.3;353.5;354.3;356.6;360.0;364.0;368.0;371.4;373.7;374.5;373.7;371.4;368.0;364.0" keyTimes="0;0.0625;0.125;0.1875;0.25;0.3125;0.375;0.4375;0.5;0.5625;0.625;0.6875;0.75;0.8125;0.875;0.9375;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="110.0" cy="354.0" r="2.6" fill="#16a34a">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="117.0" y="356.8" font-family="DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif" font-size="7.4" font-weight="bold" fill="#16385c">PURE-SMIL VECTOR</text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="1">1,854Hz φ=  0° (+0.00)<animate attributeName="opacity" calcMode="discrete" values="1;0;1" keyTimes="0;0.0625;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ= 22° (+0.38)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.0625;0.125;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ= 45° (+0.71)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.125;0.1875;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ= 68° (+0.92)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.1875;0.25;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ= 90° (+1.00)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.25;0.3125;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=112° (+0.92)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.3125;0.375;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=135° (+0.71)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.375;0.4375;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=158° (+0.38)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.4375;0.5;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=180° (+0.00)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.5;0.5625;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=202° (-0.38)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.5625;0.625;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=225° (-0.71)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.625;0.6875;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=248° (-0.92)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.6875;0.75;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=270° (-1.00)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.75;0.8125;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=292° (-0.92)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.8125;0.875;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=315° (-0.71)<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.875;0.9375;1" dur="2.2s" repeatCount="indefinite"/></text>
+    <text xml:space="preserve" x="108.0" y="371.5" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace" font-size="8.0" fill="#0f172a" opacity="0">1,854Hz φ=338° (-0.38)<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;0.9375;1" dur="2.2s" repeatCount="indefinite"/></text>
+  </g>
+</svg>
+</div>
+</div>
+<br />
+<br /><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.627 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-05-animated-svg-mode-shape-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/9bbbe109cefa387cbd5189b40a6f9870/05-animated-svg-mode-shape.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">05-animated-svg-mode-shape.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/140e033c90121314f0a8786f4ad6f191/05-animated-svg-mode-shape.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">05-animated-svg-mode-shape.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/108b4ec1138a318090cb14eeb8565e62/05-animated-svg-mode-shape.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">05-animated-svg-mode-shape.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Alex Kaszynski
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, The PyVista Developers.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
