@@ -153,10 +153,10 @@ def main() -> None:
     plt.rcParams.update(
         {
             "font.family": "serif",
-            "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
-            "mathtext.fontset": "stix",
+            "font.serif": ["DejaVu Serif", "Liberation Serif", "Georgia", "Times New Roman"],
+            "mathtext.fontset": "dejavuserif",
             "pdf.fonttype": 42,
-            "svg.fonttype": "path",
+            "svg.fonttype": "none",
         }
     )
     fig, axes = plt.subplots(2, 3, figsize=(11.6, 6.9), facecolor="white")

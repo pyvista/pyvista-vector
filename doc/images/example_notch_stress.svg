@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="560pt" height="400pt" viewBox="0 0 560 400">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="560pt" height="400pt" viewBox="0 0 560 400" text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
   <rect x="0" y="0" width="560" height="400" fill="#ffffff"/>
   <defs>
     <clipPath id="pvvec-sil">
@@ -22,7 +22,7 @@
   </g>
   <path id="pvvec-creases" fill="none" stroke="#111111" stroke-width="0.45" stroke-opacity="0.78" stroke-linecap="round" stroke-linejoin="round" d="M232.19 232.62L232.19 265.05L26.81 265.05L26.81 156.95L232.19 156.95L232.19 189.38M253.81 232.62L253.81 265.05L459.19 265.05L459.19 156.95L253.81 156.95L253.81 189.38"/>
   <path id="pvvec-silhouette" fill="none" stroke="#000000" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" d="M26.78 157.63L26.93 264.89L232.07 264.89L232.22 231.44L232.53 229.61L233.42 227.5L234.56 225.77L235.97 224.33L238.9 222.56L240.98 221.96L245.4 221.98L248.89 223.47L251.44 225.77L252.58 227.5L253.47 229.61L253.78 231.44L253.93 264.89L458.68 264.92L459.19 264.76L459.07 157.11L253.93 157.11L253.78 190.56L253.47 192.39L252.58 194.5L251.44 196.23L250.03 197.67L247.1 199.44L245.02 200.04L240.6 200.02L237.11 198.53L234.56 196.23L233.42 194.5L232.53 192.39L232.22 190.56L232.07 157.11L27.32 157.08L26.85 157.15L26.78 157.63"/>
-  <g id="pvvec-scalar-bar" font-family="Times New Roman, Times, Liberation Serif, serif">
+  <g id="pvvec-scalar-bar" font-family="DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif">
     <rect x="482" y="329.9" width="12" height="26.57" fill="#000083"/>
     <rect x="482" y="303.48" width="12" height="26.57" fill="#0000e6"/>
     <rect x="482" y="277.05" width="12" height="26.57" fill="#004dff"/>
@@ -49,5 +49,5 @@
     <text x="499" y="68.48" font-size="8.2" fill="#000000">7.54</text>
     <text x="482" y="55.18" font-size="8.5" font-weight="bold" fill="#000000">Stress (MPa)</text>
   </g>
-  <text x="243" y="32" text-anchor="middle" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="11" font-weight="bold" fill="#000000">FEA Notch Stress Concentration</text>
+  <text x="243" y="32" text-anchor="middle" font-family="DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif" font-size="11" font-weight="bold" fill="#000000">FEA Notch Stress Concentration</text>
 </svg>

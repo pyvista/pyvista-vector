@@ -65,11 +65,12 @@ std::string xml_escape(const std::string &s) {
 const char *svg_font_css(int32_t family) {
   switch (family) {
     case PVVEC_FONT_SERIF:
-      return "Times New Roman, Times, Liberation Serif, serif";
+      return "DejaVu Serif, Liberation Serif, Georgia, Times New Roman, serif";
     case PVVEC_FONT_MONO:
-      return "DejaVu Sans Mono, Menlo, Courier New, monospace";
+      return "DejaVu Sans Mono, Liberation Mono, Menlo, Consolas, monospace";
     default:
-      return "Helvetica Neue, Arial, Helvetica, DejaVu Sans, sans-serif";
+      return "system-ui, -apple-system, Segoe UI, Roboto, DejaVu Sans, Liberation Sans, Arial, "
+             "sans-serif";
   }
 }
 
@@ -129,7 +130,7 @@ std::string serialize_svg(const pvvec_result &res) {
   append_num(&svg, W_pt, 2);
   svg.push_back(' ');
   append_num(&svg, H_pt, 2);
-  svg.append("\">\n");
+  svg.append("\" text-rendering=\"geometricPrecision\" shape-rendering=\"geometricPrecision\">\n");
 
   // Optional canvas background.
   const std::array<uint8_t, 4> bg = {
