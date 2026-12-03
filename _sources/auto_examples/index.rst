@@ -120,6 +120,23 @@ and ``pyvista.examples`` datasets.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the original 3D mesh is unavailable—such as legacy report figures, commercial FEA/CFD viewport captures, or shaded CAD screenshots—pyvista_vector.vectorize_image reconstructs compact, 100% pure-vector SVGs via two domain-specific pipelines unified behind mode=&quot;auto&quot;:">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_06-raster-to-svg-vectorization_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06-raster-to-svg-vectorization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Raster-to-SVG Vectorization for Simulation & CAD Screenshots</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -136,6 +153,7 @@ and ``pyvista.examples`` datasets.
    /auto_examples/05-animated-svg-mode-shape
    /auto_examples/01-compare-gl2ps
    /auto_examples/04-turbomachinery-rotor-modes
+   /auto_examples/06-raster-to-svg-vectorization
 
 
 .. only:: html

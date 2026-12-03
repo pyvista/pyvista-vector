@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>The C Library &#8212; pyvista-vector 0.2.1.dev2+ge3843ad documentation</title>
+    <title>The C Library &#8212; pyvista-vector 0.3.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=649170a2"></script>
+    <script src="_static/documentation_options.js?v=83a61292"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <link rel="prev" title="pyvista_vector.BandInfo.ring_count" href="_autosummary/pyvista_vector.BandInfo.ring_count.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.1.dev2+ge3843ad" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -188,8 +188,8 @@
       
     
     
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.2.1.dev2+ge3843ad documentation - Home"/>
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.2.1.dev2+ge3843ad documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.3.0 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -227,6 +227,7 @@
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/05-animated-svg-mode-shape.html">Animated Pure-SMIL SVG Mode Shapes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="auto_examples/04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="auto_examples/06-raster-to-svg-vectorization.html">Raster-to-SVG Vectorization for Simulation &amp; CAD Screenshots</a></li>
 </ul>
 </details></li>
 </ul>
@@ -242,6 +243,9 @@
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.vectorize_image.html">pyvista_vector.vectorize_image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.save_vectorized_image.html">pyvista_vector.save_vectorized_image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.unmix_colormap_image.html">pyvista_vector.unmix_colormap_image</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.register.html">pyvista_vector.register</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_autosummary/pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
@@ -285,6 +289,32 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.html">pyvista_vector.VectorizedImage</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.save.html">pyvista_vector.VectorizedImage.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.to_svg.html">pyvista_vector.VectorizedImage.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.__init__.html">pyvista_vector.VectorizedImage.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.save.html">pyvista_vector.VectorizedImage.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.to_svg.html">pyvista_vector.VectorizedImage.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.detected_cmap.html">pyvista_vector.VectorizedImage.detected_cmap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.size_bytes.html">pyvista_vector.VectorizedImage.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.size_kb.html">pyvista_vector.VectorizedImage.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.svg.html">pyvista_vector.VectorizedImage.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.mode_used.html">pyvista_vector.VectorizedImage.mode_used</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.width_px.html">pyvista_vector.VectorizedImage.width_px</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.height_px.html">pyvista_vector.VectorizedImage.height_px</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.VectorizedImage.n_regions.html">pyvista_vector.VectorizedImage.n_regions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.html">pyvista_vector.ColormapUnmixResult</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.__init__.html">pyvista_vector.ColormapUnmixResult.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.scalar.html">pyvista_vector.ColormapUnmixResult.scalar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.diffuse.html">pyvista_vector.ColormapUnmixResult.diffuse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.specular.html">pyvista_vector.ColormapUnmixResult.specular</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.alpha.html">pyvista_vector.ColormapUnmixResult.alpha</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.cmap_name.html">pyvista_vector.ColormapUnmixResult.cmap_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/pyvista_vector.ColormapUnmixResult.residual_rmse.html">pyvista_vector.ColormapUnmixResult.residual_rmse</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -534,6 +564,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-standalone">Building Standalone</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#abi-version-contract">ABI Version Contract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raster-to-svg-vectorization">Raster-to-SVG Vectorization</a></li>
 </ul>
             </nav>
         </div>
@@ -577,12 +608,37 @@ cmake<span class="w"> </span>--install<span class="w"> </span>build<span class="
 </section>
 <section id="abi-version-contract">
 <h2>ABI Version Contract<a class="headerlink" href="#abi-version-contract" title="Link to this heading">#</a></h2>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define PVVEC_ABI_VERSION 1u</span>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define PVVEC_ABI_VERSION 3u</span>
 <span class="n">PVVEC_API</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">pvvec_abi_version</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
 </pre></div>
 </div>
 <p>Compare <code class="docutils literal notranslate"><span class="pre">pvvec_abi_version()</span></code> with <code class="docutils literal notranslate"><span class="pre">PVVEC_ABI_VERSION</span></code> for <strong>exact
 equality</strong> before calling any other entry point.</p>
+</section>
+<section id="raster-to-svg-vectorization">
+<h2>Raster-to-SVG Vectorization<a class="headerlink" href="#raster-to-svg-vectorization" title="Link to this heading">#</a></h2>
+<p>The raster vectorizer behind <a class="reference internal" href="_autosummary/pyvista_vector.vectorize_image.html#pyvista_vector.vectorize_image" title="pyvista_vector.vectorize_image"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.vectorize_image()</span></code></a> runs
+entirely in the C++ core: background modeling, alpha and crease separation,
+colormap and shading unmixing, OKLab region merging, crack-edge tracing, cubic
+Bezier fitting, and SVG serialization. Callers pass a borrowed RGBA8888 buffer
+(row 0 at the top); decoding image files stays with the caller.</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">pvvec_vectorize_options</span><span class="w"> </span><span class="n">opts</span><span class="p">;</span>
+<span class="n">pvvec_vectorize_options_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">opts</span><span class="p">);</span><span class="w">  </span><span class="cm">/* mode = PVVEC_VECTORIZE_AUTO, cmap = PVVEC_CMAP_AUTO */</span>
+
+<span class="n">pvvec_vectorize_result</span><span class="w"> </span><span class="o">*</span><span class="n">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pvvec_vectorize_image</span><span class="p">(</span><span class="n">rgba</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">opts</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">res</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PVVEC_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">pvvec_vectorize_summary</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<span class="w">  </span><span class="n">pvvec_vectorize_result_summary</span><span class="p">(</span><span class="n">res</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sum</span><span class="p">);</span><span class="w">  </span><span class="cm">/* mode_used, cmap_used, n_regions, residual_rmse */</span>
+<span class="w">  </span><span class="n">pvvec_vectorize_result_write_svg_file</span><span class="p">(</span><span class="n">res</span><span class="p">,</span><span class="w"> </span><span class="s">"figure.svg"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">pvvec_vectorize_result_free</span><span class="p">(</span><span class="n">res</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pvvec_unmix_colormap()</span></code> exposes the intermediate fields: the normalized
+scalar, diffuse shading, specular highlight, and foreground coverage, each a
+row-major <code class="docutils literal notranslate"><span class="pre">height</span> <span class="pre">*</span> <span class="pre">width</span></code> float array read through
+<code class="docutils literal notranslate"><span class="pre">pvvec_unmix_result_field()</span></code>. All traversals run in sorted order, so repeated
+calls on the same input return identical SVG bytes.</p>
 </section>
 </section>
 
@@ -611,6 +667,7 @@ equality</strong> before calling any other entry point.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-standalone">Building Standalone</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#abi-version-contract">ABI Version Contract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#raster-to-svg-vectorization">Raster-to-SVG Vectorization</a></li>
 </ul>
   </nav></div>
 

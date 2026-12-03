@@ -23,6 +23,9 @@ in memory.
    pyvista_vector.save_mode_animation
    pyvista_vector.render_animated_svg
    pyvista_vector.save_animated_svg
+   pyvista_vector.vectorize_image
+   pyvista_vector.save_vectorized_image
+   pyvista_vector.unmix_colormap_image
    pyvista_vector.add_to_axes
    pyvista_vector.register
    pyvista_vector.unregister
@@ -40,6 +43,8 @@ glazes, silhouette clip rings, feature polylines, and inline Jupyter
 
    pyvista_vector.VectorGraphic
    pyvista_vector.AnimatedVectorGraphic
+   pyvista_vector.VectorizedImage
+   pyvista_vector.ColormapUnmixResult
    pyvista_vector.VectorGraphicsPlotterComponent
    pyvista_vector.EnableVectorGraphicsMethod
    pyvista_vector.DisableVectorGraphicsMethod

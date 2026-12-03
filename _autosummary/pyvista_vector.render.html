@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>pyvista_vector.render &#8212; pyvista-vector 0.2.1.dev2+ge3843ad documentation</title>
+    <title>pyvista_vector.render &#8212; pyvista-vector 0.3.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=649170a2"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <link rel="prev" title="API Reference" href="../api.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.1.dev2+ge3843ad" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -188,8 +188,8 @@
       
     
     
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.2.1.dev2+ge3843ad documentation - Home"/>
-    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.2.1.dev2+ge3843ad documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.3.0 documentation - Home"/>
+    <img src="../_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.3.0 documentation - Home"/>
   
   
 </a></div>
@@ -227,6 +227,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/05-animated-svg-mode-shape.html">Animated Pure-SMIL SVG Mode Shapes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/01-compare-gl2ps.html">Size &amp; Seam Comparison Against VTK GL2PS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../auto_examples/04-turbomachinery-rotor-modes.html">Integrally Bladed Rotor Mode Shapes &amp; Optical Masking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../auto_examples/06-raster-to-svg-vectorization.html">Raster-to-SVG Vectorization for Simulation &amp; CAD Screenshots</a></li>
 </ul>
 </details></li>
 </ul>
@@ -242,6 +243,9 @@
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_mode_animation.html">pyvista_vector.save_mode_animation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.render_animated_svg.html">pyvista_vector.render_animated_svg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_animated_svg.html">pyvista_vector.save_animated_svg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.vectorize_image.html">pyvista_vector.vectorize_image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.save_vectorized_image.html">pyvista_vector.save_vectorized_image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pyvista_vector.unmix_colormap_image.html">pyvista_vector.unmix_colormap_image</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.add_to_axes.html">pyvista_vector.add_to_axes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.register.html">pyvista_vector.register</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pyvista_vector.unregister.html">pyvista_vector.unregister</a></li>
@@ -285,6 +289,32 @@
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.duration_s.html">pyvista_vector.AnimatedVectorGraphic.duration_s</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.width_pt.html">pyvista_vector.AnimatedVectorGraphic.width_pt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pyvista_vector.AnimatedVectorGraphic.height_pt.html">pyvista_vector.AnimatedVectorGraphic.height_pt</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="pyvista_vector.VectorizedImage.html">pyvista_vector.VectorizedImage</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.save.html">pyvista_vector.VectorizedImage.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.to_svg.html">pyvista_vector.VectorizedImage.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.__init__.html">pyvista_vector.VectorizedImage.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.save.html">pyvista_vector.VectorizedImage.save</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.to_svg.html">pyvista_vector.VectorizedImage.to_svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.detected_cmap.html">pyvista_vector.VectorizedImage.detected_cmap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.size_bytes.html">pyvista_vector.VectorizedImage.size_bytes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.size_kb.html">pyvista_vector.VectorizedImage.size_kb</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.svg.html">pyvista_vector.VectorizedImage.svg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.mode_used.html">pyvista_vector.VectorizedImage.mode_used</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.width_px.html">pyvista_vector.VectorizedImage.width_px</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.height_px.html">pyvista_vector.VectorizedImage.height_px</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.VectorizedImage.n_regions.html">pyvista_vector.VectorizedImage.n_regions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.html">pyvista_vector.ColormapUnmixResult</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.__init__.html">pyvista_vector.ColormapUnmixResult.__init__</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.scalar.html">pyvista_vector.ColormapUnmixResult.scalar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.diffuse.html">pyvista_vector.ColormapUnmixResult.diffuse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.specular.html">pyvista_vector.ColormapUnmixResult.specular</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.alpha.html">pyvista_vector.ColormapUnmixResult.alpha</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.cmap_name.html">pyvista_vector.ColormapUnmixResult.cmap_name</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pyvista_vector.ColormapUnmixResult.residual_rmse.html">pyvista_vector.ColormapUnmixResult.residual_rmse</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="pyvista_vector.VectorGraphicsPlotterComponent.html">pyvista_vector.VectorGraphicsPlotterComponent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
