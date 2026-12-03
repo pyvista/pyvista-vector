@@ -322,7 +322,7 @@ flat raster screenshot to :func:`pyvista_vector.vectorize_image`:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.067 seconds)
+   **Total running time of the script:** (0 minutes 4.962 seconds)
 
 
 .. _sphx_glr_download_auto_examples_06-raster-to-svg-vectorization.py:
