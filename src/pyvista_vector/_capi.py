@@ -70,10 +70,20 @@ __all__ = [
     "library_path",
 ]
 
-ABI_VERSION = 2
+ABI_VERSION = 3
 """ABI version spoken by this binding; compared for exact equality."""
 
 THREADS_AUTO = -2
+
+VECTORIZE_AUTO = 0
+VECTORIZE_COLORMAP = 1
+VECTORIZE_CAD = 2
+CMAP_AUTO = -1
+TRISTATE_AUTO = -1
+UNMIX_SCALAR = 0
+UNMIX_DIFFUSE = 1
+UNMIX_SPECULAR = 2
+UNMIX_ALPHA = 3
 
 CMAP_VIRIDIS = 0
 CMAP_PLASMA = 1
@@ -257,6 +267,174 @@ class BandInfo:
     ring_count: int
 
 
+class VectorizeOptions(Structure):
+    """Mirrors ``pvvec_vectorize_options``."""
+
+    _fields_ = (
+        ("mode", c_int32),
+        ("cmap", c_int32),
+        ("custom_lut_rgba", POINTER(c_uint8)),
+        ("custom_lut_size", c_int32),
+        ("n_bands", c_int32),
+        ("shade_bands", c_int32),
+        ("draw_isolines", c_int32),
+        ("draw_creases", c_int32),
+        ("draw_silhouette", c_int32),
+        ("detect_background", c_int32),
+        ("keep_background", c_int32),
+        ("merge_tol", c_double),
+        ("min_region_px", c_int32),
+        ("simplify_tol_px", c_double),
+    )
+
+
+class _VectorizeSummaryStruct(Structure):
+    """Mirrors ``pvvec_vectorize_summary``."""
+
+    _fields_ = (
+        ("width_px", c_int32),
+        ("height_px", c_int32),
+        ("mode_used", c_int32),
+        ("cmap_used", c_int32),
+        ("n_regions", c_uint32),
+        ("residual_rmse", c_double),
+    )
+
+
+@dataclass(frozen=True)
+class VectorizeOutput:
+    """SVG text and summary returned by ``pvvec_vectorize_image``."""
+
+    svg: str
+    width_px: int
+    height_px: int
+    mode_used: int
+    cmap_used: int
+    n_regions: int
+    residual_rmse: float
+
+
+@dataclass(frozen=True)
+class UnmixOutput:
+    """Fields returned by ``pvvec_unmix_colormap`` (row-major ``(H, W)`` float32)."""
+
+    scalar: NDArray[np.float32]
+    diffuse: NDArray[np.float32]
+    specular: NDArray[np.float32]
+    alpha: NDArray[np.float32]
+    cmap_used: int
+    residual_rmse: float
+
+
+def _rgba_u8(rgba: NDArray[np.uint8]) -> NDArray[np.uint8]:
+    arr = np.ascontiguousarray(rgba, dtype=np.uint8)
+    if arr.ndim != 3 or arr.shape[2] != 4:  # noqa: PLR2004
+        msg = f"expected an (H, W, 4) uint8 RGBA image, got shape {arr.shape}"
+        raise ValueError(msg)
+    return arr
+
+
+def _lut_u8(lut: NDArray[np.uint8] | None) -> tuple[NDArray[np.uint8] | None, int]:
+    if lut is None:
+        return None, 0
+    arr = np.ascontiguousarray(lut, dtype=np.uint8)
+    if arr.ndim != 2 or arr.shape[1] != 4 or arr.shape[0] < 2:  # noqa: PLR2004
+        msg = f"custom colormap LUT must have shape (N >= 2, 4), got {arr.shape}"
+        raise ValueError(msg)
+    return arr, int(arr.shape[0])
+
+
+def default_vectorize_options() -> VectorizeOptions:
+    """Return a :class:`VectorizeOptions` populated by ``pvvec_vectorize_options_init``."""
+    lib = _load()
+    opts = VectorizeOptions()
+    _check(lib.pvvec_vectorize_options_init(byref(opts)))
+    return opts
+
+
+def vectorize_rgba(
+    rgba: NDArray[np.uint8],
+    opts: VectorizeOptions,
+    custom_lut: NDArray[np.uint8] | None = None,
+) -> VectorizeOutput:
+    """Run ``pvvec_vectorize_image`` on an ``(H, W, 4)`` uint8 image."""
+    lib = _load()
+    img = _rgba_u8(rgba)
+    lut, n_lut = _lut_u8(custom_lut)
+    if lut is not None:
+        opts.custom_lut_rgba = lut.ctypes.data_as(POINTER(c_uint8))
+        opts.custom_lut_size = n_lut
+    handle = c_void_p()
+    status = lib.pvvec_vectorize_image(
+        img.ctypes.data_as(POINTER(c_uint8)), img.shape[1], img.shape[0], byref(opts), byref(handle)
+    )
+    _check(status, "pvvec_vectorize_image")
+    try:
+        summ = _VectorizeSummaryStruct()
+        _check(lib.pvvec_vectorize_result_summary(handle, byref(summ)))
+        data = c_void_p()
+        size = c_uint64()
+        _check(lib.pvvec_vectorize_result_svg_bytes(handle, byref(data), byref(size)))
+        svg = ctypes.string_at(data, size.value).decode("utf-8")
+    finally:
+        lib.pvvec_vectorize_result_free(handle)
+    return VectorizeOutput(
+        svg=svg,
+        width_px=int(summ.width_px),
+        height_px=int(summ.height_px),
+        mode_used=int(summ.mode_used),
+        cmap_used=int(summ.cmap_used),
+        n_regions=int(summ.n_regions),
+        residual_rmse=float(summ.residual_rmse),
+    )
+
+
+def unmix_rgba(
+    rgba: NDArray[np.uint8],
+    cmap: int,
+    custom_lut: NDArray[np.uint8] | None = None,
+    *,
+    detect_background: bool = True,
+) -> UnmixOutput:
+    """Run ``pvvec_unmix_colormap`` on an ``(H, W, 4)`` uint8 image."""
+    lib = _load()
+    img = _rgba_u8(rgba)
+    lut, n_lut = _lut_u8(custom_lut)
+    lut_ptr = lut.ctypes.data_as(POINTER(c_uint8)) if lut is not None else None
+    handle = c_void_p()
+    status = lib.pvvec_unmix_colormap(
+        img.ctypes.data_as(POINTER(c_uint8)),
+        img.shape[1],
+        img.shape[0],
+        cmap,
+        lut_ptr,
+        n_lut,
+        1 if detect_background else 0,
+        byref(handle),
+    )
+    _check(status, "pvvec_unmix_colormap")
+    h, w = img.shape[0], img.shape[1]
+    try:
+        cmap_used = c_int32()
+        rmse = c_double()
+        _check(lib.pvvec_unmix_result_info(handle, byref(cmap_used), byref(rmse)))
+        fields = []
+        for field in (UNMIX_SCALAR, UNMIX_DIFFUSE, UNMIX_SPECULAR, UNMIX_ALPHA):
+            ptr = POINTER(ctypes.c_float)()
+            _check(lib.pvvec_unmix_result_field(handle, field, byref(ptr)))
+            fields.append(np.ctypeslib.as_array(ptr, shape=(h * w,)).reshape(h, w).copy())
+    finally:
+        lib.pvvec_unmix_result_free(handle)
+    return UnmixOutput(
+        scalar=fields[0],
+        diffuse=fields[1],
+        specular=fields[2],
+        alpha=fields[3],
+        cmap_used=int(cmap_used.value),
+        residual_rmse=float(rmse.value),
+    )
+
+
 def _candidate_names() -> list[str]:
     if sys.platform == "win32":
         return ["pvvec.dll", "libpvvec.dll"]
@@ -340,6 +518,55 @@ def _bind(lib: ctypes.CDLL) -> None:
 
     lib.pvvec_result_render_rgba.restype = c_int
     lib.pvvec_result_render_rgba.argtypes = [c_void_p, c_int32, c_int32, c_int32, c_int32, POINTER(c_uint8)]
+
+    _bind_vectorize(lib)
+
+
+def _bind_vectorize(lib: ctypes.CDLL) -> None:
+    lib.pvvec_vectorize_options_init.restype = c_int
+    lib.pvvec_vectorize_options_init.argtypes = [POINTER(VectorizeOptions)]
+
+    lib.pvvec_vectorize_image.restype = c_int
+    lib.pvvec_vectorize_image.argtypes = [
+        POINTER(c_uint8),
+        c_int32,
+        c_int32,
+        POINTER(VectorizeOptions),
+        POINTER(c_void_p),
+    ]
+
+    lib.pvvec_vectorize_result_free.restype = None
+    lib.pvvec_vectorize_result_free.argtypes = [c_void_p]
+
+    lib.pvvec_vectorize_result_summary.restype = c_int
+    lib.pvvec_vectorize_result_summary.argtypes = [c_void_p, POINTER(_VectorizeSummaryStruct)]
+
+    lib.pvvec_vectorize_result_svg_bytes.restype = c_int
+    lib.pvvec_vectorize_result_svg_bytes.argtypes = [c_void_p, POINTER(c_void_p), POINTER(c_uint64)]
+
+    lib.pvvec_vectorize_result_write_svg_file.restype = c_int
+    lib.pvvec_vectorize_result_write_svg_file.argtypes = [c_void_p, c_char_p]
+
+    lib.pvvec_unmix_colormap.restype = c_int
+    lib.pvvec_unmix_colormap.argtypes = [
+        POINTER(c_uint8),
+        c_int32,
+        c_int32,
+        c_int32,
+        POINTER(c_uint8),
+        c_int32,
+        c_int32,
+        POINTER(c_void_p),
+    ]
+
+    lib.pvvec_unmix_result_free.restype = None
+    lib.pvvec_unmix_result_free.argtypes = [c_void_p]
+
+    lib.pvvec_unmix_result_info.restype = c_int
+    lib.pvvec_unmix_result_info.argtypes = [c_void_p, POINTER(c_int32), POINTER(c_double)]
+
+    lib.pvvec_unmix_result_field.restype = c_int
+    lib.pvvec_unmix_result_field.argtypes = [c_void_p, c_int32, POINTER(POINTER(ctypes.c_float))]
 
 
 def _try_candidate(candidate: str) -> tuple[ctypes.CDLL | None, str]:

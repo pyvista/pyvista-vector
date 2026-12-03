@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 # Tracks the released version line for `find_package(pvvec 0.1)`. Runtime FFI
 # compatibility is governed by exact equality on PVVEC_ABI_VERSION in pvvec.h.
-project(pvvec VERSION 0.1.0 LANGUAGES CXX)
+project(pvvec VERSION 0.3.0 LANGUAGES CXX)
 
 option(PVVEC_BUILD_TOOLS "Build the pvvec_cli standalone rendering tool" ON)
 option(PVVEC_BUILD_TESTS "Build the C++ unit test suite" OFF)
@@ -24,6 +24,7 @@ set(PVVEC_SOURCES
   src/pvvec_api.cpp
   src/silhouette.cpp
   src/svg_writer.cpp
+  src/vectorize.cpp
   src/zbuf.cpp
 )
 

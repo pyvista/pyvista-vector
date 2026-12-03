@@ -33,7 +33,7 @@ extern "C" {
 
 /* Bumped on any change below, additions included -- callers check equality, not
  * a floor, because FFI bindings declare every symbol up front. */
-#define PVVEC_ABI_VERSION 2u
+#define PVVEC_ABI_VERSION 3u
 
 /* Let the C++ core select worker threads from hardware concurrency. */
 #define PVVEC_THREADS_AUTO (-2)
@@ -253,6 +253,93 @@ PVVEC_API pvvec_status pvvec_result_write_pdf_file(pvvec_result *res, const char
 PVVEC_API pvvec_status pvvec_result_render_rgba(const pvvec_result *res, int32_t width_px,
                                                 int32_t height_px, int32_t flip_y,
                                                 int32_t n_threads, uint8_t *rgba_out);
+
+/* ------------------------------------------------------------------------- */
+/* Raster-to-SVG vectorization of engineering, CAD, and simulation images.    */
+/*                                                                           */
+/* Input images are borrowed `width * height * 4` RGBA8888 buffers with row 0 */
+/* at the top. Decoding image files stays with the caller.                    */
+/* ------------------------------------------------------------------------- */
+
+typedef enum pvvec_vectorize_mode {
+  PVVEC_VECTORIZE_AUTO = 0,     /* pick COLORMAP or CAD from the image content */
+  PVVEC_VECTORIZE_COLORMAP = 1, /* colormap + diffuse/specular unmixing, contour bands */
+  PVVEC_VECTORIZE_CAD = 2       /* OKLab region merging, shared Beziers, linear gradients */
+} pvvec_vectorize_mode;
+
+/* `cmap` value requesting automatic colormap identification. */
+#define PVVEC_CMAP_AUTO (-1)
+/* Tri-state option value letting the vectorizer decide. */
+#define PVVEC_TRISTATE_AUTO (-1)
+
+typedef struct pvvec_vectorize_options {
+  int32_t mode; /* pvvec_vectorize_mode */
+  int32_t cmap; /* PVVEC_CMAP_AUTO, a built-in pvvec_cmap_id, or PVVEC_CMAP_CUSTOM */
+  const uint8_t
+      *custom_lut_rgba;      /* custom_lut_size * 4 bytes, low to high, for PVVEC_CMAP_CUSTOM */
+  int32_t custom_lut_size;   /* >= 2 entries */
+  int32_t n_bands;           /* contour bands in colormap mode, [2, 256] */
+  int32_t shade_bands;       /* emit translucent shadow / specular glazes (colormap mode) */
+  int32_t draw_isolines;     /* faint band dividers (colormap mode) */
+  int32_t draw_creases;      /* 0, 1, or PVVEC_TRISTATE_AUTO (on in CAD mode) */
+  int32_t draw_silhouette;   /* 0, 1, or PVVEC_TRISTATE_AUTO (on when the rim is dark ink) */
+  int32_t detect_background; /* model the border-connected backdrop and unmix edge halos */
+  int32_t keep_background;   /* emit the detected backdrop as a <rect> */
+  double merge_tol;          /* max affine OKLab RMSE for merging regions (CAD mode) */
+  int32_t min_region_px;     /* speckle regions below this area are absorbed (CAD mode) */
+  double simplify_tol_px;    /* cubic Bezier fitting tolerance in pixels */
+} pvvec_vectorize_options;
+
+/* Populate `opts` with documented defaults. */
+PVVEC_API pvvec_status pvvec_vectorize_options_init(pvvec_vectorize_options *opts);
+
+typedef struct pvvec_vectorize_result pvvec_vectorize_result;
+
+typedef struct pvvec_vectorize_summary {
+  int32_t width_px;
+  int32_t height_px;
+  int32_t mode_used;    /* PVVEC_VECTORIZE_COLORMAP or PVVEC_VECTORIZE_CAD */
+  int32_t cmap_used;    /* fitted colormap id (or PVVEC_CMAP_CUSTOM); -1 in CAD mode */
+  uint32_t n_regions;   /* filled band rings (colormap) or regions (CAD) */
+  double residual_rmse; /* colormap fit RMSE in sRGB units; -1 in CAD mode */
+} pvvec_vectorize_summary;
+
+/* Vectorize an RGBA image into a standalone pure-vector SVG 1.1 document.
+ * `opts` may be NULL for defaults. On success `*out` receives an owned handle
+ * released with pvvec_vectorize_result_free(). */
+PVVEC_API pvvec_status pvvec_vectorize_image(const uint8_t *rgba, int32_t width, int32_t height,
+                                             const pvvec_vectorize_options *opts,
+                                             pvvec_vectorize_result **out);
+PVVEC_API void pvvec_vectorize_result_free(pvvec_vectorize_result *res);
+PVVEC_API pvvec_status pvvec_vectorize_result_summary(const pvvec_vectorize_result *res,
+                                                      pvvec_vectorize_summary *out);
+/* `*data` (UTF-8, NUL-terminated) is owned by `res`; `*size` excludes the NUL. */
+PVVEC_API pvvec_status pvvec_vectorize_result_svg_bytes(const pvvec_vectorize_result *res,
+                                                        const char **data, uint64_t *size);
+PVVEC_API pvvec_status pvvec_vectorize_result_write_svg_file(const pvvec_vectorize_result *res,
+                                                             const char *path);
+
+typedef enum pvvec_unmix_field {
+  PVVEC_UNMIX_SCALAR = 0,   /* normalized scalar s in [0, 1] */
+  PVVEC_UNMIX_DIFFUSE = 1,  /* diffuse shading multiplier k_d */
+  PVVEC_UNMIX_SPECULAR = 2, /* additive white specular k_s */
+  PVVEC_UNMIX_ALPHA = 3     /* foreground coverage in [0, 1] */
+} pvvec_unmix_field;
+
+typedef struct pvvec_unmix_result pvvec_unmix_result;
+
+/* Invert c ~= k_d * cmap(s) + k_s * 1 over a shaded colormap render. `cmap` is
+ * PVVEC_CMAP_AUTO, a built-in id, or PVVEC_CMAP_CUSTOM with `custom_lut_rgba`. */
+PVVEC_API pvvec_status pvvec_unmix_colormap(const uint8_t *rgba, int32_t width, int32_t height,
+                                            int32_t cmap, const uint8_t *custom_lut_rgba,
+                                            int32_t custom_lut_size, int32_t detect_background,
+                                            pvvec_unmix_result **out);
+PVVEC_API void pvvec_unmix_result_free(pvvec_unmix_result *res);
+PVVEC_API pvvec_status pvvec_unmix_result_info(const pvvec_unmix_result *res, int32_t *cmap_used,
+                                               double *residual_rmse);
+/* Row-major `height * width` float field (pvvec_unmix_field), owned by `res`. */
+PVVEC_API pvvec_status pvvec_unmix_result_field(const pvvec_unmix_result *res, int32_t field,
+                                                const float **data);
 
 #ifdef __cplusplus
 }

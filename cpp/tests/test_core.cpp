@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "vectorize_luts.h"
+
 namespace {
 
 int g_failures = 0;
@@ -204,12 +206,190 @@ void test_perspective_and_custom_cmap() {
   }
 }
 
+// Shaded colormap disk over a light backdrop: c = k_d * lut(s) + k_s, anti-aliased rim.
+std::vector<uint8_t> make_shaded_disk(int w, int h, int cmap_id) {
+  std::vector<uint8_t> img(static_cast<size_t>(w) * h * 4);
+  const double cx = 0.5 * w;
+  const double cy = 0.5 * h;
+  const double rad = 0.37 * (w < h ? w : h);
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) {
+      const double dx = (x + 0.5 - cx) / rad;
+      const double dy = (y + 0.5 - cy) / rad;
+      const double r2 = dx * dx + dy * dy;
+      const double cov = std::fmin(1.0, std::fmax(0.0, (rad + 0.75 - std::sqrt(r2) * rad) / 1.5));
+      const double nz = std::sqrt(std::fmax(0.0, 1.0 - r2));
+      const double ndl = std::fmax(0.0, -0.42 * dx - 0.38 * dy + 0.82 * nz);
+      const double kd = 0.30 + 0.72 * ndl;
+      const double ks = 0.36 * std::pow(ndl, 18.0);
+      const double s = std::fmin(0.96, std::fmax(0.04, 0.50 + 0.34 * dx - 0.22 * dy));
+      const double pos = s * (pvvec::kVecLutStops - 1);
+      const int i0 = static_cast<int>(pos);
+      const double f = pos - i0;
+      const size_t o = 4 * (static_cast<size_t>(y) * w + x);
+      for (int c = 0; c < 3; ++c) {
+        const double m = ((1.0 - f) * pvvec::kVecLuts[cmap_id][i0][c] +
+                          f * pvvec::kVecLuts[cmap_id][i0 + 1][c]) /
+                         255.0;
+        const double fg = std::fmin(1.0, kd * m + ks);
+        const double v = cov * fg + (1.0 - cov) * 0.97;
+        img[o + static_cast<size_t>(c)] = static_cast<uint8_t>(std::lround(v * 255.0));
+      }
+      img[o + 3] = 255;
+    }
+  }
+  return img;
+}
+
+// Multi-part CAD-like image: flat parts, a shaded ramp, and a dark crease line.
+std::vector<uint8_t> make_cad_parts(int w, int h) {
+  std::vector<uint8_t> img(static_cast<size_t>(w) * h * 4, 245);
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) {
+      const size_t o = 4 * (static_cast<size_t>(y) * w + x);
+      const double r = std::hypot(x - 0.5 * w, y - 0.5 * h);
+      double c[3] = {0.96, 0.96, 0.96};
+      if (y > h / 5 && y < 4 * h / 5 && x > w / 8 && x < 7 * w / 8) {
+        const double sh = 0.58 + 0.38 * (x - w / 8.0) / (0.75 * w);
+        c[0] = 0.16 * sh;
+        c[1] = 0.40 * sh;
+        c[2] = 0.92 * sh;
+      }
+      if (r < 0.18 * h) c[0] = c[1] = c[2] = 0.80;
+      if (std::fabs(r - 0.18 * h) < 0.8) c[0] = c[1] = c[2] = 0.08;
+      for (int k = 0; k < 3; ++k)
+        img[o + static_cast<size_t>(k)] = static_cast<uint8_t>(std::lround(c[k] * 255.0));
+      img[o + 3] = 255;
+    }
+  }
+  return img;
+}
+
+std::string vectorize_svg(const std::vector<uint8_t> &img, int w, int h,
+                          const pvvec_vectorize_options *opts, pvvec_vectorize_summary *sum) {
+  pvvec_vectorize_result *res = nullptr;
+  CHECK(pvvec_vectorize_image(img.data(), w, h, opts, &res) == PVVEC_OK);
+  if (res == nullptr) return std::string();
+  CHECK(pvvec_vectorize_result_summary(res, sum) == PVVEC_OK);
+  const char *data = nullptr;
+  uint64_t size = 0;
+  CHECK(pvvec_vectorize_result_svg_bytes(res, &data, &size) == PVVEC_OK);
+  std::string svg(data, static_cast<size_t>(size));
+  CHECK(pvvec_vectorize_result_write_svg_file(res, "/nonexistent-dir/x.svg") == PVVEC_E_IO);
+  pvvec_vectorize_result_free(res);
+  return svg;
+}
+
+void test_vectorize_invalid_inputs() {
+  CHECK(pvvec_vectorize_options_init(nullptr) == PVVEC_E_INVALID);
+  pvvec_vectorize_options o;
+  CHECK(pvvec_vectorize_options_init(&o) == PVVEC_OK);
+  CHECK(o.mode == PVVEC_VECTORIZE_AUTO && o.cmap == PVVEC_CMAP_AUTO && o.n_bands == 16);
+  std::vector<uint8_t> img(16 * 16 * 4, 128);
+  pvvec_vectorize_result *res = nullptr;
+  CHECK(pvvec_vectorize_image(nullptr, 16, 16, &o, &res) == PVVEC_E_INVALID);
+  CHECK(pvvec_vectorize_image(img.data(), 0, 16, &o, &res) == PVVEC_E_INVALID);
+  CHECK(pvvec_vectorize_image(img.data(), 16, 16, &o, nullptr) == PVVEC_E_INVALID);
+  pvvec_vectorize_options bad = o;
+  bad.mode = 7;
+  CHECK(pvvec_vectorize_image(img.data(), 16, 16, &bad, &res) == PVVEC_E_INVALID);
+  bad = o;
+  bad.cmap = 50;
+  CHECK(pvvec_vectorize_image(img.data(), 16, 16, &bad, &res) == PVVEC_E_INVALID);
+  bad = o;
+  bad.cmap = PVVEC_CMAP_CUSTOM;  // custom without a LUT
+  CHECK(pvvec_vectorize_image(img.data(), 16, 16, &bad, &res) == PVVEC_E_INVALID);
+  bad = o;
+  bad.n_bands = 1;
+  CHECK(pvvec_vectorize_image(img.data(), 16, 16, &bad, &res) == PVVEC_E_INVALID);
+  CHECK(res == nullptr);
+
+  pvvec_unmix_result *um = nullptr;
+  CHECK(pvvec_unmix_colormap(nullptr, 16, 16, PVVEC_CMAP_AUTO, nullptr, 0, 1, &um) ==
+        PVVEC_E_INVALID);
+  CHECK(um == nullptr);
+  CHECK(pvvec_unmix_result_info(nullptr, nullptr, nullptr) == PVVEC_E_INVALID);
+  pvvec_vectorize_result_free(nullptr);
+  pvvec_unmix_result_free(nullptr);
+
+  // A uniform 8x8 image is degenerate but must still produce a valid document.
+  pvvec_vectorize_summary sum{};
+  const std::string svg = vectorize_svg(std::vector<uint8_t>(8 * 8 * 4, 200), 8, 8, nullptr, &sum);
+  CHECK(svg.rfind("<?xml", 0) == 0);
+  CHECK(svg.find("</svg>") != std::string::npos);
+}
+
+void test_unmix_and_vectorize_colormap() {
+  const int w = 150;
+  const int h = 120;
+  for (int cmap : {PVVEC_CMAP_TURBO, PVVEC_CMAP_JET}) {
+    const auto img = make_shaded_disk(w, h, cmap);
+    pvvec_unmix_result *um = nullptr;
+    CHECK(pvvec_unmix_colormap(img.data(), w, h, PVVEC_CMAP_AUTO, nullptr, 0, 1, &um) == PVVEC_OK);
+    int32_t used = -9;
+    double rmse = 1.0;
+    CHECK(pvvec_unmix_result_info(um, &used, &rmse) == PVVEC_OK);
+    CHECK(used == cmap);
+    CHECK(rmse < 0.03);
+    const float *s = nullptr;
+    const float *a = nullptr;
+    CHECK(pvvec_unmix_result_field(um, PVVEC_UNMIX_SCALAR, &s) == PVVEC_OK);
+    CHECK(pvvec_unmix_result_field(um, PVVEC_UNMIX_ALPHA, &a) == PVVEC_OK);
+    CHECK(pvvec_unmix_result_field(um, 9, &s) == PVVEC_E_RANGE);
+    // Recovered scalar tracks the ground-truth ramp: right side high, left side low.
+    const float left = s[static_cast<size_t>(h / 2) * w + w / 2 - 30];
+    const float right = s[static_cast<size_t>(h / 2) * w + w / 2 + 30];
+    CHECK(right - left > 0.3f);
+    CHECK(a[0] < 0.5f && a[static_cast<size_t>(h / 2) * w + w / 2] > 0.5f);
+    pvvec_unmix_result_free(um);
+
+    pvvec_vectorize_summary sum{};
+    const std::string svg = vectorize_svg(img, w, h, nullptr, &sum);
+    CHECK(sum.mode_used == PVVEC_VECTORIZE_COLORMAP);
+    CHECK(sum.cmap_used == cmap);
+    CHECK(sum.n_regions >= 8u);
+    CHECK(sum.width_px == w && sum.height_px == h);
+    CHECK(svg.find("clipPath id=\"pvvec-r2v-sil\"") != std::string::npos);
+    CHECK(svg.find("<image") == std::string::npos);
+    pvvec_vectorize_summary sum2{};
+    CHECK(vectorize_svg(img, w, h, nullptr, &sum2) == svg);  // byte-deterministic
+  }
+
+  // Portrait framing must keep the full width inside the contouring viewport.
+  const auto tall = make_shaded_disk(90, 200, PVVEC_CMAP_VIRIDIS);
+  pvvec_vectorize_options o;
+  pvvec_vectorize_options_init(&o);
+  o.mode = PVVEC_VECTORIZE_COLORMAP;
+  o.cmap = PVVEC_CMAP_VIRIDIS;
+  pvvec_vectorize_summary sum{};
+  const std::string svg = vectorize_svg(tall, 90, 200, &o, &sum);
+  CHECK(sum.mode_used == PVVEC_VECTORIZE_COLORMAP && sum.cmap_used == PVVEC_CMAP_VIRIDIS);
+  CHECK(sum.n_regions > 0u);
+}
+
+void test_vectorize_cad_mode() {
+  const int w = 160;
+  const int h = 128;
+  const auto img = make_cad_parts(w, h);
+  pvvec_vectorize_summary sum{};
+  const std::string svg = vectorize_svg(img, w, h, nullptr, &sum);
+  CHECK(sum.mode_used == PVVEC_VECTORIZE_CAD);
+  CHECK(sum.cmap_used == -1);
+  CHECK(sum.n_regions >= 2u);  // gradient plate + steel disc; the dark ring becomes a crease stroke
+  CHECK(svg.find("<linearGradient") != std::string::npos);
+  CHECK(svg.find("stroke=\"#18181b\"") != std::string::npos);  // crease strokes on by default
+  CHECK(svg.find("<image") == std::string::npos);
+}
+
 }  // namespace
 
 int main() {
   test_abi_and_invalid_inputs();
   test_render_svg_pdf_and_determinism();
   test_perspective_and_custom_cmap();
+  test_vectorize_invalid_inputs();
+  test_unmix_and_vectorize_colormap();
+  test_vectorize_cad_mode();
 
   if (g_failures == 0) {
     std::printf("All pvvec C++ tests passed.\n");

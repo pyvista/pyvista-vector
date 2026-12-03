@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/pyvista/pyvista-vector"
 url: "https://pyvista.github.io/pyvista-vector/"
 license: MIT
-version: 0.2.0
-date-released: "2026-12-02"
+version: 0.3.0
+date-released: "2026-12-03"
 keywords:
   - Python
   - C++

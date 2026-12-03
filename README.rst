@@ -321,6 +321,62 @@ How ``pyvista-vector`` keeps multi-frame 3D vector animations under ~100 KB
   both the 3D vector frames and the live sine-wave phase HUD.
 
 
+Raster-to-SVG Vectorization (Simulation & CAD Screenshots)
+----------------------------------------------------------
+
+When the underlying 3D mesh is unavailable—such as legacy report figures,
+commercial FEA/CFD viewport captures, or shaded multi-part CAD screenshots—
+``pyvista-vector`` can convert flat raster images (``PNG`` / ``JPEG`` /
+``numpy.ndarray``) into compact, **100% pure-vector SVGs** via two domain-aware
+pipelines unified behind ``pvvec.vectorize_image(..., mode="auto")``:
+
+.. figure:: doc/images/raster_to_svg_showcase.png
+   :alt: Raster-to-SVG Vectorization vs VTracer on Shaded Simulation and Multi-Part CAD Screenshots
+
+   Head-to-head comparison against ``VTracer`` on **(a)** an OpenGL Phong-shaded
+   ``jet`` turbine blade screenshot (``VTracer`` collapses the airfoil Mach
+   field, ``20.1 dB``; ``pyvista-vector`` identifies ``cmap="jet"``, unmixes the
+   scalar from diffuse and specular lighting, and redraws ``16`` iso-bands,
+   **29.8 dB**) and **(b)** a multi-part shaded CAD assembly (watertight
+   cubic-Bezier ``<linearGradient>`` surfaces plus crease strokes, **31.8 dB** in
+   **39 KB**). On a ``turbo`` aero-bracket screenshot ``VTracer`` scores higher
+   PSNR (28.2 vs 26.7 dB): it reproduces smooth shading pixel by pixel, whereas
+   ``pyvista-vector`` deliberately redraws discrete bands.
+
+The whole pipeline runs in the C++ core and is available from C through
+``pvvec_vectorize_image()`` and ``pvvec_unmix_colormap()`` in ``pvvec.h``.
+
+.. code-block:: python
+
+    import pyvista_vector as pvvec
+
+    # 1. Auto-detects simulation colormap ("turbo", "jet", "viridis", ...) vs. shaded CAD:
+    vec = pvvec.vectorize_image("simulation_screenshot.png", mode="auto")
+    vec.save("simulation_vector.svg")
+
+    # 2. Or directly inspect the unmixed physical scalar, diffuse, and specular fields:
+    unmix = pvvec.unmix_colormap_image("simulation_screenshot.png", cmap="auto")
+    print(unmix.cmap_name, unmix.scalar.shape, unmix.residual_rmse)
+
+Why general-purpose tracers break on engineering imagery—and how ``pyvista-vector`` solves both regimes:
+
+* **Direction A — Intrinsic Colormap + Phong Shading Unmixing (``mode="colormap"``):**
+  General-purpose tracers (``Potrace``, ``VTracer``, Image Trace) cluster raw RGB
+  values, shattering 3D-lit contours into posterized blobs or collapsing smooth
+  gradients altogether. ``pyvista-vector`` solves the regularized ``2x2`` shading
+  projection ``c_srgb(x, y) ≈ k_d(x, y) * cmap(s(x, y)) + k_s(x, y) * 1`` in
+  closed form across candidate scientific colormaps, feeds the recovered scalar
+  field into ``libpvvec``'s C++17 marching-triangles + Taubin contour engine, and
+  layers separated translucent diffuse-shadow and Phong-specular vector glazes on top.
+* **Direction B — Piecewise-Affine OKLab RAG + Shared Cubic-Bezier Gradients (``mode="cad"``):**
+  De-fringes anti-aliased boundary halos, separates and inpaints narrow dark CAD
+  feature creases via Zhang-Suen thinning, merges ``OKLab`` superpixels on a
+  Region Adjacency Graph (RAG) via ``O(1)`` 16-moment affine sufficient statistics
+  ``L(x, y) ≈ a + b*x + d*y``, fits shared cubic-Bezier chains once so adjacent
+  faces are point-for-point watertight, and emits native SVG 1.1 ``<linearGradient>``
+  fills supported by every browser and PDF/SVG tool.
+
+
 Zero-Dependency C++ Core & C ABI
 --------------------------------
 

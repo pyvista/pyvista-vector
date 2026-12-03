@@ -44,6 +44,11 @@ from pyvista_vector.render import render_svg
 from pyvista_vector.render import save_pdf
 from pyvista_vector.render import save_svg
 from pyvista_vector.render import save_vector
+from pyvista_vector.vectorize import ColormapUnmixResult
+from pyvista_vector.vectorize import VectorizedImage
+from pyvista_vector.vectorize import save_vectorized_image
+from pyvista_vector.vectorize import unmix_colormap_image
+from pyvista_vector.vectorize import vectorize_image
 
 __all__ = [
     "ABI_VERSION",
@@ -55,6 +60,7 @@ __all__ = [
     "THREADS_AUTO",
     "AnimatedVectorGraphic",
     "BandInfo",
+    "ColormapUnmixResult",
     "CoreSummary",
     "CoreUnavailableError",
     "DisableVectorGraphicsMethod",
@@ -66,6 +72,7 @@ __all__ = [
     "VectorGraphicsPaperTheme",
     "VectorGraphicsPlotterComponent",
     "VectorGraphicsTheme",
+    "VectorizedImage",
     "__version__",
     "add_to_axes",
     "animate_mode_shape",
@@ -80,5 +87,8 @@ __all__ = [
     "save_pdf",
     "save_svg",
     "save_vector",
+    "save_vectorized_image",
+    "unmix_colormap_image",
     "unregister",
+    "vectorize_image",
 ]

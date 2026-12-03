@@ -19,7 +19,7 @@ def test_library_path_and_abi_version() -> None:
     """Loaded library exists on disk and speaks ABI_VERSION."""
     lib_file = Path(pvvec.library_path())
     assert lib_file.exists()
-    assert pvvec.ABI_VERSION == 2
+    assert pvvec.ABI_VERSION == 3
 
 
 def test_explicit_bad_library_env_fails_loudly(tmp_path: Path) -> None:
