@@ -37,8 +37,36 @@ ABI Version Contract
 
 .. code:: c
 
-   #define PVVEC_ABI_VERSION 1u
+   #define PVVEC_ABI_VERSION 3u
    PVVEC_API uint32_t pvvec_abi_version(void);
 
 Compare ``pvvec_abi_version()`` with ``PVVEC_ABI_VERSION`` for **exact
 equality** before calling any other entry point.
+
+Raster-to-SVG Vectorization
+---------------------------
+
+The raster vectorizer behind :func:`pyvista_vector.vectorize_image` runs
+entirely in the C++ core: background modeling, alpha and crease separation,
+colormap and shading unmixing, OKLab region merging, crack-edge tracing, cubic
+Bezier fitting, and SVG serialization. Callers pass a borrowed RGBA8888 buffer
+(row 0 at the top); decoding image files stays with the caller.
+
+.. code:: c
+
+   pvvec_vectorize_options opts;
+   pvvec_vectorize_options_init(&opts);  /* mode = PVVEC_VECTORIZE_AUTO, cmap = PVVEC_CMAP_AUTO */
+
+   pvvec_vectorize_result *res = NULL;
+   if (pvvec_vectorize_image(rgba, width, height, &opts, &res) == PVVEC_OK) {
+     pvvec_vectorize_summary sum;
+     pvvec_vectorize_result_summary(res, &sum);  /* mode_used, cmap_used, n_regions, residual_rmse */
+     pvvec_vectorize_result_write_svg_file(res, "figure.svg");
+     pvvec_vectorize_result_free(res);
+   }
+
+``pvvec_unmix_colormap()`` exposes the intermediate fields: the normalized
+scalar, diffuse shading, specular highlight, and foreground coverage, each a
+row-major ``height * width`` float array read through
+``pvvec_unmix_result_field()``. All traversals run in sorted order, so repeated
+calls on the same input return identical SVG bytes.

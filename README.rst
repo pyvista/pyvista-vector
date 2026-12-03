@@ -334,12 +334,17 @@ pipelines unified behind ``pvvec.vectorize_image(..., mode="auto")``:
    :alt: Raster-to-SVG Vectorization vs VTracer on Shaded Simulation and Multi-Part CAD Screenshots
 
    Head-to-head comparison against ``VTracer`` on **(a)** an OpenGL Phong-shaded
-   ``jet`` transonic turbine blade screenshot (where ``VTracer`` collapses the
-   airfoil Mach field to ``20.1 dB``, while ``pyvista-vector`` automatically
-   identifies ``cmap="jet"``, unmixes scalar + diffuse/specular lighting, and
-   reconstructs ``16`` clean iso-bands at **29.5 dB**) and **(b)** a multi-part
-   shaded CAD assembly (reconstructed into watertight cubic-Bezier
-   ``<linearGradient>`` surfaces + Zhang-Suen creases at **31.8 dB** in **83 KB**).
+   ``jet`` turbine blade screenshot (``VTracer`` collapses the airfoil Mach
+   field, ``20.1 dB``; ``pyvista-vector`` identifies ``cmap="jet"``, unmixes the
+   scalar from diffuse and specular lighting, and redraws ``16`` iso-bands,
+   **29.8 dB**) and **(b)** a multi-part shaded CAD assembly (watertight
+   cubic-Bezier ``<linearGradient>`` surfaces plus crease strokes, **31.8 dB** in
+   **39 KB**). On a ``turbo`` aero-bracket screenshot ``VTracer`` scores higher
+   PSNR (28.2 vs 26.7 dB): it reproduces smooth shading pixel by pixel, whereas
+   ``pyvista-vector`` deliberately redraws discrete bands.
+
+The whole pipeline runs in the C++ core and is available from C through
+``pvvec_vectorize_image()`` and ``pvvec_unmix_colormap()`` in ``pvvec.h``.
 
 .. code-block:: python
 

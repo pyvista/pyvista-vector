@@ -24,6 +24,7 @@ set(PVVEC_SOURCES
   src/pvvec_api.cpp
   src/silhouette.cpp
   src/svg_writer.cpp
+  src/vectorize.cpp
   src/zbuf.cpp
 )
 
