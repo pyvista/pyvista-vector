@@ -474,6 +474,15 @@ def _bind(lib: ctypes.CDLL) -> None:
     lib.pvvec_options_init.restype = c_int
     lib.pvvec_options_init.argtypes = [POINTER(Options)]
 
+    lib.pvvec_render_layers.restype = c_int
+    lib.pvvec_render_layers.argtypes = [
+        POINTER(MeshView),
+        POINTER(Options),
+        POINTER(c_double),
+        c_uint32,
+        c_uint32,
+        POINTER(c_void_p),
+    ]
     lib.pvvec_render.restype = c_int
     lib.pvvec_render.argtypes = [POINTER(MeshView), POINTER(Options), POINTER(c_void_p)]
 
@@ -665,6 +674,60 @@ def default_options() -> Options:
     return opts
 
 
+def mesh_view(
+    points: NDArray[np.float64],
+    triangles: NDArray[np.int32],
+    *,
+    point_scalars: NDArray[np.float64] | None = None,
+    tri_scalars: NDArray[np.float64] | None = None,
+    tri_mask: NDArray[np.uint8] | None = None,
+) -> MeshView:
+    """Validate array shapes and retain the buffers borrowed by the C view."""
+    pts_c = np.ascontiguousarray(points, dtype=np.float64)
+    tris_c = np.ascontiguousarray(triangles, dtype=np.int32)
+    if pts_c.ndim != 2 or pts_c.shape[1] != 3:  # noqa: PLR2004
+        msg = f"points must have shape (N, 3), got {pts_c.shape}"
+        raise ValueError(msg)
+    if tris_c.ndim != 2 or tris_c.shape[1] != 3:  # noqa: PLR2004
+        msg = f"triangles must have shape (M, 3), got {tris_c.shape}"
+        raise ValueError(msg)
+
+    view = MeshView()
+    view.points = pts_c.ctypes.data_as(POINTER(c_double))
+    view.n_points = c_uint64(pts_c.shape[0])
+    view.triangles = tris_c.ctypes.data_as(POINTER(c_int32))
+    view.n_triangles = c_uint64(tris_c.shape[0])
+
+    ps_c: NDArray[np.float64] | None = None
+    ts_c: NDArray[np.float64] | None = None
+    tm_c: NDArray[np.uint8] | None = None
+
+    if point_scalars is not None:
+        ps_c = np.ascontiguousarray(point_scalars, dtype=np.float64).ravel()
+        if ps_c.shape[0] != pts_c.shape[0]:
+            msg = f"point_scalars length {ps_c.shape[0]} != n_points {pts_c.shape[0]}"
+            raise ValueError(msg)
+        view.point_scalars = ps_c.ctypes.data_as(POINTER(c_double))
+
+    if tri_scalars is not None:
+        ts_c = np.ascontiguousarray(tri_scalars, dtype=np.float64).ravel()
+        if ts_c.shape[0] != tris_c.shape[0]:
+            msg = f"tri_scalars length {ts_c.shape[0]} != n_triangles {tris_c.shape[0]}"
+            raise ValueError(msg)
+        view.tri_scalars = ts_c.ctypes.data_as(POINTER(c_double))
+
+    if tri_mask is not None:
+        tm_c = np.ascontiguousarray(tri_mask, dtype=np.uint8).ravel()
+        if tm_c.shape[0] != tris_c.shape[0]:
+            msg = f"tri_mask length {tm_c.shape[0]} != n_triangles {tris_c.shape[0]}"
+            raise ValueError(msg)
+        view.tri_mask = tm_c.ctypes.data_as(POINTER(c_uint8))
+
+    # ctypes arrays copy pointers. Retain the contiguous owners through the call.
+    view.owners = (pts_c, tris_c, ps_c, ts_c, tm_c)
+    return view
+
+
 class CoreResult:
     """RAII wrapper around an owned ``pvvec_result *`` handle."""
 
@@ -678,52 +741,36 @@ class CoreResult:
         tri_scalars: NDArray[np.float64] | None = None,
         tri_mask: NDArray[np.uint8] | None = None,
     ) -> None:
+        view = mesh_view(points, triangles, point_scalars=point_scalars, tri_scalars=tri_scalars, tri_mask=tri_mask)
+        self._render([view], [opts], [1.0], 0)
+
+    @classmethod
+    def from_layers(cls, views: list[MeshView], options: list[Options], opacity: list[float], primary: int) -> Self:
+        """Render actor-local buffers within a shared viewport."""
+        result = cls.__new__(cls)
+        result._render(views, options, opacity, primary)  # noqa: SLF001
+        return result
+
+    def _render(self, views: list[MeshView], options: list[Options], opacity: list[float], primary: int) -> None:
         lib = _load()
         self._lib = lib
         self._handle: c_void_p | None = None
-
-        pts_c = np.ascontiguousarray(points, dtype=np.float64)
-        tris_c = np.ascontiguousarray(triangles, dtype=np.int32)
-        if pts_c.ndim != 2 or pts_c.shape[1] != 3:  # noqa: PLR2004
-            msg = f"points must have shape (N, 3), got {pts_c.shape}"
-            raise ValueError(msg)
-        if tris_c.ndim != 2 or tris_c.shape[1] != 3:  # noqa: PLR2004
-            msg = f"triangles must have shape (M, 3), got {tris_c.shape}"
-            raise ValueError(msg)
-
-        view = MeshView()
-        view.points = pts_c.ctypes.data_as(POINTER(c_double))
-        view.n_points = c_uint64(pts_c.shape[0])
-        view.triangles = tris_c.ctypes.data_as(POINTER(c_int32))
-        view.n_triangles = c_uint64(tris_c.shape[0])
-
-        ps_c: NDArray[np.float64] | None = None
-        ts_c: NDArray[np.float64] | None = None
-        tm_c: NDArray[np.uint8] | None = None
-
-        if point_scalars is not None:
-            ps_c = np.ascontiguousarray(point_scalars, dtype=np.float64).ravel()
-            if ps_c.shape[0] != pts_c.shape[0]:
-                msg = f"point_scalars length {ps_c.shape[0]} != n_points {pts_c.shape[0]}"
-                raise ValueError(msg)
-            view.point_scalars = ps_c.ctypes.data_as(POINTER(c_double))
-
-        if tri_scalars is not None:
-            ts_c = np.ascontiguousarray(tri_scalars, dtype=np.float64).ravel()
-            if ts_c.shape[0] != tris_c.shape[0]:
-                msg = f"tri_scalars length {ts_c.shape[0]} != n_triangles {tris_c.shape[0]}"
-                raise ValueError(msg)
-            view.tri_scalars = ts_c.ctypes.data_as(POINTER(c_double))
-
-        if tri_mask is not None:
-            tm_c = np.ascontiguousarray(tri_mask, dtype=np.uint8).ravel()
-            if tm_c.shape[0] != tris_c.shape[0]:
-                msg = f"tri_mask length {tm_c.shape[0]} != n_triangles {tris_c.shape[0]}"
-                raise ValueError(msg)
-            view.tri_mask = tm_c.ctypes.data_as(POINTER(c_uint8))
-
         handle = c_void_p()
-        status = lib.pvvec_render(byref(view), byref(opts), byref(handle))
+        count = len(views)
+        if count != len(options) or count != len(opacity):
+            msg = "Expected one style and opacity per mesh"
+            raise ValueError(msg)
+        if count == 1 and opacity[0] == 1.0:
+            status = lib.pvvec_render(byref(views[0]), byref(options[0]), byref(handle))
+        else:
+            status = lib.pvvec_render_layers(
+                (MeshView * count)(*views),
+                (Options * count)(*options),
+                (c_double * count)(*opacity),
+                count,
+                primary,
+                byref(handle),
+            )
         _check(status)
         self._handle = handle
 

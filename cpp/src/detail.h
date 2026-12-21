@@ -534,6 +534,11 @@ pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, i
 }  // namespace pvvec
 
 struct pvvec_result {
+  // The primary actor owns the legend. Underlays share its viewport.
+  std::vector<pvvec_result> underlays;
+  double opacity = 1.0;
+  const pvvec_result &layer(size_t i) const { return i == underlays.size() ? *this : underlays[i]; }
+
   pvvec_options opts{};
   pvvec::ViewportLayout layout{};
   double clim_min = 0.0;

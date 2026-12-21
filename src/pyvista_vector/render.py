@@ -13,6 +13,7 @@ import pyvista as pv
 
 from pyvista_vector import _capi
 from pyvista_vector.colormaps import resolve_cmap_spec
+from pyvista_vector.datasets import ActorLayer
 from pyvista_vector.datasets import PreparedSurface
 from pyvista_vector.datasets import extract_plotter_scene
 from pyvista_vector.datasets import prepare_surface
@@ -271,7 +272,7 @@ class VectorGraphic:
 def render_prepared_surface(
     surf: PreparedSurface,
     *,
-    cmap: str | Sequence[Any] | NDArray[Any] = "viridis",
+    cmap: str | Sequence[Any] | NDArray[Any] | None = None,
     n_bands: int = 12,
     clim: tuple[float, float] | None = None,
     camera_position: str | Sequence[Any] | pv.Camera | None = "iso",
@@ -289,7 +290,7 @@ def render_prepared_surface(
     draw_silhouette: bool = True,
     draw_creases: bool = True,
     crease_angle_deg: float = 32.0,
-    draw_mesh_edges: bool = False,
+    draw_mesh_edges: bool | None = None,
     draw_scalar_bar: bool = True,
     scalar_bar_title: str | None = None,
     title: str | None = None,
@@ -306,16 +307,6 @@ def render_prepared_surface(
     opts.grid_height = int(grid_size[1])
     opts.n_threads = int(n_threads)
     opts.n_bands = int(n_bands)
-
-    cmap_id, custom_rgba = resolve_cmap_spec(cmap, int(n_bands))
-    opts.cmap = int(cmap_id)
-    if custom_rgba is not None:
-        opts.custom_rgba = custom_rgba.ctypes.data_as(POINTER(c_uint8))
-
-    if clim is not None:
-        opts.has_clim = 1
-        opts.clim_min = float(clim[0])
-        opts.clim_max = float(clim[1])
 
     from_pv_cam = _apply_camera(opts, camera_position)
 
@@ -341,7 +332,6 @@ def render_prepared_surface(
     opts.draw_silhouette = 1 if draw_silhouette else 0
     opts.draw_creases = 1 if draw_creases else 0
     opts.crease_angle_deg = float(crease_angle_deg)
-    opts.draw_mesh_edges = 1 if draw_mesh_edges else 0
     opts.draw_scalar_bar = 1 if draw_scalar_bar else 0
     opts.font_family = _resolve_font_family(font_family)
     opts.decimals = int(decimals)
@@ -356,18 +346,55 @@ def render_prepared_surface(
     opts.scalar_bar_title = cbar_bytes
     opts.title = title_bytes
 
-    core = _capi.CoreResult(
-        surf.points,
-        surf.triangles,
-        opts,
-        point_scalars=surf.point_scalars,
-        tri_scalars=surf.tri_scalars,
-        tri_mask=surf.tri_mask,
-    )
+    return _render_layers(surf, opts, cmap=cmap, clim=clim, draw_mesh_edges=draw_mesh_edges)
+
+
+def _render_layers(
+    surf: PreparedSurface,
+    opts: _capi.Options,
+    *,
+    cmap: str | Sequence[Any] | NDArray[Any] | None,
+    clim: tuple[float, float] | None,
+    draw_mesh_edges: bool | None,
+) -> VectorGraphic:
+    """Keep the layer buffers and palettes alive until the native call returns."""
+    layers = surf.layers or (ActorLayer(surf, None, None, 1.0, show_edges=False),)
+    primary = next((i for i, layer in enumerate(layers) if not layer.solid), 0)
+    views = []
+    styles = []
+    palettes = []
+    for layer in layers:
+        mesh = layer.surface
+        style = _capi.Options.from_buffer_copy(opts)
+        style.draw_mesh_edges = int(layer.show_edges if draw_mesh_edges is None else draw_mesh_edges)
+        palette = layer.lut_rgba if cmap is None or (surf.layers and layer.solid) else cmap
+        limits = clim if clim is not None else layer.clim
+        if surf.layers and layer.solid:
+            style.draw_isolines = 0
+            style.shade_bands = 0
+            limits = None
+        if limits is not None:
+            style.has_clim = 1
+            style.clim_min, style.clim_max = limits
+        style.cmap, rgba = resolve_cmap_spec("viridis" if palette is None else palette, opts.n_bands)
+        if rgba is not None:
+            palettes.append(rgba)
+            style.custom_rgba = rgba.ctypes.data_as(POINTER(c_uint8))
+        styles.append(style)
+        views.append(
+            _capi.mesh_view(
+                mesh.points,
+                mesh.triangles,
+                point_scalars=mesh.point_scalars,
+                tri_scalars=mesh.tri_scalars,
+                tri_mask=mesh.tri_mask,
+            )
+        )
+    core = _capi.CoreResult.from_layers(views, styles, [layer.opacity for layer in layers], primary)
     return VectorGraphic(core)
 
 
-def render(  # noqa: C901, PLR0912
+def render(  # noqa: C901
     dataset: Any,  # noqa: ANN401
     *,
     preset: str | None = None,
@@ -492,10 +519,6 @@ def render(  # noqa: C901, PLR0912
             msg = "Plotter contains no visible surface geometry to vectorize"
             raise ValueError(msg)
         surf = scene.surface
-        if cmap is None:
-            cmap = scene.lut_rgba if scene.lut_rgba is not None else "viridis"
-        if clim is None:
-            clim = scene.clim
         if camera_position is None:
             camera_position = dataset.camera
             exact_frustum = bool(getattr(dataset, "camera_set", False) or getattr(dataset, "_rendered", False))
@@ -503,8 +526,6 @@ def render(  # noqa: C901, PLR0912
             draw_scalar_bar = scene.has_scalar_bar
         if scalar_bar_title is None:
             scalar_bar_title = scene.scalar_bar_title
-        if draw_mesh_edges is None:
-            draw_mesh_edges = scene.show_edges
         if title is None:
             title = scene.title
         if background == "white" and "background" not in p_cfg:
@@ -524,7 +545,7 @@ def render(  # noqa: C901, PLR0912
 
     return render_prepared_surface(
         surf,
-        cmap=cmap if cmap is not None else "viridis",
+        cmap=cmap,
         n_bands=n_bands,
         clim=clim,
         camera_position=camera_position if camera_position is not None else "iso",
@@ -546,7 +567,7 @@ def render(  # noqa: C901, PLR0912
         crease_angle_deg=crease_angle_deg
         if crease_angle_deg is not None
         else float(p_cfg.get("crease_angle_deg", 32.0)),
-        draw_mesh_edges=draw_mesh_edges if draw_mesh_edges is not None else False,
+        draw_mesh_edges=draw_mesh_edges,
         draw_scalar_bar=draw_scalar_bar if draw_scalar_bar is not None else True,
         scalar_bar_title=scalar_bar_title,
         title=title,

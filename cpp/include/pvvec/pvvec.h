@@ -196,6 +196,12 @@ typedef struct pvvec_band_info {
 PVVEC_API pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts,
                                     pvvec_result **out);
 
+/* One mesh and style per actor. Use common layout and camera options.
+ * The primary layer is drawn last and supplies the scalar bar and band queries. */
+PVVEC_API pvvec_status pvvec_render_layers(const pvvec_mesh_view *meshes,
+                                           const pvvec_options *options, const double *opacity,
+                                           uint32_t count, uint32_t primary, pvvec_result **out);
+
 /* Release a result handle and any cached SVG/PDF buffers it owns. Accepts NULL. */
 PVVEC_API void pvvec_result_free(pvvec_result *res);
 

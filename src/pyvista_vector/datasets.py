@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from dataclasses import replace
 from typing import TYPE_CHECKING
 from typing import Any
 
 import numpy as np
 import pyvista as pv
+from pyvista.core.utilities.arrays import array_from_vtkmatrix
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -26,6 +28,23 @@ class PreparedSurface:
     tri_scalars: NDArray[np.float64] | None
     tri_mask: NDArray[np.uint8] | None
     scalar_name: str | None
+    layers: tuple[ActorLayer, ...] = ()
+
+
+@dataclass(frozen=True)
+class ActorLayer:
+    """Transformed geometry and independent mapper style for one visible actor."""
+
+    surface: PreparedSurface
+    lut_rgba: NDArray[np.uint8] | None
+    clim: tuple[float, float] | None
+    opacity: float
+    show_edges: bool
+
+    @property
+    def solid(self) -> bool:
+        """Whether this layer uses a constant actor color."""
+        return self.surface.point_scalars is None and self.surface.tri_scalars is None
 
 
 @dataclass(frozen=True)
@@ -243,10 +262,7 @@ def extract_plotter_scene(  # noqa: C901, PLR0912, PLR0915
     if renderer is None:
         return None
 
-    surfaces: list[PreparedSurface] = []
-    lut_rgba: NDArray[np.uint8] | None = None
-    clim: tuple[float, float] | None = None
-    show_edges = False
+    layers: list[ActorLayer] = []
     tokens: list[int] = []
 
     for actor in renderer.actors.values():
@@ -288,68 +304,39 @@ def extract_plotter_scene(  # noqa: C901, PLR0912, PLR0915
             if actor_cache is not None:
                 actor_cache[actor_id] = (cache_key, surf)
 
-        user_mat = getattr(actor, "user_matrix", None)
-        if user_mat is not None:
-            pts_xform = _apply_matrix(surf.points, np.asarray(user_mat, dtype=np.float64))
-            if pts_xform is not surf.points:
-                surf = PreparedSurface(
-                    points=pts_xform,
-                    triangles=surf.triangles,
-                    point_scalars=surf.point_scalars,
-                    tri_scalars=surf.tri_scalars,
-                    tri_mask=surf.tri_mask,
-                    scalar_name=surf.scalar_name,
-                )
-
-        surfaces.append(surf)
-        tokens.extend((actor_id, ds_mtime, mp_mtime, int(getattr(actor, "GetMTime", lambda: 0)())))
+        matrix = array_from_vtkmatrix(actor.GetMatrix())
+        pts_xform = _apply_matrix(surf.points, matrix)
+        if pts_xform is not surf.points:
+            surf = replace(surf, points=pts_xform)
 
         prop = getattr(actor, "prop", None)
-        if prop is not None and bool(getattr(prop, "show_edges", False)):
-            show_edges = True
+        opacity = float(getattr(prop, "opacity", 1.0))
+        if opacity <= 0:
+            continue
+        tokens.extend((actor_id, ds_mtime, mp_mtime, int(actor.GetMTime())))
+        lut_rgba = None
+        clim = None
+        if surf.point_scalars is not None or surf.tri_scalars is not None:
+            lut = getattr(mapper, "lookup_table", None)
+            vals = getattr(lut, "values", None)
+            if vals is not None and len(vals) >= 2:  # noqa: PLR2004
+                lut_rgba = np.array(vals, dtype=np.uint8, order="C", copy=True)
+            srange = getattr(mapper, "scalar_range", None)
+            if srange is not None and srange[1] > srange[0]:
+                clim = (float(srange[0]), float(srange[1]))
+        elif prop is not None and hasattr(prop, "color"):
+            lut_rgba = np.tile(np.array(prop.color.int_rgba, dtype=np.uint8), (2, 1))
+        layers.append(ActorLayer(surf, lut_rgba, clim, opacity, bool(getattr(prop, "show_edges", False))))
 
-        if lut_rgba is None:
-            if scalar_vis:
-                lut = getattr(mapper, "lookup_table", None)
-                vals = getattr(lut, "values", None) if lut is not None else None
-                if vals is not None and len(vals) >= 2:  # noqa: PLR2004
-                    lut_rgba = np.ascontiguousarray(vals, dtype=np.uint8)
-                srange = getattr(mapper, "scalar_range", None)
-                if srange is not None and len(srange) == 2 and srange[1] > srange[0]:  # noqa: PLR2004
-                    clim = (float(srange[0]), float(srange[1]))
-            elif prop is not None and hasattr(prop, "color"):
-                r, g, b, a = prop.color.int_rgba
-                lut_rgba = np.tile(np.array([[r, g, b, a]], dtype=np.uint8), (8, 1))
-
-    if not surfaces:
+    if not layers:
         return None
 
-    if len(surfaces) == 1:
-        merged = surfaces[0]
-    else:
-        pts_list: list[NDArray[np.float64]] = []
-        tri_list: list[NDArray[np.int32]] = []
-        ps_list: list[NDArray[np.float64]] = []
-        has_all_ps = all(s.point_scalars is not None for s in surfaces)
-        pt_offset = 0
-        for s in surfaces:
-            pts_list.append(s.points)
-            tri_list.append(s.triangles + pt_offset)
-            pt_offset += s.points.shape[0]
-            if has_all_ps and s.point_scalars is not None:
-                ps_list.append(s.point_scalars)
-        merged = PreparedSurface(
-            points=np.ascontiguousarray(np.vstack(pts_list), dtype=np.float64),
-            triangles=np.ascontiguousarray(np.vstack(tri_list), dtype=np.int32),
-            point_scalars=np.ascontiguousarray(np.concatenate(ps_list), dtype=np.float64) if has_all_ps else None,
-            tri_scalars=None,
-            tri_mask=None,
-            scalar_name=surfaces[0].scalar_name,
-        )
+    primary = next((layer for layer in layers if not layer.solid), layers[0])
+    merged = _merge_layers(layers, primary)
 
     sbars = getattr(plotter, "scalar_bars", None)
     sbar_keys = list(sbars.keys()) if sbars is not None else []
-    has_sbar = bool(sbar_keys) or (merged.point_scalars is not None or merged.tri_scalars is not None)
+    has_sbar = bool(sbar_keys)
     cbar_title = sbar_keys[0] if sbar_keys else merged.scalar_name
 
     bg_rgba = (255, 255, 255, 255)
@@ -364,12 +351,42 @@ def extract_plotter_scene(  # noqa: C901, PLR0912, PLR0915
 
     return PlotterScene(
         surface=merged,
-        lut_rgba=lut_rgba,
-        clim=clim,
+        lut_rgba=primary.lut_rgba,
+        clim=primary.clim,
         scalar_bar_title=cbar_title,
         has_scalar_bar=has_sbar,
-        show_edges=show_edges,
+        show_edges=any(layer.show_edges for layer in layers),
         title=clean_title,
         background_rgba=bg_rgba,
         scene_token=tuple(tokens),
+    )
+
+
+def _merge_layers(layers: list[ActorLayer], primary: ActorLayer) -> PreparedSurface:
+    """Keep a geometry view for inspection. Only layer-local arrays enter the renderer."""
+    if len(layers) == 1:
+        return replace(primary.surface, layers=tuple(layers))
+
+    surfaces = [layer.surface for layer in layers]
+    offsets = np.cumsum([0, *(len(s.points) for s in surfaces[:-1])], dtype=np.int32)
+    return PreparedSurface(
+        points=np.vstack([s.points for s in surfaces]),
+        triangles=np.vstack([s.triangles + offset for s, offset in zip(surfaces, offsets, strict=True)]),
+        point_scalars=np.concatenate(
+            [s.point_scalars if s.point_scalars is not None else np.full(len(s.points), np.nan) for s in surfaces]
+        )
+        if any(s.point_scalars is not None for s in surfaces)
+        else None,
+        tri_scalars=np.concatenate(
+            [s.tri_scalars if s.tri_scalars is not None else np.full(len(s.triangles), np.nan) for s in surfaces]
+        )
+        if any(s.tri_scalars is not None for s in surfaces)
+        else None,
+        tri_mask=np.concatenate(
+            [s.tri_mask if s.tri_mask is not None else np.ones(len(s.triangles), dtype=np.uint8) for s in surfaces]
+        )
+        if any(s.tri_mask is not None for s in surfaces)
+        else None,
+        scalar_name=primary.surface.scalar_name,
+        layers=tuple(layers),
     )
