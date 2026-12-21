@@ -137,91 +137,98 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
     cs.append(" re f\nQ\n");
   }
 
-  // Clipped iso-bands + isolines.
-  cs.append("q\n");
-  if (!res.silhouette_rings.empty()) {
-    append_rings_pdf(&cs, res.silhouette_rings, 0, res.silhouette_rings.size(), dec);
-    cs.append("W* n\n");
-  }
+  for (size_t i = 0; i <= res.underlays.size(); ++i) {
+    const auto &actor = res.layer(i);
+    const std::string key = "GS" + std::to_string(i) + "_";
+    cs.append("q\n/" + key + "actor gs\n");
+    // Clipped iso-bands + isolines.
+    cs.append("q\n");
+    if (!actor.silhouette_rings.empty()) {
+      append_rings_pdf(&cs, actor.silhouette_rings, 0, actor.silhouette_rings.size(), dec);
+      cs.append("W* n\n");
+    }
 
-  if (!res.inactive_rings.empty()) {
-    const std::array<uint8_t, 4> ic = {
-        res.opts.inactive_fill_rgba[0],
-        res.opts.inactive_fill_rgba[1],
-        res.opts.inactive_fill_rgba[2],
-        res.opts.inactive_fill_rgba[3],
-    };
-    append_rgb_ops(&cs, ic, false);
-    append_rgb_ops(&cs, ic, true);
-    cs.append("0.2 w\n");
-    append_rings_pdf(&cs, res.inactive_rings, 0, res.inactive_rings.size(), dec);
-    cs.append("B*\n");
-  }
+    if (!actor.inactive_rings.empty()) {
+      const std::array<uint8_t, 4> ic = {
+          actor.opts.inactive_fill_rgba[0],
+          actor.opts.inactive_fill_rgba[1],
+          actor.opts.inactive_fill_rgba[2],
+          actor.opts.inactive_fill_rgba[3],
+      };
+      append_rgb_ops(&cs, ic, false);
+      append_rgb_ops(&cs, ic, true);
+      cs.append("0.2 w\n");
+      append_rings_pdf(&cs, actor.inactive_rings, 0, actor.inactive_rings.size(), dec);
+      cs.append("B*\n");
+    }
 
-  cs.append("0.18 w\n");
-  for (const auto &b : res.bands) {
-    if (b.ring_count == 0) continue;
-    append_rgb_ops(&cs, b.rgba, false);
-    append_rgb_ops(&cs, b.rgba, true);
-    append_rings_pdf(&cs, res.iso_rings, b.first_ring, b.ring_count, dec);
-    cs.append("B*\n");
-  }
+    cs.append("0.18 w\n");
+    for (const auto &b : actor.bands) {
+      if (b.ring_count == 0) continue;
+      append_rgb_ops(&cs, b.rgba, false);
+      append_rgb_ops(&cs, b.rgba, true);
+      append_rings_pdf(&cs, actor.iso_rings, b.first_ring, b.ring_count, dec);
+      cs.append("B*\n");
+    }
 
-  for (size_t sbi = 0; sbi < res.shade_bands.size(); ++sbi) {
-    const auto &sb = res.shade_bands[sbi];
-    if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
-    cs.append("q\n/GSsh");
-    cs.append(std::to_string(sbi));
-    cs.append(" gs\n");
-    append_rgb_ops(&cs, sb.rgba, false);
-    append_rings_pdf(&cs, res.shade_rings, sb.first_ring, sb.ring_count, dec);
-    cs.append("f*\nQ\n");
-  }
+    for (size_t sbi = 0; sbi < actor.shade_bands.size(); ++sbi) {
+      const auto &sb = actor.shade_bands[sbi];
+      if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
+      cs.append("q\n/" + key + "sh");
+      cs.append(std::to_string(sbi));
+      cs.append(" gs\n");
+      append_rgb_ops(&cs, sb.rgba, false);
+      append_rings_pdf(&cs, actor.shade_rings, sb.first_ring, sb.ring_count, dec);
+      cs.append("f*\nQ\n");
+    }
 
-  const auto &isolines = res.polylines[PVVEC_LINE_ISOLINE];
-  if (res.opts.draw_isolines != 0 && !isolines.empty()) {
-    cs.append("q\n/GSiso gs\n0 0 0 RG\n");
-    append_pdf_num(&cs, res.opts.isoline_width_pt, 2);
-    cs.append(" w\n");
-    append_polylines_pdf(&cs, isolines, dec);
-    cs.append("S\nQ\n");
-  }
-  cs.append("Q\n");
+    const auto &isolines = actor.polylines[PVVEC_LINE_ISOLINE];
+    if (actor.opts.draw_isolines != 0 && !isolines.empty()) {
+      cs.append("q\n/" + key + "iso gs\n0 0 0 RG\n");
+      append_pdf_num(&cs, actor.opts.isoline_width_pt, 2);
+      cs.append(" w\n");
+      append_polylines_pdf(&cs, isolines, dec);
+      cs.append("S\nQ\n");
+    }
+    cs.append("Q\n");
 
-  const auto &wire = res.polylines[PVVEC_LINE_MESH_EDGE];
-  if (res.opts.draw_mesh_edges != 0 && !wire.empty()) {
-    cs.append("q\n/GSwire gs\n0.07 0.07 0.07 RG\n");
-    append_pdf_num(&cs, res.opts.mesh_edge_width_pt, 2);
-    cs.append(" w\n");
-    append_polylines_pdf(&cs, wire, dec);
-    cs.append("S\nQ\n");
-  }
+    const auto &wire = actor.polylines[PVVEC_LINE_MESH_EDGE];
+    if (actor.opts.draw_mesh_edges != 0 && !wire.empty()) {
+      cs.append("q\n/" + key + "wire gs\n0.07 0.07 0.07 RG\n");
+      append_pdf_num(&cs, actor.opts.mesh_edge_width_pt, 2);
+      cs.append(" w\n");
+      append_polylines_pdf(&cs, wire, dec);
+      cs.append("S\nQ\n");
+    }
 
-  const auto &patch_ln = res.polylines[PVVEC_LINE_PATCH_BORDER];
-  if (res.opts.draw_patch_border != 0 && !patch_ln.empty()) {
-    cs.append("q\n[2.4 1.8] 0 d\n0.07 0.07 0.07 RG\n");
-    append_pdf_num(&cs, res.opts.patch_border_width_pt, 2);
-    cs.append(" w\n");
-    append_polylines_pdf(&cs, patch_ln, dec);
-    cs.append("S\nQ\n");
-  }
+    const auto &patch_ln = actor.polylines[PVVEC_LINE_PATCH_BORDER];
+    if (actor.opts.draw_patch_border != 0 && !patch_ln.empty()) {
+      cs.append("q\n[2.4 1.8] 0 d\n0.07 0.07 0.07 RG\n");
+      append_pdf_num(&cs, actor.opts.patch_border_width_pt, 2);
+      cs.append(" w\n");
+      append_polylines_pdf(&cs, patch_ln, dec);
+      cs.append("S\nQ\n");
+    }
 
-  const auto &creases = res.polylines[PVVEC_LINE_CREASE];
-  if (res.opts.draw_creases != 0 && !creases.empty()) {
-    cs.append("q\n/GScrease gs\n0.07 0.07 0.07 RG\n");
-    append_pdf_num(&cs, res.opts.crease_width_pt, 2);
-    cs.append(" w\n");
-    append_polylines_pdf(&cs, creases, dec);
-    cs.append("S\nQ\n");
-  }
+    const auto &creases = actor.polylines[PVVEC_LINE_CREASE];
+    if (actor.opts.draw_creases != 0 && !creases.empty()) {
+      cs.append("q\n/" + key + "crease gs\n0.07 0.07 0.07 RG\n");
+      append_pdf_num(&cs, actor.opts.crease_width_pt, 2);
+      cs.append(" w\n");
+      append_polylines_pdf(&cs, creases, dec);
+      cs.append("S\nQ\n");
+    }
 
-  const auto &sil_ln = res.polylines[PVVEC_LINE_SILHOUETTE];
-  if (res.opts.draw_silhouette != 0 && !sil_ln.empty()) {
-    cs.append("q\n0 0 0 RG\n");
-    append_pdf_num(&cs, res.opts.silhouette_width_pt, 2);
-    cs.append(" w\n");
-    append_polylines_pdf(&cs, sil_ln, dec);
-    cs.append("S\nQ\n");
+    const auto &sil_ln = actor.polylines[PVVEC_LINE_SILHOUETTE];
+    if (actor.opts.draw_silhouette != 0 && !sil_ln.empty()) {
+      cs.append("q\n0 0 0 RG\n");
+      append_pdf_num(&cs, actor.opts.silhouette_width_pt, 2);
+      cs.append(" w\n");
+      append_polylines_pdf(&cs, sil_ln, dec);
+      cs.append("S\nQ\n");
+    }
+
+    cs.append("Q\n");
   }
 
   // Scalar bar + Helvetica labels.
@@ -374,17 +381,23 @@ std::vector<uint8_t> serialize_pdf(const pvvec_result &res) {
   end_obj();
 
   begin_obj(7);
-  pdf.append("<< /GSiso << /Type /ExtGState /CA ");
-  append_pdf_num(&pdf, std::clamp(res.opts.isoline_opacity, 0.0, 1.0), 3);
-  pdf.append(" >> /GSwire << /Type /ExtGState /CA ");
-  append_pdf_num(&pdf, std::clamp(res.opts.mesh_edge_opacity, 0.0, 1.0), 3);
-  pdf.append(" >> /GScrease << /Type /ExtGState /CA 0.78 >>");
-  for (size_t sbi = 0; sbi < res.shade_bands.size(); ++sbi) {
-    pdf.append(" /GSsh");
-    pdf.append(std::to_string(sbi));
-    pdf.append(" << /Type /ExtGState /ca ");
-    append_pdf_num(&pdf, static_cast<double>(res.shade_bands[sbi].rgba[3]) / 255.0, 3);
-    pdf.append(" >>");
+  pdf.append("<<");
+  for (size_t i = 0; i <= res.underlays.size(); ++i) {
+    const auto &actor = res.layer(i);
+    const std::string key = " /GS" + std::to_string(i) + "_";
+    auto state = [&](const std::string &name, double alpha) {
+      pdf.append(key + name + " << /Type /ExtGState /CA ");
+      append_pdf_num(&pdf, actor.opacity * std::clamp(alpha, 0.0, 1.0), 6);
+      pdf.append(" /ca ");
+      append_pdf_num(&pdf, actor.opacity * std::clamp(alpha, 0.0, 1.0), 6);
+      pdf.append(" >>");
+    };
+    state("actor", 1.0);
+    state("iso", actor.opts.isoline_opacity);
+    state("wire", actor.opts.mesh_edge_opacity);
+    state("crease", 0.78);
+    for (size_t j = 0; j < actor.shade_bands.size(); ++j)
+      state("sh" + std::to_string(j), actor.shade_bands[j].rgba[3] / 255.0);
   }
   pdf.append(" >>\n");
   end_obj();

@@ -439,11 +439,11 @@ class VectorGraphicsPlotterComponent:
                 gh = min(720, max(420, round(h_px * 0.85)))
                 grid_size = (max(240, round(gh * aspect)), gh)
 
-            cmap = opts.pop("cmap", scene.lut_rgba if scene.lut_rgba is not None else "viridis")
-            clim = opts.pop("clim", scene.clim)
+            cmap = opts.pop("cmap", None)
+            clim = opts.pop("clim", None)
             draw_cbar = opts.pop("draw_scalar_bar", scene.has_scalar_bar)
             cbar_title = opts.pop("scalar_bar_title", scene.scalar_bar_title)
-            draw_edges = opts.pop("draw_mesh_edges", scene.show_edges)
+            draw_edges = opts.pop("draw_mesh_edges", None)
             title = opts.pop("title", scene.title)
             bg = opts.pop("background", scene.background_rgba)
 
@@ -461,7 +461,7 @@ class VectorGraphicsPlotterComponent:
                 grid_size=(int(grid_size[0]), int(grid_size[1])),
                 draw_scalar_bar=bool(draw_cbar),
                 scalar_bar_title=cbar_title,
-                draw_mesh_edges=bool(draw_edges),
+                draw_mesh_edges=draw_edges,
                 title=title,
                 background=bg,
                 **opts,

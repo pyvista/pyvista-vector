@@ -105,8 +105,9 @@ pvvec_status pvvec_options_init(pvvec_options *opts) try {
   return PVVEC_E_INVALID;
 }
 
-pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts_in,
-                          pvvec_result **out) try {
+static pvvec_status render_actor(const pvvec_mesh_view *frame, const pvvec_mesh_view *mesh,
+                                 const pvvec_options *opts_in, pvvec_result **out,
+                                 pvvec::CameraTransform &cam, bool &camera_ready) try {
   if (out == nullptr) return PVVEC_E_INVALID;
   *out = nullptr;
   if (mesh == nullptr || mesh->points == nullptr || mesh->triangles == nullptr) {
@@ -158,10 +159,10 @@ pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts
     return PVVEC_E_INVALID;
   }
 
-  pvvec::CameraTransform cam{};
-  const pvvec_status cstat = pvvec::build_camera(*mesh, opts, lay, &cam);
-  if (cstat != PVVEC_OK) {
-    return cstat;
+  if (!camera_ready) {
+    const auto status = pvvec::build_camera(*frame, opts, lay, &cam);
+    if (status != PVVEC_OK) return status;
+    camera_ready = true;
   }
 
   pvvec::ZBufferOutput zb{};
@@ -201,6 +202,68 @@ pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts
   res->total_output_vertices = total_v;
 
   *out = res.release();
+  return PVVEC_OK;
+} catch (const std::bad_alloc &) {
+  return PVVEC_E_NOMEM;
+} catch (...) {
+  return PVVEC_E_INVALID;
+}
+
+pvvec_status pvvec_render(const pvvec_mesh_view *mesh, const pvvec_options *opts,
+                          pvvec_result **out) try {
+  pvvec::CameraTransform camera{};
+  bool camera_ready = false;
+  return render_actor(mesh, mesh, opts, out, camera, camera_ready);
+} catch (...) {
+  return PVVEC_E_INVALID;
+}
+
+pvvec_status pvvec_render_layers(const pvvec_mesh_view *meshes, const pvvec_options *options,
+                                 const double *opacity, uint32_t count, uint32_t primary,
+                                 pvvec_result **out) try {
+  if (!out) return PVVEC_E_INVALID;
+  *out = nullptr;
+  if (!meshes || !options || !opacity || primary >= count) return PVVEC_E_INVALID;
+
+  if (count == 1 && opacity[0] == 1.0) return pvvec_render(meshes, options, out);
+
+  // Auto-fit once to the entire scene, including for oblique perspective views.
+  std::vector<double> points;
+  for (uint32_t i = 0; i < count; ++i) {
+    const auto &m = meshes[i];
+    if (!m.points || !(opacity[i] >= 0 && opacity[i] <= 1) ||
+        m.n_points > (points.max_size() - points.size()) / 3)
+      return PVVEC_E_INVALID;
+    points.insert(points.end(), m.points, m.points + 3 * m.n_points);
+  }
+  pvvec_mesh_view frame{};
+  frame.points = points.data();
+  frame.n_points = points.size() / 3;
+
+  pvvec::CameraTransform camera{};
+  bool camera_ready = false;
+  std::unique_ptr<pvvec_result> scene;
+  for (uint32_t k = 0; k < count; ++k) {
+    const uint32_t i = k == 0 ? primary : (k <= primary ? k - 1 : k);
+    pvvec_result *raw = nullptr;
+    const auto status = render_actor(&frame, &meshes[i], &options[i], &raw, camera, camera_ready);
+    if (status == PVVEC_E_EMPTY) continue;
+    if (status != PVVEC_OK) return status;
+    std::unique_ptr<pvvec_result> actor(raw);
+    actor->opacity = opacity[i];
+    // A clipped primary must not leave its legend attached to another field.
+    if (i != primary) actor->layout.has_cbar = false;
+    if (!scene) {
+      scene = std::move(actor);
+    } else {
+      actor->layout.has_title = false;
+      scene->n_visible_triangles += actor->n_visible_triangles;
+      scene->total_output_vertices += actor->total_output_vertices;
+      scene->underlays.push_back(std::move(*actor));
+    }
+  }
+  if (!scene) return PVVEC_E_EMPTY;
+  *out = scene.release();
   return PVVEC_OK;
 } catch (const std::bad_alloc &) {
   return PVVEC_E_NOMEM;

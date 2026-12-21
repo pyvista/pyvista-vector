@@ -153,127 +153,146 @@ std::string serialize_svg(const pvvec_result &res) {
     svg.append("\"/>\n");
   }
 
-  const bool has_clip = !res.silhouette_rings.empty();
-  if (has_clip) {
-    svg.append("  <defs>\n    <clipPath id=\"pvvec-sil\">\n      <path fill-rule=\"evenodd\" d=\"");
-    append_rings_svg_d(&svg, res.silhouette_rings, 0, res.silhouette_rings.size(), H_pt, dec);
-    svg.append("\"/>\n    </clipPath>\n  </defs>\n");
-  }
-
-  if (has_clip) {
-    svg.append("  <g id=\"pvvec-contours\" clip-path=\"url(#pvvec-sil)\">\n");
-  } else {
-    svg.append("  <g id=\"pvvec-contours\">\n");
-  }
-
-  // Neutral inactive mesh context (when tri_mask had 0-valued triangles).
-  if (!res.inactive_rings.empty()) {
-    const std::array<uint8_t, 4> ic = {
-        res.opts.inactive_fill_rgba[0],
-        res.opts.inactive_fill_rgba[1],
-        res.opts.inactive_fill_rgba[2],
-        res.opts.inactive_fill_rgba[3],
-    };
-    svg.append("    <path fill=\"");
-    svg.append(hex_rgb(ic));
-    svg.append("\" stroke=\"");
-    svg.append(hex_rgb(ic));
-    svg.append("\" stroke-width=\"0.2\" stroke-linejoin=\"round\" fill-rule=\"evenodd\" d=\"");
-    append_rings_svg_d(&svg, res.inactive_rings, 0, res.inactive_rings.size(), H_pt, dec);
-    svg.append("\"/>\n");
-  }
-
-  // Discrete contour bands (one compound <path> per non-empty band).
-  for (const auto &b : res.bands) {
-    if (b.ring_count == 0) continue;
-    const std::string col = hex_rgb(b.rgba);
-    svg.append("    <path fill=\"");
-    svg.append(col);
-    svg.append("\" stroke=\"");
-    svg.append(col);
-    svg.append("\" stroke-width=\"0.18\" stroke-linejoin=\"round\" fill-rule=\"evenodd\"");
-    if (b.rgba[3] < 255) {
-      svg.append(" fill-opacity=\"");
-      append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
-      svg.append("\" stroke-opacity=\"");
-      append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
-      svg.push_back('"');
+  const bool grouped = !res.underlays.empty() || res.opacity != 1.0;
+  for (size_t i = 0; i <= res.underlays.size(); ++i) {
+    const auto &actor = res.layer(i);
+    const std::string id = "pvvec-actor-" + std::to_string(i);
+    const std::string prefix = grouped ? id + "-" : "pvvec-";
+    if (grouped) {
+      svg.append(
+          "  <g xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" "
+          "inkscape:groupmode=\"layer\" inkscape:label=\"" +
+          id + "\" id=\"" + id + "\" opacity=\"");
+      append_num(&svg, actor.opacity, 6);
+      svg.append("\">\n");
     }
-    svg.append(" d=\"");
-    append_rings_svg_d(&svg, res.iso_rings, b.first_ring, b.ring_count, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    const bool has_clip = !actor.silhouette_rings.empty();
+    if (has_clip) {
+      svg.append("  <defs>\n    <clipPath id=\"" + prefix +
+                 "sil\">\n      <path fill-rule=\"evenodd\" d=\"");
+      append_rings_svg_d(&svg, actor.silhouette_rings, 0, actor.silhouette_rings.size(), H_pt, dec);
+      svg.append("\"/>\n    </clipPath>\n  </defs>\n");
+    }
 
-  // Optional 3D studio-lighting translucent vector glazes.
-  for (const auto &sb : res.shade_bands) {
-    if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
-    const std::string col = hex_rgb(sb.rgba);
-    svg.append("    <path fill=\"");
-    svg.append(col);
-    svg.append("\" fill-opacity=\"");
-    append_num(&svg, static_cast<double>(sb.rgba[3]) / 255.0, 3);
-    svg.append("\" fill-rule=\"evenodd\" d=\"");
-    append_rings_svg_d(&svg, res.shade_rings, sb.first_ring, sb.ring_count, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    if (has_clip) {
+      svg.append("  <g id=\"" + prefix + "contours\" clip-path=\"url(#" + prefix + "sil)\">\n");
+    } else {
+      svg.append("  <g id=\"" + prefix + "contours\">\n");
+    }
 
-  // Optional iso-lines inside silhouette clip.
-  const auto &isolines = res.polylines[PVVEC_LINE_ISOLINE];
-  if (res.opts.draw_isolines != 0 && !isolines.empty()) {
-    svg.append("    <path fill=\"none\" stroke=\"#000000\" stroke-width=\"");
-    append_num(&svg, res.opts.isoline_width_pt, 2);
-    svg.append("\" stroke-opacity=\"");
-    append_num(&svg, std::clamp(res.opts.isoline_opacity, 0.0, 1.0), 2);
-    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
-    append_polylines_svg_d(&svg, isolines, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    // Neutral inactive mesh context (when tri_mask had 0-valued triangles).
+    if (!actor.inactive_rings.empty()) {
+      const std::array<uint8_t, 4> ic = {
+          actor.opts.inactive_fill_rgba[0],
+          actor.opts.inactive_fill_rgba[1],
+          actor.opts.inactive_fill_rgba[2],
+          actor.opts.inactive_fill_rgba[3],
+      };
+      svg.append("    <path fill=\"");
+      svg.append(hex_rgb(ic));
+      svg.append("\" stroke=\"");
+      svg.append(hex_rgb(ic));
+      svg.append("\" stroke-width=\"0.2\" stroke-linejoin=\"round\" fill-rule=\"evenodd\" d=\"");
+      append_rings_svg_d(&svg, actor.inactive_rings, 0, actor.inactive_rings.size(), H_pt, dec);
+      svg.append("\"/>\n");
+    }
 
-  svg.append("  </g>\n");
+    // Discrete contour bands (one compound <path> per non-empty band).
+    for (const auto &b : actor.bands) {
+      if (b.ring_count == 0) continue;
+      const std::string col = hex_rgb(b.rgba);
+      svg.append("    <path fill=\"");
+      svg.append(col);
+      svg.append("\" stroke=\"");
+      svg.append(col);
+      svg.append("\" stroke-width=\"0.18\" stroke-linejoin=\"round\" fill-rule=\"evenodd\"");
+      if (b.rgba[3] < 255) {
+        svg.append(" fill-opacity=\"");
+        append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
+        svg.append("\" stroke-opacity=\"");
+        append_num(&svg, static_cast<double>(b.rgba[3]) / 255.0, 3);
+        svg.push_back('"');
+      }
+      svg.append(" d=\"");
+      append_rings_svg_d(&svg, actor.iso_rings, b.first_ring, b.ring_count, H_pt, dec);
+      svg.append("\"/>\n");
+    }
 
-  // Optional visible mesh wireframe.
-  const auto &wire = res.polylines[PVVEC_LINE_MESH_EDGE];
-  if (res.opts.draw_mesh_edges != 0 && !wire.empty()) {
-    svg.append("  <path id=\"pvvec-wireframe\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
-    append_num(&svg, res.opts.mesh_edge_width_pt, 2);
-    svg.append("\" stroke-opacity=\"");
-    append_num(&svg, std::clamp(res.opts.mesh_edge_opacity, 0.0, 1.0), 2);
-    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
-    append_polylines_svg_d(&svg, wire, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    // Optional 3D studio-lighting translucent vector glazes.
+    for (const auto &sb : actor.shade_bands) {
+      if (sb.ring_count == 0 || sb.rgba[3] == 0) continue;
+      const std::string col = hex_rgb(sb.rgba);
+      svg.append("    <path fill=\"");
+      svg.append(col);
+      svg.append("\" fill-opacity=\"");
+      append_num(&svg, static_cast<double>(sb.rgba[3]) / 255.0, 3);
+      svg.append("\" fill-rule=\"evenodd\" d=\"");
+      append_rings_svg_d(&svg, actor.shade_rings, sb.first_ring, sb.ring_count, H_pt, dec);
+      svg.append("\"/>\n");
+    }
 
-  // Patch border (dashed).
-  const auto &patch_ln = res.polylines[PVVEC_LINE_PATCH_BORDER];
-  if (res.opts.draw_patch_border != 0 && !patch_ln.empty()) {
-    svg.append(
-        "  <path id=\"pvvec-patch-border\" fill=\"none\" stroke=\"#111111\" "
-        "stroke-dasharray=\"2.4,1.8\" stroke-width=\"");
-    append_num(&svg, res.opts.patch_border_width_pt, 2);
-    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
-    append_polylines_svg_d(&svg, patch_ln, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    // Optional iso-lines inside silhouette clip.
+    const auto &isolines = actor.polylines[PVVEC_LINE_ISOLINE];
+    if (actor.opts.draw_isolines != 0 && !isolines.empty()) {
+      svg.append("    <path fill=\"none\" stroke=\"#000000\" stroke-width=\"");
+      append_num(&svg, actor.opts.isoline_width_pt, 2);
+      svg.append("\" stroke-opacity=\"");
+      append_num(&svg, std::clamp(actor.opts.isoline_opacity, 0.0, 1.0), 2);
+      svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+      append_polylines_svg_d(&svg, isolines, H_pt, dec);
+      svg.append("\"/>\n");
+    }
 
-  // Crease / sharp dihedral feature strokes.
-  const auto &creases = res.polylines[PVVEC_LINE_CREASE];
-  if (res.opts.draw_creases != 0 && !creases.empty()) {
-    svg.append("  <path id=\"pvvec-creases\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
-    append_num(&svg, res.opts.crease_width_pt, 2);
-    svg.append(
-        "\" stroke-opacity=\"0.78\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
-    append_polylines_svg_d(&svg, creases, H_pt, dec);
-    svg.append("\"/>\n");
-  }
+    svg.append("  </g>\n");
 
-  // Outer & occlusion silhouette strokes.
-  const auto &sil_ln = res.polylines[PVVEC_LINE_SILHOUETTE];
-  if (res.opts.draw_silhouette != 0 && !sil_ln.empty()) {
-    svg.append("  <path id=\"pvvec-silhouette\" fill=\"none\" stroke=\"#000000\" stroke-width=\"");
-    append_num(&svg, res.opts.silhouette_width_pt, 2);
-    svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
-    append_polylines_svg_d(&svg, sil_ln, H_pt, dec);
-    svg.append("\"/>\n");
+    // Optional visible mesh wireframe.
+    const auto &wire = actor.polylines[PVVEC_LINE_MESH_EDGE];
+    if (actor.opts.draw_mesh_edges != 0 && !wire.empty()) {
+      svg.append("  <path id=\"" + prefix +
+                 "wireframe\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
+      append_num(&svg, actor.opts.mesh_edge_width_pt, 2);
+      svg.append("\" stroke-opacity=\"");
+      append_num(&svg, std::clamp(actor.opts.mesh_edge_opacity, 0.0, 1.0), 2);
+      svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+      append_polylines_svg_d(&svg, wire, H_pt, dec);
+      svg.append("\"/>\n");
+    }
+
+    // Patch border (dashed).
+    const auto &patch_ln = actor.polylines[PVVEC_LINE_PATCH_BORDER];
+    if (actor.opts.draw_patch_border != 0 && !patch_ln.empty()) {
+      svg.append("  <path id=\"" + prefix +
+                 "patch-border\" fill=\"none\" stroke=\"#111111\" "
+                 "stroke-dasharray=\"2.4,1.8\" stroke-width=\"");
+      append_num(&svg, actor.opts.patch_border_width_pt, 2);
+      svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+      append_polylines_svg_d(&svg, patch_ln, H_pt, dec);
+      svg.append("\"/>\n");
+    }
+
+    // Crease / sharp dihedral feature strokes.
+    const auto &creases = actor.polylines[PVVEC_LINE_CREASE];
+    if (actor.opts.draw_creases != 0 && !creases.empty()) {
+      svg.append("  <path id=\"" + prefix +
+                 "creases\" fill=\"none\" stroke=\"#111111\" stroke-width=\"");
+      append_num(&svg, actor.opts.crease_width_pt, 2);
+      svg.append(
+          "\" stroke-opacity=\"0.78\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+      append_polylines_svg_d(&svg, creases, H_pt, dec);
+      svg.append("\"/>\n");
+    }
+
+    // Outer & occlusion silhouette strokes.
+    const auto &sil_ln = actor.polylines[PVVEC_LINE_SILHOUETTE];
+    if (actor.opts.draw_silhouette != 0 && !sil_ln.empty()) {
+      svg.append("  <path id=\"" + prefix +
+                 "silhouette\" fill=\"none\" stroke=\"#000000\" stroke-width=\"");
+      append_num(&svg, actor.opts.silhouette_width_pt, 2);
+      svg.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"");
+      append_polylines_svg_d(&svg, sil_ln, H_pt, dec);
+      svg.append("\"/>\n");
+    }
+    if (grouped) svg.append("  </g>\n");
   }
 
   const char *font_css = svg_font_css(res.opts.font_family);

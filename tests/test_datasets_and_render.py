@@ -14,6 +14,8 @@ import pytest
 import pyvista as pv
 
 import pyvista_vector as pvvec
+from pyvista_vector.datasets import extract_plotter_scene
+from pyvista_vector.render import render_prepared_surface
 
 
 def test_polydata_svg_and_pdf_structure(tmp_path: Path) -> None:
@@ -140,3 +142,86 @@ def test_matplotlib_axes_integration(tmp_path: Path) -> None:
     fig.savefig(out)
     plt.close(fig)
     assert out.stat().st_size > 2000
+
+
+@pytest.mark.parametrize("ghost_first", [False, True])
+@pytest.mark.parametrize("cell", [False, True])
+def test_mixed_actor_layers(*, ghost_first: bool, cell: bool) -> None:
+    """A solid ghost has independent paint, even when it precedes the contour."""
+    pl = pv.Plotter(off_screen=True)
+    try:
+        selected = pv.Plane(center=(0.5, 0, 0), i_resolution=1, j_resolution=2)
+        if cell:
+            selected.cell_data["result"] = [-0.5, 0.5]
+        else:
+            selected.point_data["result"] = selected.points[:, 1]
+        ghost = pv.Plane(center=(-0.5, 0, 0), i_resolution=1, j_resolution=1)
+        meshes = [selected, ghost]
+        if ghost_first:
+            meshes.reverse()
+        for mesh in meshes:
+            if mesh is ghost:
+                actor = pl.add_mesh(mesh, color="grey", opacity=0.18)
+            else:
+                pl.add_mesh(mesh, scalars="result", show_scalar_bar=False)
+        pl.view_xy()
+        if cell:
+            pl.enable_parallel_projection()
+        cache = {}
+        scene = extract_plotter_scene(pl, actor_cache=cache)
+        assert scene is not None
+        assert len(scene.surface.triangles) == 6
+        assert scene.clim == (-0.5, 0.5)
+        assert scene.surface.layers[int(ghost_first)].surface.scalar_name == "result"
+        values = scene.surface.tri_scalars if cell else scene.surface.point_scalars
+        expected = [-0.5, -0.5, 0.5, 0.5] if cell else selected.points[:, 1]
+        np.testing.assert_array_equal(values[np.isfinite(values)], expected)
+        graphic = render_prepared_surface(
+            scene.surface,
+            camera_position=pl.camera,
+            exact_frustum=True,
+            grid_size=(160, 120),
+            draw_scalar_bar=False,
+            shade_bands=False,
+        )
+        svg = graphic.to_svg()
+        root = ET.fromstring(svg)  # noqa: S314
+        groups = root.findall("{*}g")
+        assert [g.get("opacity") for g in groups] == ["0.18", "1"]
+        mode = "{http://www.inkscape.org/namespaces/inkscape}groupmode"
+        assert all(g.get(mode) == "layer" for g in groups)
+        assert {p.get("fill") for p in groups[0].findall(".//{*}path")} >= {"#808080"}
+        assert len({p.get("fill") for p in groups[1].findall(".//{*}path")}) > 2
+        ids = [e.attrib["id"] for e in root.iter() if "id" in e.attrib]
+        assert len(ids) == len(set(ids))
+        assert "<image" not in svg
+        assert b"/ca 0.18" in graphic.to_pdf()
+        actor.prop.opacity = 1.0
+        solid = extract_plotter_scene(pl, actor_cache=cache)
+        assert solid is not None
+        assert scene.scene_token != solid.scene_token
+        assert solid.surface.layers[int(not ghost_first)].opacity == 1
+        np.testing.assert_array_equal(scene.lut_rgba, solid.lut_rgba)
+    finally:
+        pl.close()
+
+
+def test_offscreen_contour_leaves_ghost_without_legend() -> None:
+    """Panning a selected mesh out of frame must not label the ghost with its field."""
+    pl = pv.Plotter(off_screen=True)
+    try:
+        mesh = pv.Plane(center=(100, 0, 0))
+        mesh["stress"] = mesh.points[:, 1]
+        pl.add_mesh(mesh, scalars="stress")
+        pl.add_mesh(pv.Plane(), color="gray", opacity=0.18)
+        pl.camera_position = [(0, 0, 4), (0, 0, 0), (0, 1, 0)]
+        scene = extract_plotter_scene(pl)
+        assert scene is not None
+        graphic = render_prepared_surface(
+            scene.surface, camera_position=pl.camera, exact_frustum=True, grid_size=(160, 120)
+        )
+        svg = graphic.to_svg()
+        assert "#808080" in svg
+        assert "pvvec-scalar-bar" not in svg
+    finally:
+        pl.close()

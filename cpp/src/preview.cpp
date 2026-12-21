@@ -760,8 +760,9 @@ void append_text_polylines(const std::string &txt, double x_pt, double y_pt, dou
 
 }  // namespace
 
-pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, int32_t height_px,
-                                    int32_t flip_y, int32_t n_threads, uint8_t *rgba_out) {
+static pvvec_status preview_actor(bool transparent, const pvvec_result &res, int32_t width_px,
+                                  int32_t height_px, int32_t flip_y, int32_t n_threads,
+                                  uint8_t *rgba_out) {
   if (rgba_out == nullptr || width_px < 8 || height_px < 8 || width_px > 8192 || height_px > 8192) {
     return PVVEC_E_INVALID;
   }
@@ -801,10 +802,10 @@ pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, i
   std::vector<float> sil_alpha(static_cast<size_t>(width_px) * static_cast<size_t>(height_px),
                                1.0f);
   const int32_t W4 = width_px * 4;
-  const uint8_t bg_r = res.opts.background_rgba[0];
-  const uint8_t bg_g = res.opts.background_rgba[1];
-  const uint8_t bg_b = res.opts.background_rgba[2];
-  const uint8_t bg_a = res.opts.background_rgba[3];
+  const uint8_t bg_r = transparent ? 0 : res.opts.background_rgba[0];
+  const uint8_t bg_g = transparent ? 0 : res.opts.background_rgba[1];
+  const uint8_t bg_b = transparent ? 0 : res.opts.background_rgba[2];
+  const uint8_t bg_a = transparent ? 0 : res.opts.background_rgba[3];
 
   auto scan_rows = [&](int32_t y_begin, int32_t y_end) {
     // Filter edges overlapping [y_begin, y_end] once per thread slice for O(1) scanline speed.
@@ -1086,6 +1087,28 @@ pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, i
                         height_px, flip_y, &stroke_cov, &dirty, rgba_out);
   }
 
+  return PVVEC_OK;
+}
+
+pvvec_status rasterize_preview_rgba(const pvvec_result &res, int32_t width_px, int32_t height_px,
+                                    int32_t flip_y, int32_t n_threads, uint8_t *rgba_out) {
+  if (res.underlays.empty() && res.opacity == 1.0)
+    return preview_actor(false, res, width_px, height_px, flip_y, n_threads, rgba_out);
+  if (!rgba_out || width_px < 8 || height_px < 8 || width_px > 8192 || height_px > 8192)
+    return PVVEC_E_INVALID;
+  std::vector<uint8_t> pixels(size_t(width_px) * height_px * 4);
+  for (size_t j = 0; j < pixels.size(); j += 4)
+    std::memcpy(rgba_out + j, res.opts.background_rgba, 4);
+  for (size_t i = 0; i <= res.underlays.size(); ++i) {
+    const auto &actor = res.layer(i);
+    const auto status =
+        preview_actor(true, actor, width_px, height_px, flip_y, n_threads, pixels.data());
+    if (status != PVVEC_OK) return status;
+    for (size_t j = 0; j < pixels.size(); j += 4) {
+      const auto *p = pixels.data() + j;
+      blend_pixel(rgba_out + j, p[0], p[1], p[2], static_cast<float>(actor.opacity * p[3] / 255.0));
+    }
+  }
   return PVVEC_OK;
 }
 
