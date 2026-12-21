@@ -31,6 +31,38 @@ in memory.
    pyvista_vector.unregister
    pyvista_vector.library_path
 
+Mixed surface actors
+--------------------
+
+Pass the plotter to :func:`pyvista_vector.save_svg` to keep a contour and
+a translucent reference mesh in one drawing.
+
+.. code-block:: python
+
+   import pyvista as pv
+   import pyvista_vector as pvvec
+
+   selected = pv.Plane(center=(0.5, 0, 0))
+   selected["result"] = selected.points[:, 1]
+   pl = pv.Plotter(off_screen=True)
+   pl.add_mesh(selected, scalars="result", show_scalar_bar=False)
+   pl.add_mesh(pv.Plane(center=(-0.5, 0, 0)), color="grey", opacity=0.18)
+   pl.view_xy()
+   pvvec.save_svg(pl, "result.svg")
+   pl.close()
+
+Each SVG actor group is an editable Inkscape layer with its own opacity
+and clipping path. Actors share the camera and page layout. The first
+scalar actor supplies the legend and band queries and is painted last,
+so a coincident reference surface leaves the contour visible. Visibility
+is resolved within each actor. Intersecting actors use layer order.
+
+For repeated renders, pass ``extract_plotter_scene(pl).surface`` to
+``render_prepared_surface`` with ``camera_position=pl.camera`` and
+``exact_frustum=True``. The surface's ``layers`` retain the original
+point or triangle values. The merged arrays use NaN where an actor
+lacks that scalar association.
+
 Classes & Metadata
 ------------------
 :func:`pyvista_vector.render` returns a :class:`pyvista_vector.VectorGraphic`

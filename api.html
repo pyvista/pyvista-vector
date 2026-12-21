@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>API Reference &#8212; pyvista-vector 0.3.0 documentation</title>
+    <title>API Reference &#8212; pyvista-vector 0.3.1.dev1+g033d82b documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=83a61292"></script>
+    <script src="_static/documentation_options.js?v=a5b4116a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
     <link rel="prev" title="Raster-to-SVG Vectorization for Simulation &amp; CAD Screenshots" href="auto_examples/06-raster-to-svg-vectorization.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.0" />
+  <meta name="docsearch:version" content="0.3.1.dev1+g033d82b" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -188,8 +188,8 @@
       
     
     
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.3.0 documentation - Home"/>
-    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.3.0 documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-light" alt="pyvista-vector 0.3.1.dev1+g033d82b documentation - Home"/>
+    <img src="_static/pyvista_logo_sm.png" class="logo__image only-dark pst-js-only" alt="pyvista-vector 0.3.1.dev1+g033d82b documentation - Home"/>
   
   
 </a></div>
@@ -563,6 +563,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#convenience-functions">Convenience Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-surface-actors">Mixed surface actors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes-metadata">Classes &amp; Metadata</a></li>
 </ul>
             </nav>
@@ -641,6 +642,34 @@ in memory.</p>
 </table>
 </div>
 </section>
+<section id="mixed-surface-actors">
+<h2>Mixed surface actors<a class="headerlink" href="#mixed-surface-actors" title="Link to this heading">#</a></h2>
+<p>Pass the plotter to <a class="reference internal" href="_autosummary/pyvista_vector.save_svg.html#pyvista_vector.save_svg" title="pyvista_vector.save_svg"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.save_svg()</span></code></a> to keep a contour and
+a translucent reference mesh in one drawing.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pyvista_vector</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pvvec</span>
+
+<span class="n">selected</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">Plane</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">selected</span><span class="p">[</span><span class="s2">"result"</span><span class="p">]</span> <span class="o">=</span> <span class="n">selected</span><span class="o">.</span><span class="n">points</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">pl</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">Plotter</span><span class="p">(</span><span class="n">off_screen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">pl</span><span class="o">.</span><span class="n">add_mesh</span><span class="p">(</span><span class="n">selected</span><span class="p">,</span> <span class="n">scalars</span><span class="o">=</span><span class="s2">"result"</span><span class="p">,</span> <span class="n">show_scalar_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">pl</span><span class="o">.</span><span class="n">add_mesh</span><span class="p">(</span><span class="n">pv</span><span class="o">.</span><span class="n">Plane</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.18</span><span class="p">)</span>
+<span class="n">pl</span><span class="o">.</span><span class="n">view_xy</span><span class="p">()</span>
+<span class="n">pvvec</span><span class="o">.</span><span class="n">save_svg</span><span class="p">(</span><span class="n">pl</span><span class="p">,</span> <span class="s2">"result.svg"</span><span class="p">)</span>
+<span class="n">pl</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Each SVG actor group is an editable Inkscape layer with its own opacity
+and clipping path. Actors share the camera and page layout. The first
+scalar actor supplies the legend and band queries and is painted last,
+so a coincident reference surface leaves the contour visible. Visibility
+is resolved within each actor. Intersecting actors use layer order.</p>
+<p>For repeated renders, pass <code class="docutils literal notranslate"><span class="pre">extract_plotter_scene(pl).surface</span></code> to
+<code class="docutils literal notranslate"><span class="pre">render_prepared_surface</span></code> with <code class="docutils literal notranslate"><span class="pre">camera_position=pl.camera</span></code> and
+<code class="docutils literal notranslate"><span class="pre">exact_frustum=True</span></code>. The surface’s <code class="docutils literal notranslate"><span class="pre">layers</span></code> retain the original
+point or triangle values. The merged arrays use NaN where an actor
+lacks that scalar association.</p>
+</section>
 <section id="classes-metadata">
 <h2>Classes &amp; Metadata<a class="headerlink" href="#classes-metadata" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="_autosummary/pyvista_vector.render.html#pyvista_vector.render" title="pyvista_vector.render"><code class="xref py py-func docutils literal notranslate"><span class="pre">pyvista_vector.render()</span></code></a> returns a <a class="reference internal" href="_autosummary/pyvista_vector.VectorGraphic.html#pyvista_vector.VectorGraphic" title="pyvista_vector.VectorGraphic"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyvista_vector.VectorGraphic</span></code></a>
@@ -715,6 +744,7 @@ glazes, silhouette clip rings, feature polylines, and inline Jupyter
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#convenience-functions">Convenience Functions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-surface-actors">Mixed surface actors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#classes-metadata">Classes &amp; Metadata</a></li>
 </ul>
   </nav></div>

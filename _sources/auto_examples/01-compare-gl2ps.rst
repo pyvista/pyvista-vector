@@ -108,9 +108,9 @@ pure-vector output stays ``O(n_bands)``:
 
  .. code-block:: none
 
-       3042 cells | pyvista-vector:   92.9 KB (2173.3 ms) | VTK GL2PS:  1408.6 KB ( 250.8 ms) |  15.2x smaller
-      19602 cells | pyvista-vector:   98.2 KB (2254.7 ms) | VTK GL2PS:  1408.6 KB ( 227.2 ms) |  14.3x smaller
-      95922 cells | pyvista-vector:  103.2 KB (2235.8 ms) | VTK GL2PS:  1408.6 KB ( 392.2 ms) |  13.7x smaller
+       3042 cells | pyvista-vector:   93.0 KB (1892.5 ms) | VTK GL2PS:  1408.6 KB ( 236.8 ms) |  15.1x smaller
+      19602 cells | pyvista-vector:   98.4 KB (2069.3 ms) | VTK GL2PS:  1408.6 KB ( 228.3 ms) |  14.3x smaller
+      95922 cells | pyvista-vector:  103.4 KB (1918.9 ms) | VTK GL2PS:  1408.6 KB ( 387.3 ms) |  13.6x smaller
 
 
 
@@ -161,7 +161,7 @@ Visualize the ``O(n_bands)`` vector PDF size scaling alongside the rendered
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.598 seconds)
+   **Total running time of the script:** (0 minutes 9.609 seconds)
 
 
 .. _sphx_glr_download_auto_examples_01-compare-gl2ps.py:

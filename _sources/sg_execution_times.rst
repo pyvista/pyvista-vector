@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:46.333** total execution time for 7 files **from all galleries**:
+**00:45.163** total execution time for 7 files **from all galleries**:
 
 .. container::
 
@@ -33,23 +33,23 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_auto_examples_01-compare-gl2ps.py` (``../examples/01-compare-gl2ps.py``)
-     - 00:10.598
-     - 0.0
-   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
-     - 00:08.749
+     - 00:09.609
      - 0.0
    * - :ref:`sphx_glr_auto_examples_03-live-vectorized-mode.py` (``../examples/03-live-vectorized-mode.py``)
-     - 00:07.773
+     - 00:08.544
+     - 0.0
+   * - :ref:`sphx_glr_auto_examples_04-turbomachinery-rotor-modes.py` (``../examples/04-turbomachinery-rotor-modes.py``)
+     - 00:08.387
      - 0.0
    * - :ref:`sphx_glr_auto_examples_02-pyvista-examples-gallery.py` (``../examples/02-pyvista-examples-gallery.py``)
-     - 00:06.511
+     - 00:06.531
      - 0.0
    * - :ref:`sphx_glr_auto_examples_05-animated-svg-mode-shape.py` (``../examples/05-animated-svg-mode-shape.py``)
-     - 00:05.906
+     - 00:05.577
      - 0.0
    * - :ref:`sphx_glr_auto_examples_06-raster-to-svg-vectorization.py` (``../examples/06-raster-to-svg-vectorization.py``)
-     - 00:04.962
+     - 00:04.804
      - 0.0
    * - :ref:`sphx_glr_auto_examples_00-basic-vector-export.py` (``../examples/00-basic-vector-export.py``)
-     - 00:01.834
+     - 00:01.711
      - 0.0
